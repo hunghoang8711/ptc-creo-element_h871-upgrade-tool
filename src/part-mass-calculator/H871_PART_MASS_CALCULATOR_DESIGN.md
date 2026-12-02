@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Implementation:** standalone Lisp tool  
-**Status:** Stage 01 implementation committed; exact Volume API call pattern sourced from the user's working ADESIGN exporter; Volume units, Assembly occurrence traversal and hidden-Part inclusion still require runtime acceptance tests.
+**Status:** Stage 01 implementation committed and runtime-tested for initial collection/measurement; Volume units, full Assembly occurrence traversal and hidden-Part inclusion still require acceptance tests.
 
 ## 1. Scope and non-goals
 
@@ -17,12 +17,12 @@ Initial release is read-only with respect to CAD geometry and Density properties
 3. Collect descendant Part occurrences.
 4. Read Density Instance and Density Base for each occurrence.
 5. Match the exact pair to the approved mapping table.
-6. Measure Volume for each occurrence.
+6. Measure Volume only for mapped Part occurrences.
 7. Resolve physical material Density from the tool's hybrid material database.
-8. Calculate mass for each occurrence.
+8. Calculate mass for each eligible occurrence only after Volume units are verified.
 9. Display one Mass Calculation page, grouped into Process–Material sections.
-10. Let the user add/edit/delete rows in the Other section.
-11. Display the Assembly total.
+10. Let the user add/edit/delete rows in the Other section for standard components, imported STEP Parts, and other objects not represented by a valid Process–Material pair.
+11. Display the Assembly total and calculation completeness status.
 12. Open the second Material Density page to inspect/edit/add physical density records.
 
 ## 3. CAD API adapter
@@ -101,7 +101,7 @@ Use exact Density Instance + Density Base pair matching, with AND semantics. Do 
 | MIKA | 40 |
 | PU | 50 |
 
-Only exact recognized pairs are placed in the Process–Material sections. An unmapped or partially missing pair is reported separately and excluded from the total until resolved.
+Only exact recognized pairs are included in automatic Process–Material calculation sections. Any unmapped or partially missing pair is reported as excluded and is not assigned an inferred material or a zero mass.
 
 ## 5. Physical material density database
 
@@ -130,15 +130,17 @@ Hybrid behavior:
 Header:
 - selected Assembly name/path;
 - refresh/recalculate action;
-- count of measured, unmapped and failed instances.
+- counts of mapped/measured, unmapped/excluded and failed instances;
+- overall status: COMPLETE or INCOMPLETE.
 
 Body:
 - one page only;
 - collapsible Process–Material sections such as CNC-SUS304, CNC-A6061, KH-SS400;
-- each Part occurrence appears as its own row;
+- each mapped Part occurrence appears as its own row;
 - columns: No., Part Name, Instance/Occurrence, Process, Material, Volume, Physical Density, Mass;
-- Other section: Item/Equipment, Quantity (default 1), Unit Mass (kg), Total Mass (kg), Note, Add/Edit/Delete;
-- Assembly Total = sum of valid mapped Part-instance masses + Other row totals.
+- Other section for manual items: Item/Equipment, Quantity (default 1), Unit Mass (kg), Total Mass (kg), Note, Add/Edit/Delete;
+- Other is the intended manual route for standard components, imported STEP Parts and other unmapped objects. Do not automatically identify or assign material to these objects;
+- Assembly Total = sum of valid mapped Part-instance masses + valid Other row totals.
 
 ### Tab 2 – Material Density
 
@@ -172,14 +174,15 @@ If Volume is cm³ and physical Density is kg/m³:
 
 Do not apply the Density API's ×1000 normalization factor to Volume.
 
-## 8. Error and audit behavior
+## 8. Error, exclusion and audit behavior
 
-- Volume nil, nonnumeric or <= 0: mark row MEASURE_ERROR; exclude from total.
-- Missing/unrecognized Density pair: mark UNMAPPED; exclude from total.
-- Mapping exists but no physical density record: mark DENSITY_MISSING; exclude from total.
-- User-added Other row must have a valid nonnegative mass; invalid rows are not included.
-- Total should be marked INCOMPLETE if any instance is excluded due to measurement/mapping/density errors.
-- Show counts and paths so excluded items can be corrected.
+- Volume nil, nonnumeric or <= 0: mark row MEASURE_ERROR; exclude from automatic total.
+- Missing/unrecognized Density pair: mark UNMAPPED; exclude from automatic total; do not guess a material.
+- Mapping exists but no physical density record: mark DENSITY_MISSING; exclude from automatic total.
+- Standard components, imported STEP Parts and unmapped items may be represented by user-created Other rows. Manual entry is explicit and does not change the CAD mapping.
+- User-added Other row must have a valid nonnegative quantity and unit mass; invalid rows are not included.
+- Total should be marked INCOMPLETE if any collected Part occurrence is excluded due to mapping, measurement or physical-density errors, even if a corresponding item is manually entered in Other. This avoids presenting a manually estimated amount as a verified CAD-derived calculation.
+- Show counts and paths so excluded items can be corrected or manually accounted for.
 - Recalculate must rebuild the current Assembly result; do not append duplicate rows from prior runs.
 
 ## 9. Runtime verification plan
@@ -192,27 +195,49 @@ Do not apply the Density API's ×1000 normalization factor to Volume.
 6. Add Other item and verify Assembly total.
 7. Edit one material density and verify recalculation.
 8. Re-run on a different Assembly and verify old result rows are cleared.
+9. Verify hidden Parts are included.
 
-## 10. Stage 01 implementation
+## 10. Stage 01 implementation and latest runtime result
 
 File: `H871_PART_MASS_CALCULATOR_STAGE_01_COLLECT_VOLUME.lsp`
 
-Stage 01 currently implements:
+Stage 01 implements:
 - Assembly selection dialog;
 - iterative traversal of descendant objects, with a 100,000-object safety limit;
-- inclusion of hidden Parts (no viewport drawlist test);
-- exact Density Instance + Density Base matching using the established Part Filter mapping and API multiplier;
+- no viewport/drawlist visibility filter;
+- exact Density Instance + Density Base matching using the established Part Filter mapping and a separate Density API multiplier;
 - Volume measurement only for Parts whose pair is recognized;
 - explicit-Part `GET_VOL_PROP` call copied from the working ADESIGN exporter;
 - separate report sections for measured mapped occurrences, unmapped/incomplete Density occurrences, and Volume failures;
 - report output to the user's home directory.
 
-This is a first runtime-testable collection/measurement stage, not yet the finished mass-calculation UI. Physical-density lookup, mass calculation, grouped result window, Other rows and editable material-density tab remain subsequent stages. The Volume value is recorded as a raw API return and must not be used in the mass formula until its unit is verified.
+**Latest user runtime result (2026-12-02):**
+```text
+H871 PMC Stage 01 complete.
+Mapped Parts with Volume: 22
+Unmapped: 343
+Volume failures: 0
+Visited objects: 530
+```
+
+Interpretation:
+- 22 mapped Part occurrences returned a valid numeric Volume.
+- 343 detected Part occurrences did not match a recognized Process–Material pair and were excluded from Volume measurement.
+- No Volume read failures occurred among the mapped Parts measured.
+- 530 objects were visited in total; this is not the same as 530 Parts.
+- This run is evidence that the collector and Volume call completed on the tested Assembly. It does not yet prove that every hidden Part or every repeated occurrence is always exposed by the traversal API.
+- The report's Volume values are still raw API returns. Do not enable mass calculation until a known-size solid is compared with Analysis > Part > Volume and the units are confirmed.
+
+This is a first runtime-tested collection/measurement stage, not yet the finished mass-calculation UI. Physical-density lookup, mass calculation, grouped result window, Other rows and editable material-density tab remain subsequent stages.
 
 ## 11. Confirmed design decisions
 
 **D-01 – Assembly visibility scope: CONFIRMED.** The collector must include **all descendant Part instances** in the selected Assembly, including hidden Parts and Parts absent from the active viewport drawlist. Do not call `sd-inq-vp-drawlist-member-p` as a collection filter. Visibility state must not affect the Assembly mass result.
 
-This decision was explicitly confirmed by the user on 2026-12-02. The existing ADESIGN Export Volume viewport filter is not to be copied into the Mass Calculator.
-
 **D-02 – Occurrence counting: CONFIRMED.** Count each Part occurrence/instance in the Assembly separately, including repeated instances that share the same underlying Part definition. Do not deduplicate by Part name or shared geometry.
+
+**D-03 – Automatic calculation eligibility: CONFIRMED 2026-12-02.** Only Parts with a valid exact Process–Material Density Instance/Base pair are eligible for automatic Volume/mass calculation. Standard components, imported STEP Parts and all other unmapped Parts are not auto-classified; the user enters their quantities and masses manually in the `Other` section. Never infer material from a Part name, geometry, file type or default Density value.
+
+**D-04 – Total and completeness: CONFIRMED 2026-12-02.** Assembly Total is the sum of valid mapped-Part occurrence masses and valid manual Other row totals. If any collected Part is excluded due to unmapped Density, missing physical density or measurement failure, display INCOMPLETE and the excluded count. A manual Other entry does not silently convert an excluded CAD Part into a verified mapped calculation.
+
+**D-05 – Separate density domains: CONFIRMED.** CAD Density Instance/Base values are classification codes only. Physical density in kg/m³ belongs to the calculator's own editable material-density database and must never be written back into CAD Density fields.
