@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Implementation:** standalone Lisp tool  
-**Status:** Stage 01 implementation committed and runtime-tested for initial collection/measurement; Volume units, full Assembly occurrence traversal and hidden-Part inclusion still require acceptance tests.
+**Status:** Stage 01 collection prototype runtime-tested; Stage 02 Volume unit accepted by user (mm³); Stage 03 physical-density database prototype committed, pending runtime validation. Full Assembly occurrence traversal and hidden-Part inclusion still require acceptance tests.
 
 ## 1. Scope and non-goals
 
@@ -242,7 +242,7 @@ This is a first runtime-tested collection/measurement stage, not yet the finishe
 
 **D-05 – Separate density domains: CONFIRMED.** CAD Density Instance/Base values are classification codes only. Physical density in kg/m³ belongs to the calculator's own editable material-density database and must never be written back into CAD Density fields.
 
-## 12. Stage 02 – Volume unit verification (sample passed; broader check pending, 2026-12-02)
+## 12. Stage 02 – Volume unit verification (accepted, 2026-12-02)
 
 The user tested a 100 × 100 × 100 mm cube in Creo Elements/Direct Modeling 18.1
 and supplied the raw diagnostic output:
@@ -256,10 +256,9 @@ Failed/invalid results: 0
 ```
 
 **Conclusion:** The API value matches the known geometric volume in mm³
-exactly for this test cube (0% difference). Stage 02 passes for this sample,
-and the calculator's Volume unit is provisionally established as mm³. Run one
-additional differently sized known-solid test before treating the unit check
-as fully accepted across geometries.
+exactly for this test cube (0% difference). The user confirmed this verification
+step is accepted and instructed development to proceed. Use mm³ as the
+calculator Volume unit.
 
 For mm³ Volume and physical Density in kg/m³, use:
 `mass_kg = volume_mm3 * physical_density_kg_m3 / 1,000,000,000`
@@ -267,3 +266,49 @@ For mm³ Volume and physical Density in kg/m³, use:
 Do not apply the Density API's ×1000 normalization factor to Volume. Physical
 Density values and their units must still be approved/verified separately;
 do not invent default material-density values.
+
+
+## 13. Stage 03 – Physical Density database prototype (2026-12-02)
+
+Implementation:
+\`H871_PART_MASS_CALCULATOR_STAGE_03_DENSITY_DATABASE.lsp\`
+
+The Stage 03 prototype creates and validates a separate editable physical
+material-density database. It is deliberately independent of CAD Density
+Instance/Base fields.
+
+### Commands
+
+- \`H871_PMC_DENSITY_DB_SETUP\`: creates
+  \`H871_PMC_MATERIAL_DENSITY_DB.lsp\` in the user's home directory, only if
+  the file does not already exist. Existing user data is never overwritten.
+- \`H871_PMC_DENSITY_DB_CHECK\`: loads the data file, validates its records and
+  writes \`H871_PMC_DENSITY_DB_CHECK.txt\` in the user's home directory.
+
+### Record structure
+
+Each record contains:
+- \`:code\`: material Density Base code (unique key)
+- \`:name\`: material name
+- \`:density-kg-m3\`: positive numeric value in kg/m³, or NIL while pending
+- \`:source\`: USER, REFERENCE or UNAPPROVED
+- \`:reference\`: text identifying the material standard/source
+- \`:active\`: T/NIL activation flag
+
+The setup template includes the nine mapped material codes/names:
+A6061 (6061), SUS201 (201), SUS304 (304), SS400 (400), POM (10),
+Bakelit (20), MC (30), MIKA (40), PU (50). Physical density values are
+intentionally NIL and marked UNAPPROVED. No material density is guessed.
+
+### Current limitations and safety
+
+- User edits the generated database LISP file in a text editor and enters
+  approved positive kg/m³ values and source/reference details.
+- The checker validates the database structure, unique/known material codes,
+  source labels, reference text and positive numeric densities.
+- This prototype does not yet provide an in-Modeling density table editor.
+- It does not calculate mass and does not modify any CAD Density property.
+- Runtime validation in the user's Modeling 18.1 installation is pending.
+- Do not proceed to production mass totals until the database checker passes
+  and the user has approved the physical density values for the actual
+  material standards/grades in use.
