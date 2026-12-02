@@ -32,11 +32,18 @@
        (<= (abs (- a b)) 0.0000001)))
 
 (defun h871-pmc-s01-process-label (code)
-  (or (cadr (assoc code '((1 "CNC") (2 "KH") (3 "CG") (4 "COVER"))))
+  (or (cadr
+        (find-if
+          (lambda (entry)
+            (h871-pmc-s01-numeric-equal-p code (car entry)))
+          '((1 "CNC") (2 "KH") (3 "CG") (4 "COVER"))))
       "UNKNOWN"))
 
 (defun h871-pmc-s01-material-label (code)
-  (or (cadr (assoc code
+  (or (cadr
+        (find-if
+          (lambda (entry)
+            (h871-pmc-s01-numeric-equal-p code (car entry)))
           '((6061 "A6061") (201 "SUS201") (304 "SUS304")
             (400 "SS400") (10 "POM") (20 "Bakelit")
             (30 "MC") (40 "MIKA") (50 "PU"))))
