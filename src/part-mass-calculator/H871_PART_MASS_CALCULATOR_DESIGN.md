@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Implementation:** standalone Lisp tool  
-**Status:** design baseline; Volume API call pattern sourced from the user's working ADESIGN exporter; units and Assembly instance traversal still require runtime acceptance tests.
+**Status:** Stage 01 implementation committed; exact Volume API call pattern sourced from the user's working ADESIGN exporter; Volume units, Assembly occurrence traversal and hidden-Part inclusion still require runtime acceptance tests.
 
 ## 1. Scope and non-goals
 
@@ -68,11 +68,11 @@ Use the known Modeling object-tree primitives:
 
 The selected Assembly is the traversal root. The traversal must preserve occurrence identity and count every Part occurrence. Do not deduplicate by basename, shared definition, path string, or geometry identity without proving that doing so preserves occurrence count.
 
-Use an iterative stack/queue or another bounded traversal strategy. Uncontrolled recursion is prohibited due to a prior stack-overflow failure in this Modeling 18.1 project. Add a visited/iteration guard for malformed/cyclic references and report the path where traversal stopped.
+Use an iterative stack/queue or another bounded traversal strategy. Uncontrolled recursion is prohibited due to a prior stack-overflow failure in this Modeling 18.1 project. Stage 01 uses an explicit stack and a 100,000-object safety limit. It does not deduplicate by object name/path because every occurrence must be counted. Runtime tests must confirm that `sd-inq-obj-children` exposes every assembly occurrence as expected in Modeling 18.1.
 
 ### 3.4 Visibility policy
 
-The existing exporter collects only Parts present in the active viewport drawlist using `sd-inq-vp-drawlist-member-p`. That is an exporter-specific behavior, not a default for Assembly mass. The Mass Calculator must use a deliberate visibility policy. See open design decision D-01 below.
+The collector includes all descendant Parts, including hidden/not-drawn Parts. It must not use `sd-inq-vp-drawlist-member-p` as a filter. This is explicitly confirmed by the user.
 
 ## 4. Mapping rules
 
@@ -193,7 +193,23 @@ Do not apply the Density API's ×1000 normalization factor to Volume.
 7. Edit one material density and verify recalculation.
 8. Re-run on a different Assembly and verify old result rows are cleared.
 
-## 10. Confirmed design decisions
+## 10. Stage 01 implementation
+
+File: `H871_PART_MASS_CALCULATOR_STAGE_01_COLLECT_VOLUME.lsp`
+
+Stage 01 currently implements:
+- Assembly selection dialog;
+- iterative traversal of descendant objects, with a 100,000-object safety limit;
+- inclusion of hidden Parts (no viewport drawlist test);
+- exact Density Instance + Density Base matching using the established Part Filter mapping and API multiplier;
+- Volume measurement only for Parts whose pair is recognized;
+- explicit-Part `GET_VOL_PROP` call copied from the working ADESIGN exporter;
+- separate report sections for measured mapped occurrences, unmapped/incomplete Density occurrences, and Volume failures;
+- report output to the user's home directory.
+
+This is a first runtime-testable collection/measurement stage, not yet the finished mass-calculation UI. Physical-density lookup, mass calculation, grouped result window, Other rows and editable material-density tab remain subsequent stages. The Volume value is recorded as a raw API return and must not be used in the mass formula until its unit is verified.
+
+## 11. Confirmed design decisions
 
 **D-01 – Assembly visibility scope: CONFIRMED.** The collector must include **all descendant Part instances** in the selected Assembly, including hidden Parts and Parts absent from the active viewport drawlist. Do not call `sd-inq-vp-drawlist-member-p` as a collection filter. Visibility state must not affect the Assembly mass result.
 
