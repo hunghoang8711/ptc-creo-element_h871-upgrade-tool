@@ -252,3 +252,12 @@ Technical design:
 `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_DESIGN.md`.
 
 Do not use the exporter's active-viewport drawlist filter automatically in the Mass Calculator. It is an explicit behavior of the exporter; Assembly mass needs a separate visibility-scope decision.
+
+
+## H871 Part Mass Calculator – Stage 01
+
+- Added `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_01_COLLECT_VOLUME.lsp`.
+- Implements iterative Assembly traversal, all-Part visibility scope, exact Part Filter Density-pair mapping, and explicit-Part `GET_VOL_PROP` measurement for mapped Parts only.
+- Uses the established Density API multiplier of 1000.0, kept separate from Volume.
+- This is source implementation only. Modeling 18.1 runtime verification is still required for Assembly occurrence enumeration, hidden-Part inclusion, Volume return values and units.
+- The Stage 01 report marks unmapped Parts and Volume failures separately. Mass calculation remains disabled pending Volume-unit verification.
