@@ -43,11 +43,16 @@
       "UNKNOWN"))
 
 (defun h871-pmc-s01-known-process-p (code)
-  (and (numberp code) (member code '(1 2 3 4))))
+  (and (numberp code)
+       (find-if
+         (lambda (known) (h871-pmc-s01-numeric-equal-p code known))
+         '(1 2 3 4))))
 
 (defun h871-pmc-s01-known-material-p (code)
   (and (numberp code)
-       (member code '(6061 201 304 400 10 20 30 40 50))))
+       (find-if
+         (lambda (known) (h871-pmc-s01-numeric-equal-p code known))
+         '(6061 201 304 400 10 20 30 40 50))))
 
 (defun h871-pmc-s01-mapped-pair (part)
   ;; Match exactly the established Part Filter numeric pair.
