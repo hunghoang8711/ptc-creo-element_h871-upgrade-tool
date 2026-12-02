@@ -193,6 +193,10 @@ Do not apply the Density API's ×1000 normalization factor to Volume.
 7. Edit one material density and verify recalculation.
 8. Re-run on a different Assembly and verify old result rows are cleared.
 
-## 10. Open design decision
+## 10. Confirmed design decisions
 
-**D-01 – Assembly visibility scope:** Should the collector include every descendant Part instance in the selected Assembly, including hidden/not currently drawn Parts, or only Parts visible in the active viewport? Default recommendation: every descendant Part instance, because the requested result is the Assembly's mass rather than the visible-screen mass. Confirm before implementation.
+**D-01 – Assembly visibility scope: CONFIRMED.** The collector must include **all descendant Part instances** in the selected Assembly, including hidden Parts and Parts absent from the active viewport drawlist. Do not call `sd-inq-vp-drawlist-member-p` as a collection filter. Visibility state must not affect the Assembly mass result.
+
+This decision was explicitly confirmed by the user on 2026-12-02. The existing ADESIGN Export Volume viewport filter is not to be copied into the Mass Calculator.
+
+**D-02 – Occurrence counting: CONFIRMED.** Count each Part occurrence/instance in the Assembly separately, including repeated instances that share the same underlying Part definition. Do not deduplicate by Part name or shared geometry.
