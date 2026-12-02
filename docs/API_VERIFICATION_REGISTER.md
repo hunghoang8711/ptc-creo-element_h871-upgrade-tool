@@ -203,3 +203,29 @@ Repository implementation:
 - `src/h871-ribbon/INSTALL_AND_TEST.md`
 
 The first test deliberately has the user load the existing Part Filter Lisp source manually before clicking the Ribbon button. Automatic startup loading and deployment across multiple workstations are deferred until command registration and icon behavior are confirmed in Modeling 18.1.
+
+
+## K. Part Volume measurement – diagnostic candidate (2026-12-02)
+
+| API / pattern | Evidence | Status |
+|---|---|---|
+| `GET_VOL_PROP` interrupt action, `:FOR_PART` → `MPPASA` → `:VOLUME` | PTC Integration Kit command reference 20.5/20.6 | Later-release documentation only; Modeling 18.1 compatibility unverified |
+| `(sd-call-cmds (get_vol_prop :for_part :part part-object :volume))` | PTC Community examples (Modeling 20.5) and legacy CoCreate forum discussion | Candidate Lisp invocation; exact Modeling 18.1 behavior/return type/units unverified |
+| `:part` explicit object argument | Legacy CoCreate forum reports omitting it can make the measurement use the current Part and repeat the first Part's value | Important test requirement; independently validate in 18.1 |
+
+Diagnostic source added at `src/part-mass-calculator/diagnostics/H871_PMC_VOLUME_API_TEST.lsp`. Test protocol is in `src/part-mass-calculator/README.md`.
+
+Do not promote this candidate to a verified API until the user runs it in Modeling 18.1 and confirms:
+- the call executes without an API/Lisp error;
+- the raw return value and Lisp type;
+- the Volume unit by comparison with a known 100 × 100 × 100 mm solid and the built-in Part Volume measurement;
+- distinct values are returned for two different Parts;
+- a Part instance within an Assembly is measured correctly.
+
+No Density normalization factor is to be applied to Volume. The Part Mass Calculator remains blocked from mass calculation until both Volume and Density units are confirmed.
+
+References:
+- PTC GET_VOL_PROP interrupt action: https://support.ptc.com/help/creo_elements_direct/r20.5.0.0/advanced_documentation/integration_kit/comref/com-sd-int149.html
+- PTC MPPASA volume options: https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/comref/com-sd-sub16.html
+- PTC Community Lisp invocation example: https://community.ptc.com/modeling-323/get-surface-area-in-lisp-153766
+- Legacy explicit :part warning: https://www.cocreateusers.org/forum/showthread.php?t=5494
