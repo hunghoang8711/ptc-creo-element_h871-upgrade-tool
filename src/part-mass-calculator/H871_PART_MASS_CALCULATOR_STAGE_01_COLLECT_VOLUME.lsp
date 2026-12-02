@@ -101,7 +101,7 @@
       (format stream "Visited objects: ~D~%" visited)
       (format stream "Traversal stopped by safety limit: ~A~%" (if stopped "YES" "NO"))
       (format stream "~%MAPPED PART OCCURRENCES WITH VOLUME~%")
-      (format stream "No. | Process-Material | Part | Instance | Volume raw | Volume candidate mm3 | Path~%")
+      (format stream "No. | Process-Material | Part | Occurrence index | Volume raw (unit pending) | Path~%")
       (dolist (row (reverse mapped-rows))
         (format stream "~D | ~A-~A | ~A | ~A | ~S | ~S | ~A~%"
           (getf row :index)
@@ -109,7 +109,6 @@
           (h871-pmc-s01-material-label (getf row :material))
           (getf row :name)
           (getf row :occurrence)
-          (getf row :volume)
           (getf row :volume)
           (getf row :path)))
       (format stream "~%UNMAPPED / INCOMPLETE DENSITY PARTS (not measured)~%")
