@@ -229,3 +229,26 @@ References:
 - PTC MPPASA volume options: https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/comref/com-sd-sub16.html
 - PTC Community Lisp invocation example: https://community.ptc.com/modeling-323/get-surface-area-in-lisp-153766
 - Legacy explicit :part warning: https://www.cocreateusers.org/forum/showthread.php?t=5494
+
+
+## L. GET_VOL_PROP – user-provided working Modeling 18.1 implementation (2026-12-02)
+
+The user supplied the complete source of their working ADESIGN Export Volume LISP for Creo Elements/Direct Modeling 18.1. It repeatedly calls:
+
+```lisp
+(sd-call-cmds
+  (get_vol_prop :for_part :part part :volume)
+  :failure nil)
+```
+
+The exporter validates the result using `(and (numberp volume) (> volume 0))`, writes the raw value to a column named `Volume_mm3`, and computes `Volume_cm3` by dividing by 1000. This is direct evidence that the explicit-Part GET_VOL_PROP call pattern is used successfully in the user's 18.1 workflow.
+
+**Remaining verification:** the source comment says to verify that Analysis > Part > Volume displays mm3 before use. Therefore the call pattern is now considered empirically working in the user's environment, but the API return unit must still be confirmed with a known solid and built-in measurement before mass calculation is enabled. The return type should also be recorded from a runtime diagnostic.
+
+The diagnostic has been updated to copy the user's exact call pattern and uses an SD dialog to select one or more Parts:
+`src/part-mass-calculator/diagnostics/H871_PMC_VOLUME_API_TEST.lsp`.
+
+Technical design:
+`src/part-mass-calculator/H871_PART_MASS_CALCULATOR_DESIGN.md`.
+
+Do not use the exporter's active-viewport drawlist filter automatically in the Mass Calculator. It is an explicit behavior of the exporter; Assembly mass needs a separate visibility-scope decision.
