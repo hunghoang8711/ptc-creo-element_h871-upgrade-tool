@@ -16,9 +16,29 @@ The Mass Calculator must preserve this exact explicit-Part calling pattern. Do n
 
 The user's CSV labels the output `Volume_mm3` and derives `Volume_cm3` as `(/ volume 1000.0d0)`. Its source comment explicitly asks the operator to verify that **Analysis > Part > Volume** displays mm3 before use. Therefore:
 
-- Compatibility of the API call with the user's Modeling 18.1 environment is evidenced by the working exporter.
+- Compatibility of the API call with the user's Modeling 18.1 environment is evidenced by the working exporter and Stage 01 runtime.
 - The API return unit should still be confirmed against Modeling's built-in Part Volume measurement and a known geometry before mass calculation is enabled.
 - Do not apply the Density API's ×1000 normalization factor to Volume.
+
+## Stage 01 runtime snapshot – 2026-12-02
+
+Latest run reported:
+- Mapped Parts with Volume: **22**
+- Unmapped: **343**
+- Volume failures: **0**
+- Visited objects: **530**
+
+This confirms a successful initial collection/measurement run for the tested Assembly. It does not prove complete hidden-Part inclusion or every occurrence edge case. The 343 unmapped occurrences are excluded from automatic calculation; do not infer material or mass for them.
+
+## Confirmed Mass Calculator workflow
+
+1. User selects an Assembly.
+2. The collector traverses all descendant Part occurrences, including hidden Parts; each occurrence is counted separately.
+3. Only a Part with a valid exact Density Instance + Density Base pair from the established Process–Material mapping is eligible for automatic Volume and mass calculation.
+4. Standard components, imported STEP Parts and all other unmapped Parts are not auto-classified. The user enters them manually in the **Other** section (item/equipment name, quantity, unit mass and note).
+5. Assembly Total = sum of valid automatically calculated mapped-Part occurrence masses + valid Other row totals.
+6. If any collected Part is excluded because its mapping is missing/invalid, physical density is unavailable, or Volume measurement fails, show **INCOMPLETE** and the excluded count. A manual Other entry must not silently mark the CAD-derived result as complete.
+7. Keep CAD Density mapping codes separate from physical material density (kg/m³) in the calculator's own editable material database.
 
 ## Diagnostic
 
@@ -33,20 +53,6 @@ The user's CSV labels the output `Volume_mm3` and derives `Volume_cm3` as `(/ vo
 7. Expected geometric volume: 1,000,000 mm³ = 1,000 cm³ = 0.001 m³.
 8. Repeat with a second Part of a different known volume.
 9. Select two distinct instances of the same shared Part in an Assembly, if the selection UI exposes them independently; otherwise validate the Assembly traversal in the next stage.
-
-## Mass Calculator technical decisions
-
-- Separate standalone tool; do not modify Part Filter ver-02/ver-03 sources.
-- Assembly is selected explicitly by the user.
-- Count **each Part instance occurrence** separately; never deduplicate by shared Part definition/name.
-- Traverse the selected Assembly hierarchy and collect Part instances. Use a safe traversal strategy; avoid uncontrolled recursion because stack overflow has occurred in this Modeling 18.1 environment.
-- Apply the established Part Filter mapping by exact Density Instance/Base pair. The known mapping values are mapping codes, not physical material density.
-- The exporter's API uses `:instance` and `:contents` in `sd-inq-part-density`; keep those semantics and conversion behavior when reading the mapping pair.
-- Group recognized Parts on one results page into Process–Material sections (e.g. CNC-SUS304). Unmapped Parts must be reported separately and excluded from the calculated total until mapped.
-- Add an editable Other section for manually entered equipment/item masses.
-- A second tab holds a hybrid material-density table: preloaded reference values, user-editable values, and user-added materials. Store physical density separately from Density Instance/Base mapping codes.
-- Sum all instance masses plus Other item masses for the Assembly total.
-- Do not assume viewport visibility filtering from ADESIGN Export Volume applies to the Mass Calculator. The exporter explicitly filters through `sd-inq-vp-drawlist-member-p`; Assembly mass needs a deliberate all-components vs visible-components policy.
 
 ## Formula after units are verified
 
