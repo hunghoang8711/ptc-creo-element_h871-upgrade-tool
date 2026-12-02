@@ -103,7 +103,7 @@
       (format stream "~%MAPPED PART OCCURRENCES WITH VOLUME~%")
       (format stream "No. | Process-Material | Part | Occurrence index | Volume raw (unit pending) | Path~%")
       (dolist (row (reverse mapped-rows))
-        (format stream "~D | ~A-~A | ~A | ~A | ~S | ~S | ~A~%"
+        (format stream "~D | ~A-~A | ~A | ~A | ~S | ~A~%"
           (getf row :index)
           (h871-pmc-s01-process-label (getf row :process))
           (h871-pmc-s01-material-label (getf row :material))
