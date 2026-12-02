@@ -73,3 +73,15 @@ If Volume is cm³:
 - Repeated instances are counted once per occurrence.
 - The result agrees with a known geometry and built-in measurement within modeling tolerance.
 - Mass remains disabled until both Volume units and physical Density units are confirmed.
+
+## Stage 02 – Volume unit verification (in progress)
+
+User tested a 100 × 100 × 100 mm cube in Modeling 18.1:
+- Built-in Analysis > Part > Volume: **1,000,000** (expected geometric value in mm³).
+- Volume API diagnostic: **1 valid numeric result, 0 failures**.
+- The raw numeric API return has not yet been supplied, so the API unit is **not confirmed** and mass calculation remains disabled.
+
+The diagnostic was updated to write the raw API value and Lisp return type to:
+`H871_PMC_VOLUME_API_TEST.txt` in the user's home directory. Re-run
+`H871_PMC_VOLUME_API_TEST` with the same cube and compare its Raw Volume
+with the built-in Analysis value. Do not assume mm³ until they match.
