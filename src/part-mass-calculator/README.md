@@ -74,7 +74,7 @@ If Volume is cm³:
 - The result agrees with a known geometry and built-in measurement within modeling tolerance.
 - Mass remains disabled until both Volume units and physical Density units are confirmed.
 
-## Stage 02 – Volume unit verification (sample passed; broader check pending)
+## Stage 02 – Volume unit verification (accepted by user, 2026-12-02)
 
 User tested a 100 × 100 × 100 mm cube in Modeling 18.1 and supplied the raw diagnostic output:
 - Built-in Analysis > Part > Volume: **1,000,000**.
@@ -83,6 +83,19 @@ User tested a 100 × 100 × 100 mm cube in Modeling 18.1 and supplied the raw di
 - Lisp return type: **LONG-FLOAT**.
 - Diagnostic summary: **1 valid numeric result, 0 failures**.
 
-**Conclusion:** For this known 100 mm cube, the API value matches the expected volume in mm³ exactly (0% difference). Stage 02 is passed for this test geometry. The calculator's Volume unit is provisionally established as mm³; perform one additional differently sized known-solid test before treating the unit check as fully accepted across geometries.
+**Conclusion:** The API value matches the expected volume in mm³ exactly (0% difference). The user confirmed that this verification step is accepted and instructed development to proceed. Use mm³ as the calculator Volume unit.
 
 The diagnostic writes raw values and Lisp return types to `H871_PMC_VOLUME_API_TEST.txt` in the user's home directory and prints them to Lisp output.
+
+
+## Stage 03 – Physical Density database prototype
+
+File: \`H871_PART_MASS_CALCULATOR_STAGE_03_DENSITY_DATABASE.lsp\`
+
+Commands:
+- \`H871_PMC_DENSITY_DB_SETUP\`: creates \`H871_PMC_MATERIAL_DENSITY_DB.lsp\` in the user's home directory if it does not already exist. It never overwrites an existing database.
+- \`H871_PMC_DENSITY_DB_CHECK\`: loads and validates the database and writes \`H871_PMC_DENSITY_DB_CHECK.txt\` to the user's home directory.
+
+The generated database contains the nine known material codes/names (A6061, SUS201, SUS304, SS400, POM, Bakelit, MC, MIKA, PU), but all physical density values are deliberately \`NIL\` and marked \`UNAPPROVED\`. No density values are guessed. The user edits the database file in a text editor and enters approved positive values in kg/m³, along with source/reference information.
+
+Stage 03 is a database foundation/prototype. It does not yet calculate mass, modify CAD properties, or provide the final in-Modeling density editor UI. Runtime validation in Modeling 18.1 is pending.
