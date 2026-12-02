@@ -241,3 +241,23 @@ This is a first runtime-tested collection/measurement stage, not yet the finishe
 **D-04 – Total and completeness: CONFIRMED 2026-12-02.** Assembly Total is the sum of valid mapped-Part occurrence masses and valid manual Other row totals. If any collected Part is excluded due to unmapped Density, missing physical density or measurement failure, display INCOMPLETE and the excluded count. A manual Other entry does not silently convert an excluded CAD Part into a verified mapped calculation.
 
 **D-05 – Separate density domains: CONFIRMED.** CAD Density Instance/Base values are classification codes only. Physical density in kg/m³ belongs to the calculator's own editable material-density database and must never be written back into CAD Density fields.
+
+## 12. Stage 02 – Volume unit verification (in progress, 2026-12-02)
+
+The user created/tested a 100 × 100 × 100 mm cube in Creo Elements/Direct
+Modeling 18.1:
+- Built-in Analysis > Part > Volume displayed **1,000,000**.
+- The Volume API diagnostic completed with **1 valid numeric result and
+  0 failed/invalid results**.
+- The raw numeric value returned by `GET_VOL_PROP` has not yet been captured
+  in the conversation. Therefore the API unit remains **UNVERIFIED**.
+- Keep mass calculation disabled until the raw API value is compared directly
+  with the built-in Analysis value.
+
+The diagnostic
+`diagnostics/H871_PMC_VOLUME_API_TEST.lsp` was updated to write each selected
+Part's raw Volume and Lisp return type to
+`H871_PMC_VOLUME_API_TEST.txt` in the user's home directory, in addition to
+printing the values to Lisp output. Re-run the diagnostic on the same cube
+and inspect the report. Expected geometric volume is 1,000,000 mm³; this is
+not evidence by itself that the API returns mm³.
