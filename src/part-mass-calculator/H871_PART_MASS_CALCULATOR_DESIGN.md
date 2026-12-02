@@ -242,22 +242,28 @@ This is a first runtime-tested collection/measurement stage, not yet the finishe
 
 **D-05 – Separate density domains: CONFIRMED.** CAD Density Instance/Base values are classification codes only. Physical density in kg/m³ belongs to the calculator's own editable material-density database and must never be written back into CAD Density fields.
 
-## 12. Stage 02 – Volume unit verification (in progress, 2026-12-02)
+## 12. Stage 02 – Volume unit verification (sample passed; broader check pending, 2026-12-02)
 
-The user created/tested a 100 × 100 × 100 mm cube in Creo Elements/Direct
-Modeling 18.1:
-- Built-in Analysis > Part > Volume displayed **1,000,000**.
-- The Volume API diagnostic completed with **1 valid numeric result and
-  0 failed/invalid results**.
-- The raw numeric value returned by `GET_VOL_PROP` has not yet been captured
-  in the conversation. Therefore the API unit remains **UNVERIFIED**.
-- Keep mass calculation disabled until the raw API value is compared directly
-  with the built-in Analysis value.
+The user tested a 100 × 100 × 100 mm cube in Creo Elements/Direct Modeling 18.1
+and supplied the raw diagnostic output:
+```text
+Built-in Analysis > Part > Volume: 1000000
+Expected geometric volume: 1000000 mm^3
+Raw Volume: 1000000.0
+Return type: LONG-FLOAT
+Valid numeric results: 1
+Failed/invalid results: 0
+```
 
-The diagnostic
-`diagnostics/H871_PMC_VOLUME_API_TEST.lsp` was updated to write each selected
-Part's raw Volume and Lisp return type to
-`H871_PMC_VOLUME_API_TEST.txt` in the user's home directory, in addition to
-printing the values to Lisp output. Re-run the diagnostic on the same cube
-and inspect the report. Expected geometric volume is 1,000,000 mm³; this is
-not evidence by itself that the API returns mm³.
+**Conclusion:** The API value matches the known geometric volume in mm³
+exactly for this test cube (0% difference). Stage 02 passes for this sample,
+and the calculator's Volume unit is provisionally established as mm³. Run one
+additional differently sized known-solid test before treating the unit check
+as fully accepted across geometries.
+
+For mm³ Volume and physical Density in kg/m³, use:
+`mass_kg = volume_mm3 * physical_density_kg_m3 / 1,000,000,000`
+
+Do not apply the Density API's ×1000 normalization factor to Volume. Physical
+Density values and their units must still be approved/verified separately;
+do not invent default material-density values.
