@@ -74,14 +74,15 @@ If Volume is cm³:
 - The result agrees with a known geometry and built-in measurement within modeling tolerance.
 - Mass remains disabled until both Volume units and physical Density units are confirmed.
 
-## Stage 02 – Volume unit verification (in progress)
+## Stage 02 – Volume unit verification (sample passed; broader check pending)
 
-User tested a 100 × 100 × 100 mm cube in Modeling 18.1:
-- Built-in Analysis > Part > Volume: **1,000,000** (expected geometric value in mm³).
-- Volume API diagnostic: **1 valid numeric result, 0 failures**.
-- The raw numeric API return has not yet been supplied, so the API unit is **not confirmed** and mass calculation remains disabled.
+User tested a 100 × 100 × 100 mm cube in Modeling 18.1 and supplied the raw diagnostic output:
+- Built-in Analysis > Part > Volume: **1,000,000**.
+- Expected geometric volume: **1,000,000 mm³**.
+- `get_vol_prop :for_part :part part :volume` returned **1,000,000.0**.
+- Lisp return type: **LONG-FLOAT**.
+- Diagnostic summary: **1 valid numeric result, 0 failures**.
 
-The diagnostic was updated to write the raw API value and Lisp return type to:
-`H871_PMC_VOLUME_API_TEST.txt` in the user's home directory. Re-run
-`H871_PMC_VOLUME_API_TEST` with the same cube and compare its Raw Volume
-with the built-in Analysis value. Do not assume mm³ until they match.
+**Conclusion:** For this known 100 mm cube, the API value matches the expected volume in mm³ exactly (0% difference). Stage 02 is passed for this test geometry. The calculator's Volume unit is provisionally established as mm³; perform one additional differently sized known-solid test before treating the unit check as fully accepted across geometries.
+
+The diagnostic writes raw values and Lisp return types to `H871_PMC_VOLUME_API_TEST.txt` in the user's home directory and prints them to Lisp output.
