@@ -95,3 +95,8 @@ The dialog uses `:value-type :integer`, `:number`, `:string` and `:boolean`. PTC
 10. Do not use customer/production values until all tests pass.
 
 If a dialog variable type is rejected, capture the exact Modeling error and stop. Do not replace it with an unverified type or modify Stage 04 to work around the UI issue.
+
+
+## Compatibility correction – 2026-12-03
+
+The first user runtime test of `H871_PMC_OTHER_ADD` reported `The keyword :KEY is not allowed.` Source inspection found three uses of sequence `:KEY` arguments. They have been replaced with explicit `DOLIST` / row-ID search and `REMOVE-IF` logic. Reload the corrected LISP from the current `main` source and repeat the Add test before testing Edit/Delete. This fix is committed but not yet user-runtime-verified.
