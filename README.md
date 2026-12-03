@@ -48,4 +48,4 @@ The Mass Calculator is developed separately under `src/part-mass-calculator/`. I
 - Stage 02 Volume unit: user-confirmed mm³ using a 100 mm cube.
 - Stage 04: user-confirmed runtime PASS for traversal/reporting on the tested Assembly (530 objects, 22 mapped occurrences, 343 unmapped, 0 Volume failures).
 - Physical densities remain NIL until approved values are supplied; therefore the current run correctly calculates zero mapped mass and reports INCOMPLETE.
-- Stage 05 is specified as a persistent manual Other data-entry section; implementation and Modeling 18.1 runtime validation are pending.
+- Stage 05 manual Other manager is now implemented in source (static scan passed); Modeling 18.1 runtime acceptance is pending. It manages item, quantity, unit mass and note in a persistent separate database. Final integration with mapped CAD mass is not implemented yet.
