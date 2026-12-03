@@ -127,3 +127,8 @@ The module manages a separate persistent database in the user's home directory. 
 Static syntax scan passed (balanced parentheses, no unclosed string). Dialog value types `:integer`, `:number`, `:string`, and `:boolean` are informed by later PTC Dialog Generator references; exact Modeling 18.1 compatibility is pending runtime test. This stage does not yet integrate the Other subtotal with Stage 04 mapped CAD mass.
 
 Follow `STAGE_05_OTHER_MANUAL_MASS_PLAN.md` for the exact disposable-model test sequence. Do not enter production rows until add/list/edit/delete/clear and persistence are confirmed in Modeling 18.1.
+
+
+### Stage 05 compatibility correction
+
+The first Add dialog runtime test returned `The keyword :KEY is not allowed.` The Stage 05 source used sequence `:KEY` arguments in ID generation, row lookup and deletion. These have been removed and replaced by explicit `DOLIST` / row-ID matching and `REMOVE-IF`. The corrected file passes static scan; Modeling 18.1 retest is pending.
