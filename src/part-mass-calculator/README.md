@@ -153,3 +153,13 @@ User ran `H871_PMC_OTHER_LIST` in Creo Elements/Direct Modeling 18.1. The report
 - Rows: 2; Other subtotal: 1.750000 kg.
 
 This confirms LIST/report reading and subtotal arithmetic at runtime. It also explains why the preceding Add returned ID 2: an ID 1 row already existed. EDIT, DELETE, CLEAR confirmation, and persistence after Lisp reload/restart remain pending runtime tests.
+
+
+### Stage 05 runtime update – EDIT command PASS (2026-12-03)
+
+User confirmed `H871_PMC_OTHER_EDIT` successfully updated the existing ID 2 row in the persistent Other database:
+- ID 1: kep-dien, quantity 2, unit mass 0.500000 kg, row total 1.000000 kg, note `abc`.
+- ID 2: tool-cobot, quantity 3, unit mass 2.000000 kg, row total 6.000000 kg, note `nothing`.
+- Rows: 2; recalculated Other subtotal: 7.000000 kg.
+
+The reported subtotal matches 2 × 0.5 + 3 × 2.0 = 7.0 kg. This confirms EDIT updates the stored row and LIST/report reflects the edited values and recalculated subtotal. Stage 05 runtime acceptance remains partial: DELETE, CLEAR confirmation, and persistence after Lisp reload/restart remain pending. Other subtotal integration with mapped CAD mass is not yet complete.
