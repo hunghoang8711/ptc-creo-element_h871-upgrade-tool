@@ -228,7 +228,7 @@
               (push row rows)))
           ;; Child traversal must run for both Assemblies and Parts.
           (dolist (child (sd-inq-obj-children obj))
-            (push child stack))))
+            (push child stack)))))
       (multiple-value-bind
           (report total ok missing unmapped failed)
           (h871-pmc-s04-write-report
@@ -242,7 +242,7 @@
                     (> missing 0) (> unmapped 0) (> failed 0))
                 "INCOMPLETE" "COMPLETE")
             (namestring report)))
-        (values report total))))))
+        (values report total)))))
 
 (sd-defdialog 'h871_part_mass_calculator_stage_04
   :dialog-title "H871 - PART MASS CALCULATOR / STAGE 04"
