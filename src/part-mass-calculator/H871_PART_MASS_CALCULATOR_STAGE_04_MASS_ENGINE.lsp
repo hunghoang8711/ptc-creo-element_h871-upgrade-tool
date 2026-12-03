@@ -97,15 +97,12 @@
     (unless (probe-file path)
       (return-from h871-pmc-s04-load-density-db
         (values nil nil "Density database file not found.")))
-    (handler-case
-      (progn
-        (load path)
-        (let ((records cl-user::*h871-pmc-material-density-db*))
-          (if (listp records)
-              (values records path nil)
-            (values nil path "Database variable is not a list."))))
-      (error (condition)
-        (values nil path (princ-to-string condition))))))
+    ;; Load directly after confirming the file exists.
+    (load path)
+    (let ((records cl-user::*h871-pmc-material-density-db*))
+      (if (listp records)
+          (values records path nil)
+        (values nil path "Database variable is not a list.")))))
 
 (defun h871-pmc-s04-write-report
     (assembly rows visited stopped database-path)
