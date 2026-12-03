@@ -132,3 +132,14 @@ Follow `STAGE_05_OTHER_MANUAL_MASS_PLAN.md` for the exact disposable-model test 
 ### Stage 05 compatibility correction
 
 The first Add dialog runtime test returned `The keyword :KEY is not allowed.` The Stage 05 source used sequence `:KEY` arguments in ID generation, row lookup and deletion. These have been removed and replaced by explicit `DOLIST` / row-ID matching and `REMOVE-IF`. The corrected file passes static scan; Modeling 18.1 retest is pending.
+
+
+### Stage 05 runtime update – ADD command PASS (2026-12-03)
+
+User loaded the corrected Stage 05 source in Creo Elements/Direct Modeling 18.1 and confirmed that `H871_PMC_OTHER_ADD` successfully saved a manual row:
+- Returned ID: 2.
+- Row total: 0.750000 kg.
+- Database path: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
+- Test arithmetic: quantity 3 × unit mass 0.25 kg = 0.75 kg.
+
+This confirms the corrected Add/ID-generation/save path works at runtime. The returned ID 2 is preserved as observed; do not assume ID 1 is absent or reset the sequence without inspecting the database. Runtime acceptance is still partial: LIST, EDIT, DELETE, CLEAR confirmation, and persistence after reload/restart remain to be tested. Other subtotal integration with mapped CAD mass is not yet complete.
