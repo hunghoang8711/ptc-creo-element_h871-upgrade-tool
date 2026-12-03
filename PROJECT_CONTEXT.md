@@ -187,5 +187,7 @@ Dedicated source folder: `src/part-mass-calculator/`. This work is separate from
 - Stage 04: user-confirmed runtime PASS on `/05.cum-ve-sinh_do`: 530 objects visited, 22 mapped occurrences missing approved physical density, 343 unmapped, 0 Volume failures, overall INCOMPLETE. All database density values are still NIL, so non-zero mass calculation has not yet been tested.
 - Stage 03 database checker output is not yet confirmed.
 
+- Stage 05 initial manual Other manager is committed at `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp`. Commands: setup/add/edit/delete/list/clear. Static parenthesis scan passed; exact dialog value-type compatibility and persistence behavior in Modeling 18.1 remain pending user runtime tests. The Other subtotal is not yet integrated with Stage 04.
+
 ### Next stage
 Read `src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md`. Stage 05 will implement persistent manual rows with item name, quantity, unit mass (kg), optional note, and derived row total. Validate Modeling 18.1 numeric dialog field types before writing the final UI; do not guess unsupported `:value-type` declarations. Final integration of Other subtotal with mapped CAD mass follows after manual data management is tested.
