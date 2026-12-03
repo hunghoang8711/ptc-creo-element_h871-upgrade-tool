@@ -97,8 +97,10 @@
     (unless (probe-file path)
       (return-from h871-pmc-s04-load-density-db
         (values nil nil "Density database file not found.")))
-    ;; Load directly after confirming the file exists.
-    (load path)
+    ;; Bind *package* so the database's IN-PACKAGE form cannot leak
+    ;; into the active Creo Modeling session.
+    (let ((*package* (find-package :oli)))
+      (load path))
     (let ((records cl-user::*h871-pmc-material-density-db*))
       (if (listp records)
           (values records path nil)
