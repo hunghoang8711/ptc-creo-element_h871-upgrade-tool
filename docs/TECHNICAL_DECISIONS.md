@@ -151,3 +151,15 @@ All Part Filter multi-page captions use PROCESS-MATERIAL order, e.g. CNC-SUS304 
 **Updated evidence boundary:** Available Command registration, custom command grouping, Ribbon placement and command dispatch are no longer pending; they are user-confirmed runtime behavior in Modeling 18.1.
 
 **Still outside this phase:** The core Lisp source must be loaded in the current session before the button is clicked. Automatic startup loading, portable multi-workstation deployment and regression of every Part Filter cross-page action are separate tasks.
+
+
+## TD-015 – Mass Calculator separates CAD mapping from physical mass data (2026-12-03)
+
+- Target is Creo Elements/Direct Modeling 18.1.
+- Automatic calculation is permitted only for an exact valid Density Instance + Density Base Process–Material pair.
+- The CAD Density ×1000 normalization is limited to Density codes; Volume remains mm³ and must not receive that multiplier.
+- Physical density is an independent editable database in kg/m³. NIL / UNAPPROVED values are not valid calculation inputs.
+- Standard components, imported STEP Parts and unmapped Parts are entered manually in Other; no material inference is allowed.
+- Final total may include both mapped CAD mass and Other row totals, but any excluded CAD occurrence keeps overall status INCOMPLETE.
+- Preserve occurrence counting, hidden-Part inclusion, no deduplication and no viewport drawlist filter.
+- Stage 04 is user-confirmed runtime PASS for traversal/reporting on the tested Assembly. Non-zero mass calculation awaits approved physical density data.
