@@ -46,9 +46,18 @@
       (format s ")~%"))
     path))
 
+;;; Avoid sequence keyword arguments for Modeling 18.1 compatibility.
 (defun h871-pmc-s05-next-id (rows)
-  (1+ (reduce #'max rows :key (lambda (r) (getf r :id))
-                        :initial-value 0)))
+  (let ((max-id 0))
+    (dolist (r rows)
+      (when (> (getf r :id) max-id)
+        (setq max-id (getf r :id))))
+    (1+ max-id)))
+
+(defun h871-pmc-s05-find-row (row-id rows)
+  (dolist (r rows nil)
+    (when (= (getf r :id) row-id)
+      (return r))))
 
 (defun h871-pmc-s05-total (row)
   (* (getf row :quantity) (getf row :unit-mass-kg)))
@@ -99,7 +108,7 @@
                  (stringp note))
       (sd-display-error "Invalid row ID or field value.")
       (return-from h871-pmc-s05-edit nil))
-    (unless (find row-id rows :key (lambda (r) (getf r :id)))
+    (unless (h871-pmc-s05-find-row row-id rows)
       (sd-display-error (format nil "Row ID ~D not found." row-id))
       (return-from h871-pmc-s05-edit nil))
     (h871-pmc-s05-write-db
@@ -119,11 +128,11 @@
     (when err
       (sd-display-error (format nil "H871 PMC: ~A" err))
       (return-from h871-pmc-s05-delete nil))
-    (unless (find row-id rows :key (lambda (r) (getf r :id)))
+    (unless (h871-pmc-s05-find-row row-id rows)
       (sd-display-error (format nil "Row ID ~D not found." row-id))
       (return-from h871-pmc-s05-delete nil))
     (h871-pmc-s05-write-db
-      (remove row-id rows :key (lambda (r) (getf r :id))))
+      (remove-if (lambda (r) (= (getf r :id) row-id)) rows))
     (sd-display-message
       (format nil "Other row ~D deleted.~%~A" row-id (namestring path)))
     t))
