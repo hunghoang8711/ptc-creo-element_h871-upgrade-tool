@@ -163,3 +163,12 @@ User confirmed `H871_PMC_OTHER_EDIT` successfully updated the existing ID 2 row 
 - Rows: 2; recalculated Other subtotal: 7.000000 kg.
 
 The reported subtotal matches 2 × 0.5 + 3 × 2.0 = 7.0 kg. This confirms EDIT updates the stored row and LIST/report reflects the edited values and recalculated subtotal. Stage 05 runtime acceptance remains partial: DELETE, CLEAR confirmation, and persistence after Lisp reload/restart remain pending. Other subtotal integration with mapped CAD mass is not yet complete.
+
+
+### Stage 05 runtime update – DELETE command PASS (2026-12-03)
+
+User confirmed `H871_PMC_OTHER_DELETE` successfully deleted only the selected ID 2 test row and preserved ID 1:
+- Remaining row: ID 1, item `kep-dien`, quantity 2, unit mass 0.500000 kg, row total 1.000000 kg, note `abc`.
+- Rows: 1; Other subtotal: 1.000000 kg.
+
+This confirms the DELETE path and post-delete LIST/report totals at runtime. ADD, LIST, EDIT and DELETE are now runtime PASS. CLEAR confirmation and persistence after closing/reloading Lisp remain untested. The Stage 05 manager is not yet fully accepted, and Other subtotal integration with mapped CAD mass remains a later step.
