@@ -143,3 +143,13 @@ User loaded the corrected Stage 05 source in Creo Elements/Direct Modeling 18.1 
 - Test arithmetic: quantity 3 × unit mass 0.25 kg = 0.75 kg.
 
 This confirms the corrected Add/ID-generation/save path works at runtime. The returned ID 2 is preserved as observed; do not assume ID 1 is absent or reset the sequence without inspecting the database. Runtime acceptance is still partial: LIST, EDIT, DELETE, CLEAR confirmation, and persistence after reload/restart remain to be tested. Other subtotal integration with mapped CAD mass is not yet complete.
+
+
+### Stage 05 runtime update – LIST command PASS (2026-12-03)
+
+User ran `H871_PMC_OTHER_LIST` in Creo Elements/Direct Modeling 18.1. The report successfully read two persisted rows from `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`:
+- ID 1: kep-dien, quantity 2, unit mass 0.500000 kg, row total 1.000000 kg.
+- ID 2: kep-dien, quantity 3, unit mass 0.250000 kg, row total 0.750000 kg.
+- Rows: 2; Other subtotal: 1.750000 kg.
+
+This confirms LIST/report reading and subtotal arithmetic at runtime. It also explains why the preceding Add returned ID 2: an ID 1 row already existed. EDIT, DELETE, CLEAR confirmation, and persistence after Lisp reload/restart remain pending runtime tests.
