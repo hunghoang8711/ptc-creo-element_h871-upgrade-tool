@@ -99,3 +99,25 @@ Commands:
 The generated database contains the nine known material codes/names (A6061, SUS201, SUS304, SS400, POM, Bakelit, MC, MIKA, PU), but all physical density values are deliberately \`NIL\` and marked \`UNAPPROVED\`. No density values are guessed. The user edits the database file in a text editor and enters approved positive values in kg/m³, along with source/reference information.
 
 Stage 03 is a database foundation/prototype. It does not yet calculate mass, modify CAD properties, or provide the final in-Modeling density editor UI. Runtime validation in Modeling 18.1 is pending.
+
+
+## Stage 04 – Mass calculation engine prototype
+
+File: \`H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp\`
+
+Command: \`H871_PART_MASS_CALCULATOR_STAGE_04\`
+
+The engine:
+- selects an Assembly and iteratively traverses descendant objects;
+- preserves each encountered Part occurrence (no name/path deduplication and no viewport visibility filter);
+- matches the exact Density Instance + Density Base pair;
+- reads the Stage 03 database from the user's home directory;
+- calculates mass only when Volume is a positive number and the material record is active, has a positive physical density, and has source USER or REFERENCE;
+- marks missing/unapproved physical density as DENSITY_MISSING;
+- marks invalid Volume as VOLUME_FAILED and missing/unknown mapping as UNMAPPED;
+- writes a detailed report to \`H871_PART_MASS_CALCULATOR_STAGE_04.txt\`;
+- reports the mapped mass subtotal and overall COMPLETE/INCOMPLETE status.
+
+The Stage 04 output is a mapped-CAD subtotal only. Manual Other rows, the final results window, and the in-Modeling material editor are not implemented yet. Since the generated database currently has NIL densities, mapped occurrences will correctly be reported as DENSITY_MISSING and no mapped mass will be calculated until approved values are entered.
+
+Runtime testing in Modeling 18.1 is required before treating the engine as validated.
