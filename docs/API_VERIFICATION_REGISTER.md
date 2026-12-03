@@ -54,3 +54,12 @@ After correcting a LOOP/DOLIST parenthesis-scope defect, user ran Stage 04 on As
 - Overall status: INCOMPLETE.
 
 Evidence classification: **User-confirmed runtime PASS for traversal, mapping classification, Volume acquisition, exclusion reporting and status calculation.** Non-zero mass calculation remains pending approved numeric density data. The Stage 03 database checker output has not yet been confirmed.
+
+
+## P. Stage 05 manual-entry Dialog Generator compatibility boundary – 2026-12-03
+
+The Stage 05 manual-entry dialog uses `:value-type :integer`, `:number`, `:string` and `:boolean`. PTC Dialog Generator references for releases 20.6/20.8 document these types and examples. These references are later-release evidence only; they do not establish exact Creo Elements/Direct Modeling 18.1 compatibility.
+
+Evidence classification: **Static implementation only; Modeling 18.1 runtime pending.**
+
+Required test: load `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp` in a disposable Modeling 18.1 session and run setup, add, list, edit, delete, clear, and reload/persistence tests. Stop on any dialog variable-type error and capture the exact message. Do not claim the UI is accepted until user confirmation.
