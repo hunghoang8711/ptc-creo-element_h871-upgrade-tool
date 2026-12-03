@@ -199,3 +199,14 @@ The user confirmed that **Select All Pages** works after this correction in Creo
 **Correction:** Close the traversal LOOP immediately after processing the current object and pushing its children. Generate the report and display the completion message once, after the LOOP. The corrected Stage 04 was then user-tested and reported the full expected 530 visited objects, 22 mapped occurrences, 343 unmapped occurrences and 0 Volume failures.
 
 **Prevention:** For nested LOOP / WHEN / LET / DOLIST forms, review semantic scope and indentation in addition to running a parenthesis-balance scanner. Confirm that report writes, file closes and modal UI calls are outside iteration unless intentionally per-item.
+
+
+## LL-024 – Avoid unsupported sequence keyword arguments in Modeling 18.1 (2026-12-03)
+
+**Observed in Stage 05:** When confirming the Add Other dialog, Modeling 18.1 reported `LISP error: The keyword :KEY is not allowed.`
+
+**Root cause identified by source inspection:** Stage 05 used Common Lisp sequence calls with the `:key` keyword in the next-ID calculation (`REDUCE`), row lookup (`FIND`) and row deletion (`REMOVE`). The target Modeling 18.1 Lisp environment rejects `:KEY` in this context. The first encountered call during Add is the next-ID calculation, so the row is rejected before being saved.
+
+**Correction committed:** Replace `REDUCE :KEY` with a simple `DOLIST` maximum-ID scan; replace `FIND :KEY` with an explicit row-ID search helper; replace `REMOVE :KEY` with `REMOVE-IF` using a direct row predicate. The updated source contains no executable `:KEY` keyword arguments and passes the static parenthesis/string scan.
+
+**Prevention:** Prefer explicit loops and predicates over sequence keyword arguments in LISP intended for Creo Elements/Direct Modeling 18.1 unless the exact keyword support has been runtime-verified. This is source-level correction only; user must reload and retest in Modeling 18.1.
