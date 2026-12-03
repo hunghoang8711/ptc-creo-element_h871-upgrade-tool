@@ -312,3 +312,23 @@ intentionally NIL and marked UNAPPROVED. No material density is guessed.
 - Do not proceed to production mass totals until the database checker passes
   and the user has approved the physical density values for the actual
   material standards/grades in use.
+
+
+## 14. Stage 04 – Mass calculation engine prototype (2026-12-03)
+
+Implementation: \`H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp\`
+
+Command: \`H871_PART_MASS_CALCULATOR_STAGE_04\`
+
+The engine uses the accepted Volume unit mm³ and physical density kg/m³:
+\`mass_kg = volume_mm3 * density_kg_m3 / 1,000,000,000\`.
+
+It selects an Assembly, uses bounded iterative traversal, does not filter by viewport visibility, and does not deduplicate Part occurrences. It matches the exact Process–Material Density Instance/Base pair, loads the Stage 03 database, and calculates an occurrence mass only when:
+- Volume is numeric and greater than zero;
+- a matching material-code record exists and is active;
+- physical density is numeric and greater than zero; and
+- the record source is USER or REFERENCE.
+
+Rows are classified as OK, DENSITY_MISSING, UNMAPPED or VOLUME_FAILED. Any excluded row or traversal safety-limit condition makes the report INCOMPLETE. The report includes the mapped CAD mass subtotal and is written to \`H871_PART_MASS_CALCULATOR_STAGE_04.txt\` in the user's home directory.
+
+**Scope limitation:** This stage currently outputs a diagnostic text report and mapped mass subtotal only. The Other/manual-entry section, combined Assembly Total, graphical results window and in-Modeling density editor remain future work. The generated database currently contains NIL densities, so a DENSITY_MISSING result is expected until the user enters approved values. Runtime test in Modeling 18.1 is pending.
