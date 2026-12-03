@@ -39,3 +39,13 @@ The latest native Browser rebuild opens Results, but the user reports that only 
 - Experimental code is temporary. Once an experiment is rejected, keep its lessons, not another permanent version folder.
 - Never claim runtime success from static inspection or a trace marker.
 - Keep customer models, proprietary drawings, credentials and personal data out of this public repository.
+
+
+## H871 Part Mass Calculator
+
+The Mass Calculator is developed separately under `src/part-mass-calculator/`. Its current verified state and next stage are documented in [the Mass Calculator README](src/part-mass-calculator/README.md) and [Stage 05 Other / Manual Mass plan](src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md).
+
+- Stage 02 Volume unit: user-confirmed mm³ using a 100 mm cube.
+- Stage 04: user-confirmed runtime PASS for traversal/reporting on the tested Assembly (530 objects, 22 mapped occurrences, 343 unmapped, 0 Volume failures).
+- Physical densities remain NIL until approved values are supplied; therefore the current run correctly calculates zero mapped mass and reports INCOMPLETE.
+- Stage 05 is specified as a persistent manual Other data-entry section; implementation and Modeling 18.1 runtime validation are pending.
