@@ -153,8 +153,12 @@
       (format stream "Mapped occurrences with Volume failure: ~D~%" volume-failed-count)
       (format stream "Assembly mapped mass subtotal (kg): ~,9F~%" total)
       (format stream "Overall status: ~A~%"
-        (if (or stopped (> density-missing-count 0)
-                (> unmapped-count 0) (> volume-failed-count 0))
+        (if (or stopped
+                (= (+ valid-mass-count density-missing-count
+                      unmapped-count volume-failed-count) 0)
+                (> density-missing-count 0)
+                (> unmapped-count 0)
+                (> volume-failed-count 0))
             "INCOMPLETE" "COMPLETE"))
       (format stream "~%NOTE: Other/manual rows are not implemented in Stage 04 and are not included in this subtotal.~%"))
     (values report total valid-mass-count density-missing-count
@@ -181,47 +185,50 @@
           (let ((obj (pop stack)))
             (incf visited)
             (when (sd-inq-part-p obj)
-              (let* ((pair (h871-pmc-s04-mapped-pair obj))
-                     (row
-                       (list :name (h871-pmc-s04-name obj)
-                             :path (h871-pmc-s04-path obj)
-                             :process-label "UNMAPPED"
-                             :material-label "UNMAPPED"
-                             :status :unmapped
-                             :status-label "UNMAPPED"
-                             :volume nil :density nil :mass nil)))
-                (when pair
-                  (let* ((process (car pair))
-                         (material (cadr pair))
-                         (material-record
-                           (h871-pmc-s04-find-density-record material records))
-                         (density
-                           (h871-pmc-s04-approved-density material-record))
-                         (volume (h871-pmc-s04-read-volume obj)))
-                    (setf (getf row :process-label)
-                            (h871-pmc-s04-process-label process)
-                          (getf row :material-label)
-                            (h871-pmc-s04-material-label material)
-                          (getf row :volume) volume
-                          (getf row :density) density)
-                    (cond
-                      ((not (and (numberp volume) (> volume 0)))
-                       (setf (getf row :status) :volume-failed
-                             (getf row :status-label) "VOLUME_FAILED"))
-                      ((null density)
-                       (setf (getf row :status) :density-missing
-                             (getf row :status-label) "DENSITY_MISSING"))
-                      (t
-                       (let ((mass
-                               (/ (* (coerce volume 'double-float)
-                                     (coerce density 'double-float))
-                                  1000000000.0d0)))
-                         (setf (getf row :status) :ok
-                               (getf row :status-label) "OK"
-                               (getf row :mass) mass)))))
-                (push row rows)))
-            (dolist (child (sd-inq-obj-children obj))
-              (push child stack)))))
+            (let* ((pair (h871-pmc-s04-mapped-pair obj))
+                   (row
+                     (list :name (h871-pmc-s04-name obj)
+                           :path (h871-pmc-s04-path obj)
+                           :process-label "UNMAPPED"
+                           :material-label "UNMAPPED"
+                           :status :unmapped
+                           :status-label "UNMAPPED"
+                           :volume nil :density nil :mass nil)))
+              (when pair
+                (let* ((process (car pair))
+                       (material (cadr pair))
+                       (material-record
+                         (h871-pmc-s04-find-density-record material records))
+                       (density
+                         (h871-pmc-s04-approved-density material-record))
+                       (volume (h871-pmc-s04-read-volume obj)))
+                  (setf (getf row :process-label)
+                          (h871-pmc-s04-process-label process)
+                        (getf row :material-label)
+                          (h871-pmc-s04-material-label material)
+                        (getf row :volume) volume
+                        (getf row :density) density)
+                  (cond
+                    ((not (and (numberp volume) (> volume 0)))
+                     (setf (getf row :status) :volume-failed
+                           (getf row :status-label) "VOLUME_FAILED"))
+                    ((null density)
+                     (setf (getf row :status) :density-missing
+                           (getf row :status-label) "DENSITY_MISSING"))
+                    (t
+                     (let ((mass
+                             (/ (* (coerce volume 'double-float)
+                                   (coerce density 'double-float))
+                                1000000000.0d0)))
+                       (setf (getf row :status) :ok
+                             (getf row :status-label) "OK"
+                             (getf row :mass) mass)))))
+              )
+              ;; Keep every Part occurrence, including unmapped occurrences.
+              (push row rows)))
+          ;; Child traversal must run for both Assemblies and Parts.
+          (dolist (child (sd-inq-obj-children obj))
+            (push child stack)))
       (multiple-value-bind
           (report total ok missing unmapped failed)
           (h871-pmc-s04-write-report
@@ -230,7 +237,9 @@
           (format nil
             "H871 PMC Stage 04 complete.~%Calculated mapped occurrences: ~D~%Density missing: ~D~%Unmapped: ~D~%Volume failures: ~D~%Mapped mass subtotal: ~,6F kg~%Status: ~A~%Report: ~A"
             ok missing unmapped failed total
-            (if (or stopped (> missing 0) (> unmapped 0) (> failed 0))
+            (if (or stopped
+                    (= (+ ok missing unmapped failed) 0)
+                    (> missing 0) (> unmapped 0) (> failed 0))
                 "INCOMPLETE" "COMPLETE")
             (namestring report)))
         (values report total))))))
