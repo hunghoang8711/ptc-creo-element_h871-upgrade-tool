@@ -167,3 +167,25 @@ This is user-confirmed runtime behavior in the target application, not merely a 
 - Reset design: complete Assembly scan/report first; destroy the parent Results Dialog Shell (and child Grid/Tab controls); explicitly destroy old per-page Logical Tables; rebuild pages for the current run only.
 - Treat this tested lifecycle as user-confirmed runtime behavior, not pending static-only work. The no-match and broader selection/Apply/Part Note regression cases remain independently tracked unless separately confirmed.
 - Keep the Filter All source separate. Do not overwrite the canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` baseline.
+
+
+## 11. H871 Part Mass Calculator (2026-12-03)
+
+Dedicated source folder: `src/part-mass-calculator/`. This work is separate from Part Filter; do not modify the preserved Part Filter ver-02/ver-03 files.
+
+### Confirmed design invariants
+- Automatic mass calculation requires an exact valid Density Instance + Density Base pair.
+- Standard components, imported STEP Parts and unmapped Parts are not assigned inferred materials; they belong in manual `Other`.
+- Count every Part occurrence, include hidden Parts, do not deduplicate, and do not use viewport drawlist filtering.
+- CAD Density API normalization ×1000 applies only to Density codes. Volume is mm³.
+- Physical material density is independent data in kg/m³. Do not write it to CAD Density fields.
+- Assembly total = valid mapped CAD occurrence masses + valid Other row totals.
+- Any excluded CAD occurrence keeps overall status INCOMPLETE, regardless of Other entries.
+
+### Runtime evidence
+- Stage 02: user-confirmed 100 × 100 × 100 mm cube; API Volume = built-in Volume = 1,000,000.0; accepted unit mm³.
+- Stage 04: user-confirmed runtime PASS on `/05.cum-ve-sinh_do`: 530 objects visited, 22 mapped occurrences missing approved physical density, 343 unmapped, 0 Volume failures, overall INCOMPLETE. All database density values are still NIL, so non-zero mass calculation has not yet been tested.
+- Stage 03 database checker output is not yet confirmed.
+
+### Next stage
+Read `src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md`. Stage 05 will implement persistent manual rows with item name, quantity, unit mass (kg), optional note, and derived row total. Validate Modeling 18.1 numeric dialog field types before writing the final UI; do not guess unsupported `:value-type` declarations. Final integration of Other subtotal with mapped CAD mass follows after manual data management is tested.
