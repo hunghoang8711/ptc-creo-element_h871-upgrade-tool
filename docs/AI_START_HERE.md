@@ -75,6 +75,8 @@ Before continuing Mass Calculator work, read:
 - `docs/TECHNICAL_DECISIONS.md` (TD-015)
 - `docs/LESSONS_LEARNED.md` (LL-023)
 
+Stage 05 initial Other/manual manager source is now committed. It has setup/add/edit/delete/list/clear commands and a separate persistent database. Static parenthesis scan passed; no Modeling 18.1 runtime test has been reported yet. Test the exact sequence in `STAGE_05_OTHER_MANUAL_MASS_PLAN.md` before implementing combined-total integration.
+
 Current status: Stage 02 Volume unit accepted as mm³; Stage 04 traversal/reporting user-confirmed PASS. Physical density values remain NIL/unapproved. Stage 05 Other/manual row contract is documented, not implemented or runtime-verified.
 
 Critical debugging lesson: a balanced Lisp file can still have a parenthesis in the wrong semantic scope. In Stage 04, report generation and modal completion UI accidentally remained inside the traversal LOOP, causing repeated popups and partial reports. The corrected source closes the LOOP before writing the report; user confirmed full 530-object traversal.
