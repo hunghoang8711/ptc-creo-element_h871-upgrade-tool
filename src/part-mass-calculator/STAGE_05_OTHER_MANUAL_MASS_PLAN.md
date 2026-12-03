@@ -59,3 +59,39 @@ Other rows are supplementary manual mass only. They do not resolve or reclassify
 ## Evidence boundary
 
 This document records the agreed implementation contract, not a completed or runtime-verified UI. Verify every dialog control and persistence operation in Creo Elements/Direct Modeling 18.1 before accepting Stage 05.
+
+
+## Current implementation – initial LISP committed
+
+File: `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp`.
+
+Commands:
+- `H871_PMC_OTHER_SETUP`
+- `H871_PMC_OTHER_ADD`
+- `H871_PMC_OTHER_EDIT`
+- `H871_PMC_OTHER_DELETE`
+- `H871_PMC_OTHER_LIST`
+- `H871_PMC_OTHER_CLEAR`
+
+The implementation stores rows in `H871_PMC_OTHER_MASS_DB.lsp` under the user's home directory and writes the list/subtotal report to `H871_PMC_OTHER_MASS_REPORT.txt`. Row IDs are stable across edits/deletes; row total is derived from quantity × unit mass.
+
+Static parenthesis/string scan: PASS (depth 0, no negative depth, no unclosed string). This is not a Lisp compiler check and is not Modeling 18.1 runtime verification.
+
+### Important compatibility boundary
+
+The dialog uses `:value-type :integer`, `:number`, `:string` and `:boolean`. PTC Dialog Generator references for later releases show these value types, but that is not proof of exact Modeling 18.1 behavior. Test by loading the file in a disposable Modeling 18.1 session before entering real data.
+
+### First runtime test sequence
+
+1. Back up any existing `H871_PMC_OTHER_MASS_DB.lsp`; the setup command must not overwrite an existing database.
+2. Load the Stage 05 LISP.
+3. Run `H871_PMC_OTHER_SETUP`; verify an empty database file is created.
+4. Run `H871_PMC_OTHER_ADD`; enter item `TEST-BRACKET`, quantity 3, unit mass 0.25 kg, note `Stage 05 test`.
+5. Run `H871_PMC_OTHER_LIST`; verify one row and subtotal 0.750000 kg in `H871_PMC_OTHER_MASS_REPORT.txt`.
+6. Edit the row by ID 1 and verify only that row changes.
+7. Delete row ID 1 and verify the report is empty and subtotal is zero.
+8. Add a disposable row, run CLEAR without checking confirmation (must preserve it), then with confirmation (must clear it).
+9. Reload the LISP and verify the database persists.
+10. Do not use customer/production values until all tests pass.
+
+If a dialog variable type is rejected, capture the exact Modeling error and stop. Do not replace it with an unverified type or modify Stage 04 to work around the UI issue.
