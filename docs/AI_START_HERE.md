@@ -64,3 +64,17 @@ See `docs/PART_FILTER_EXPERIMENT_HISTORY.md` for the full error catalogue and ve
 - This runtime confirmation supersedes the pending-verification notes in earlier 2026-11-25 handover entries. Do not label this lifecycle correction as untested.
 - Preserve canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp`; do not merge the derivative into the baseline without explicit instruction.
 - No-match and broader selection/Apply/Part Note regression tests remain separate acceptance items unless the user confirms them.
+
+
+## H871 Part Mass Calculator handover (2026-12-03)
+
+Before continuing Mass Calculator work, read:
+- `src/part-mass-calculator/README.md`
+- `src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md`
+- `docs/API_VERIFICATION_REGISTER.md` (Mass Calculator runtime section)
+- `docs/TECHNICAL_DECISIONS.md` (TD-015)
+- `docs/LESSONS_LEARNED.md` (LL-023)
+
+Current status: Stage 02 Volume unit accepted as mm³; Stage 04 traversal/reporting user-confirmed PASS. Physical density values remain NIL/unapproved. Stage 05 Other/manual row contract is documented, not implemented or runtime-verified.
+
+Critical debugging lesson: a balanced Lisp file can still have a parenthesis in the wrong semantic scope. In Stage 04, report generation and modal completion UI accidentally remained inside the traversal LOOP, causing repeated popups and partial reports. The corrected source closes the LOOP before writing the report; user confirmed full 530-object traversal.
