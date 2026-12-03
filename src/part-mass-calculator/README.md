@@ -12,112 +12,99 @@ The user supplied the working source of ADESIGN Export Volume, which executes su
   :failure nil)
 ```
 
-The Mass Calculator must preserve this exact explicit-Part calling pattern. Do not replace it with an implicit current-Part query. The user's exporter accepts only numeric values greater than zero as valid measurements.
+Preserve this exact explicit-Part calling pattern. Do not replace it with an implicit current-Part query.
 
-The user's CSV labels the output `Volume_mm3` and derives `Volume_cm3` as `(/ volume 1000.0d0)`. Its source comment explicitly asks the operator to verify that **Analysis > Part > Volume** displays mm3 before use. Therefore:
+## Confirmed units and formula
 
-- Compatibility of the API call with the user's Modeling 18.1 environment is evidenced by the working exporter and Stage 01 runtime.
-- The API return unit should still be confirmed against Modeling's built-in Part Volume measurement and a known geometry before mass calculation is enabled.
-- Do not apply the Density API's ×1000 normalization factor to Volume.
+User tested a 100 × 100 × 100 mm cube in Modeling 18.1:
+- Built-in Analysis > Part > Volume: 1,000,000.
+- API return: 1,000,000.0, type LONG-FLOAT.
+- Expected geometric volume: 1,000,000 mm³.
 
-## Stage 01 runtime snapshot – 2026-12-02
+The API matched exactly. Volume is accepted as mm³.
 
-Latest run reported:
-- Mapped Parts with Volume: **22**
-- Unmapped: **343**
-- Volume failures: **0**
-- Visited objects: **530**
+Physical density is stored separately in kg/m³. The Density API ×1000 normalization applies only to CAD Density codes, never to Volume.
 
-This confirms a successful initial collection/measurement run for the tested Assembly. It does not prove complete hidden-Part inclusion or every occurrence edge case. The 343 unmapped occurrences are excluded from automatic calculation; do not infer material or mass for them.
+`Mass_kg = Volume_mm3 × Density_kg_m3 / 1,000,000,000`
 
-## Confirmed Mass Calculator workflow
+## Confirmed Mass Calculator rules
 
 1. User selects an Assembly.
-2. The collector traverses all descendant Part occurrences, including hidden Parts; each occurrence is counted separately.
-3. Only a Part with a valid exact Density Instance + Density Base pair from the established Process–Material mapping is eligible for automatic Volume and mass calculation.
-4. Standard components, imported STEP Parts and all other unmapped Parts are not auto-classified. The user enters them manually in the **Other** section (item/equipment name, quantity, unit mass and note).
-5. Assembly Total = sum of valid automatically calculated mapped-Part occurrence masses + valid Other row totals.
-6. If any collected Part is excluded because its mapping is missing/invalid, physical density is unavailable, or Volume measurement fails, show **INCOMPLETE** and the excluded count. A manual Other entry must not silently mark the CAD-derived result as complete.
-7. Keep CAD Density mapping codes separate from physical material density (kg/m³) in the calculator's own editable material database.
+2. Traverse all descendant Part occurrences, including hidden Parts; count every occurrence and do not deduplicate by name/path/geometry.
+3. Include all Parts under the Assembly; never filter by viewport drawlist/visibility.
+4. Automatically calculate only exact valid Density Instance + Density Base Process–Material mapping pairs.
+5. Standard components, imported STEP Parts and all other unmapped Parts are not auto-classified. Enter them manually in `Other`.
+6. Assembly Total = valid mapped CAD occurrence masses + valid manual Other row totals.
+7. If any CAD occurrence is excluded because mapping is missing/invalid, physical density is unavailable, or Volume fails, show `INCOMPLETE` and the exclusion counts. Other entries do not clear this status.
+8. CAD Density mapping codes are separate from physical density values. Never write physical density back to CAD Density fields.
 
-## Diagnostic
+## Mapping
 
-`diagnostics/H871_PMC_VOLUME_API_TEST.lsp` provides a selection dialog for one or more Parts. It uses the exact API call pattern from the working exporter and prints each Part's raw return value and Lisp type.
+Process / Density Instance: CNC=1, KH=2, CG=3, COVER=4.
 
-1. Save a disposable test model.
-2. Create a solid cube measuring 100 × 100 × 100 mm.
-3. Load the diagnostic LISP.
-4. Run command `H871_PMC_VOLUME_API_TEST` (or select the dialog command in Modeling).
-5. Select the cube and execute.
-6. Compare the raw value with **Analysis > Part > Volume**.
-7. Expected geometric volume: 1,000,000 mm³ = 1,000 cm³ = 0.001 m³.
-8. Repeat with a second Part of a different known volume.
-9. Select two distinct instances of the same shared Part in an Assembly, if the selection UI exposes them independently; otherwise validate the Assembly traversal in the next stage.
+Material / Density Base: A6061=6061, SUS201=201, SUS304=304, SS400=400, POM=10, Bakelit=20, MC=30, MIKA=40, PU=50.
 
-## Formula after units are verified
+The API normalization multiplier is 1000.0 for Density only.
 
-If Volume is mm³ and physical Density is kg/m³:
+## Stage 01 – collection and Volume
 
-`Mass_kg = Volume_mm3 * Density_kgm3 / 1,000,000,000`
+File: `H871_PART_MASS_CALCULATOR_STAGE_01_COLLECT_VOLUME.lsp`
 
-If Volume is cm³:
+User-confirmed run on Assembly `/05.cum-ve-sinh_do`:
+- 22 mapped Part occurrences with Volume.
+- 343 unmapped Part occurrences.
+- 0 Volume failures among mapped occurrences.
+- 530 visited objects (objects, not Parts).
 
-`Mass_kg = Volume_cm3 * Density_kgm3 / 1,000,000`
+## Stage 02 – Volume unit verification
 
-## Acceptance gates
+File: `diagnostics/H871_PMC_VOLUME_API_TEST.lsp`.
 
-- Volume call executes in Modeling 18.1 for selected Parts.
-- Return value is numeric and greater than zero for solid Parts.
-- Return type and unit are recorded.
-- Two different Parts produce their own distinct expected values.
-- Repeated instances are counted once per occurrence.
-- The result agrees with a known geometry and built-in measurement within modeling tolerance.
-- Mass remains disabled until both Volume units and physical Density units are confirmed.
+User-confirmed 100 mm cube test; API and built-in Volume both returned 1,000,000.0. Volume unit accepted as mm³. No further unit test is required to continue implementation.
 
-## Stage 02 – Volume unit verification (accepted by user, 2026-12-02)
+## Stage 03 – physical density database
 
-User tested a 100 × 100 × 100 mm cube in Modeling 18.1 and supplied the raw diagnostic output:
-- Built-in Analysis > Part > Volume: **1,000,000**.
-- Expected geometric volume: **1,000,000 mm³**.
-- `get_vol_prop :for_part :part part :volume` returned **1,000,000.0**.
-- Lisp return type: **LONG-FLOAT**.
-- Diagnostic summary: **1 valid numeric result, 0 failures**.
-
-**Conclusion:** The API value matches the expected volume in mm³ exactly (0% difference). The user confirmed that this verification step is accepted and instructed development to proceed. Use mm³ as the calculator Volume unit.
-
-The diagnostic writes raw values and Lisp return types to `H871_PMC_VOLUME_API_TEST.txt` in the user's home directory and prints them to Lisp output.
-
-
-## Stage 03 – Physical Density database prototype
-
-File: \`H871_PART_MASS_CALCULATOR_STAGE_03_DENSITY_DATABASE.lsp\`
+File: `H871_PART_MASS_CALCULATOR_STAGE_03_DENSITY_DATABASE.lsp`.
 
 Commands:
-- \`H871_PMC_DENSITY_DB_SETUP\`: creates \`H871_PMC_MATERIAL_DENSITY_DB.lsp\` in the user's home directory if it does not already exist. It never overwrites an existing database.
-- \`H871_PMC_DENSITY_DB_CHECK\`: loads and validates the database and writes \`H871_PMC_DENSITY_DB_CHECK.txt\` to the user's home directory.
+- `H871_PMC_DENSITY_DB_SETUP`: creates the editable database if absent; never overwrites it.
+- `H871_PMC_DENSITY_DB_CHECK`: validates the database and writes a report.
 
-The generated database contains the nine known material codes/names (A6061, SUS201, SUS304, SS400, POM, Bakelit, MC, MIKA, PU), but all physical density values are deliberately \`NIL\` and marked \`UNAPPROVED\`. No density values are guessed. The user edits the database file in a text editor and enters approved positive values in kg/m³, along with source/reference information.
+Nine material records are present. Physical density values were deliberately initialized to NIL / UNAPPROVED. Do not guess values. User edits approved positive kg/m³ values with source/reference. The checker output has not yet been confirmed by the user.
 
-Stage 03 is a database foundation/prototype. It does not yet calculate mass, modify CAD properties, or provide the final in-Modeling density editor UI. Runtime validation in Modeling 18.1 is pending.
+## Stage 04 – mass calculation engine
 
+File: `H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp`.
 
-## Stage 04 – Mass calculation engine prototype
+Command: `H871_PART_MASS_CALCULATOR_STAGE_04`.
 
-File: \`H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp\`
+**Runtime PASS confirmed by user** on Assembly `/05.cum-ve-sinh_do`:
+- 530 objects visited.
+- 22 mapped occurrences missing approved physical density.
+- 343 unmapped occurrences.
+- 0 Volume failures.
+- 0 calculated masses because all nine database densities remain NIL.
+- Overall status correctly INCOMPLETE.
 
-Command: \`H871_PART_MASS_CALCULATOR_STAGE_04\`
+This validates traversal, occurrence reporting, mapping classification, Volume acquisition and incomplete-status reporting. It does not yet validate a non-zero physical mass calculation because no approved density values have been entered.
 
-The engine:
-- selects an Assembly and iteratively traverses descendant objects;
-- preserves each encountered Part occurrence (no name/path deduplication and no viewport visibility filter);
-- matches the exact Density Instance + Density Base pair;
-- reads the Stage 03 database from the user's home directory;
-- calculates mass only when Volume is a positive number and the material record is active, has a positive physical density, and has source USER or REFERENCE;
-- marks missing/unapproved physical density as DENSITY_MISSING;
-- marks invalid Volume as VOLUME_FAILED and missing/unknown mapping as UNMAPPED;
-- writes a detailed report to \`H871_PART_MASS_CALCULATOR_STAGE_04.txt\`;
-- reports the mapped mass subtotal and overall COMPLETE/INCOMPLETE status.
+### Important Stage 04 debugging lesson
 
-The Stage 04 output is a mapped-CAD subtotal only. Manual Other rows, the final results window, and the in-Modeling material editor are not implemented yet. Since the generated database currently has NIL densities, mapped occurrences will correctly be reported as DENSITY_MISSING and no mapped mass will be calculated until approved values are entered.
+A missing close parenthesis left the report/message block inside the traversal loop. Modeling displayed a modal message on every iteration, and the report captured only a partial traversal. The final correction closed the loop before report generation. Always inspect lexical scope/parenthesis nesting around LOOP, DOLIST and MULTIPLE-VALUE-BIND; a balanced file alone is not sufficient. The corrected source was runtime-tested and produced the full 530 / 22 / 343 / 0 result once per run.
 
-Runtime testing in Modeling 18.1 is required before treating the engine as validated.
+## Stage 05 – Other / Manual Mass
+
+Design contract: `STAGE_05_OTHER_MANUAL_MASS_PLAN.md`.
+
+Manual row fields:
+- Item/equipment name.
+- Quantity.
+- Unit mass (kg).
+- Optional note.
+- Derived row total = quantity × unit mass.
+
+Stage 05 first implements persistent manual-row management and validation. Final integration with the mapped CAD subtotal follows only after the Other UI/data path is tested. Manual rows must never change CAD classification or clear INCOMPLETE status.
+
+## Runtime acceptance boundary
+
+Source commits and static checks are not Modeling runtime verification. The user must load and test each new stage in Creo Elements/Direct Modeling 18.1. Preserve the existing Part Filter files; Mass Calculator work is isolated under `src/part-mass-calculator/`.
