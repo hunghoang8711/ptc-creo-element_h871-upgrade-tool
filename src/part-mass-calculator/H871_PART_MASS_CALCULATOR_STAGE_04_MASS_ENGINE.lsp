@@ -222,7 +222,7 @@
                                (getf row :mass) mass)))))
                 (push row rows)))
             (dolist (child (sd-inq-obj-children obj))
-              (push child stack))))
+              (push child stack)))))
       (multiple-value-bind
           (report total ok missing unmapped failed)
           (h871-pmc-s04-write-report
