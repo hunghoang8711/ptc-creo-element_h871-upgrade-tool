@@ -108,3 +108,22 @@ Stage 05 first implements persistent manual-row management and validation. Final
 ## Runtime acceptance boundary
 
 Source commits and static checks are not Modeling runtime verification. The user must load and test each new stage in Creo Elements/Direct Modeling 18.1. Preserve the existing Part Filter files; Mass Calculator work is isolated under `src/part-mass-calculator/`.
+
+
+## Stage 05 – Other / Manual Mass manager (initial implementation)
+
+File: `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp`.
+
+Commands:
+- `H871_PMC_OTHER_SETUP`
+- `H871_PMC_OTHER_ADD`
+- `H871_PMC_OTHER_EDIT`
+- `H871_PMC_OTHER_DELETE`
+- `H871_PMC_OTHER_LIST`
+- `H871_PMC_OTHER_CLEAR`
+
+The module manages a separate persistent database in the user's home directory. Each row has ID, item name, positive integer quantity, unit mass (kg), and optional note. Row total is derived as quantity × unit mass. The list command writes a report and Other subtotal.
+
+Static syntax scan passed (balanced parentheses, no unclosed string). Dialog value types `:integer`, `:number`, `:string`, and `:boolean` are informed by later PTC Dialog Generator references; exact Modeling 18.1 compatibility is pending runtime test. This stage does not yet integrate the Other subtotal with Stage 04 mapped CAD mass.
+
+Follow `STAGE_05_OTHER_MANUAL_MASS_PLAN.md` for the exact disposable-model test sequence. Do not enter production rows until add/list/edit/delete/clear and persistence are confirmed in Modeling 18.1.
