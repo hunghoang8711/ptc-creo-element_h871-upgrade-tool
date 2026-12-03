@@ -228,7 +228,7 @@
               (push row rows)))
           ;; Child traversal must run for both Assemblies and Parts.
           (dolist (child (sd-inq-obj-children obj))
-            (push child stack)))))
+            (push child stack))))
       (multiple-value-bind
           (report total ok missing unmapped failed)
           (h871-pmc-s04-write-report
