@@ -29,3 +29,28 @@ Interpretation and limits:
 Assembly Total is the sum of valid mapped-Part occurrence masses and valid manual Other row totals. The overall result must show **INCOMPLETE** whenever any collected Part occurrence is excluded because of missing/invalid mapping, missing physical-density data or Volume measurement failure. A manual Other row does not silently change the CAD-derived exclusion status.
 
 CAD Density classification codes remain separate from the editable physical-density database. This decision affects the Mass Calculator only; do not change Part Filter source files.
+
+
+## O. Mass Calculator Stage 02 and Stage 04 runtime confirmation – 2026-12-03
+
+### Volume unit
+
+User-tested a 100 × 100 × 100 mm cube in Creo Elements/Direct Modeling 18.1:
+- Expected and built-in Analysis > Part > Volume: 1,000,000.
+- API raw result: 1,000,000.0.
+- Lisp type: LONG-FLOAT.
+- No failures.
+
+**Accepted conclusion:** Volume is mm³. Do not apply the Density API ×1000 factor to Volume.
+
+### Stage 04 mass engine
+
+After correcting a LOOP/DOLIST parenthesis-scope defect, user ran Stage 04 on Assembly `/05.cum-ve-sinh_do` and supplied the generated report:
+- Traversal visited objects: 530.
+- Mapped Part occurrences missing approved physical density: 22.
+- Unmapped/incomplete Density occurrences: 343.
+- Volume failures: 0.
+- Calculated mapped masses: 0, because physical densities in the database remain NIL.
+- Overall status: INCOMPLETE.
+
+Evidence classification: **User-confirmed runtime PASS for traversal, mapping classification, Volume acquisition, exclusion reporting and status calculation.** Non-zero mass calculation remains pending approved numeric density data. The Stage 03 database checker output has not yet been confirmed.
