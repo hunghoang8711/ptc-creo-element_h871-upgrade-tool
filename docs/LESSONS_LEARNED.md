@@ -190,3 +190,12 @@ The user confirmed that **Select All Pages** works after this correction in Creo
 - Do not infer a workstation's factor from its UI labels. Capture raw values for both :instance and :contents on a known Part.
 
 **Validation:** Static Lisp syntax check passed for final source commit 15240e673769a6dedbbfce33149c1eb383f50ee9. Creo 18.1 runtime test of the configurable factor is still required; do not claim cross-workstation compatibility until tested.
+
+
+## LL-023 – Lisp parenthesis scope can cause repeated modal output inside traversal (2026-12-03)
+
+**Observed in Mass Calculator Stage 04:** The source file was parenthesis-balanced, but one closing parenthesis was placed after the report/message block rather than immediately after the child DOLIST. This accidentally kept report generation inside the traversal LOOP. Modeling therefore displayed a modal message repeatedly and the report reflected only a partial traversal when the user terminated the loop.
+
+**Correction:** Close the traversal LOOP immediately after processing the current object and pushing its children. Generate the report and display the completion message once, after the LOOP. The corrected Stage 04 was then user-tested and reported the full expected 530 visited objects, 22 mapped occurrences, 343 unmapped occurrences and 0 Volume failures.
+
+**Prevention:** For nested LOOP / WHEN / LET / DOLIST forms, review semantic scope and indentation in addition to running a parenthesis-balance scanner. Confirm that report writes, file closes and modal UI calls are outside iteration unless intentionally per-item.
