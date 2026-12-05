@@ -1,7 +1,7 @@
 # Stage 07 – Physical Density Reference Review
 
 Date: 2026-12-05  
-Status: Research candidates only – **NOT APPROVED FOR MASS CALCULATION**
+Status: Partial project approval – four common metals approved by user instruction on 2026-12-05; remaining five remain research candidates only
 
 ## Purpose and approval rule
 
@@ -69,3 +69,16 @@ POM also needs POM-C vs POM-H confirmation if the distinction is known. For A606
 4. Edit the database manually, preserving exact code/name and source/reference fields.
 5. Run the Stage 07 audit again.
 6. Run Stage 06 on the known Assembly and compare the calculated mass against an independent known Part calculation.
+
+
+## Project approval record – common metals (2026-12-05)
+
+Following the user's instruction to proceed, the first four nominal values are approved as the project's initial physical-density convention and are deployed through Stage 08:
+- A6061: **2700 kg/m^3** – Aluminum Association nominal 2.70 g/cm^3. The alternative 2.71 g/cm^3 supplier figure is not selected for this project convention.
+- SUS201: **7930 kg/m^3** – JIS G 4310 grouped reference for SUS201/SUS202; this is a nominal group value, not a mill-certificate measurement.
+- SUS304: **7930 kg/m^3** – direct supplier reference.
+- SS400: **7850 kg/m^3** – JIS G3101 stock catalog reference.
+
+The other five remain unapproved and NIL: POM (C/H grade unknown), Bakelit (paper/cotton/fabric form unknown), MC (exact grade/supplier not confirmed), MIKA (mineral vs bonded sheet unknown), and PU (cast vs TPU/hardness unknown).
+
+Deployment source: `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`. Static syntax check PASS; Modeling 18.1 runtime pending.
