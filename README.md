@@ -50,4 +50,7 @@ The Mass Calculator is developed separately under `src/part-mass-calculator/`. S
 - Stage 05 Other manager: ADD/LIST/EDIT/DELETE and persistence after Lisp reload are user-confirmed runtime PASS.
 - Stage 06 combined Assembly Total: user-confirmed runtime PASS for integration; output 1.000000 kg (CAD 0 + Other 1.000000), 22 density-missing, 343 unmapped, 0 Volume failures, status INCOMPLETE.
 - Non-zero CAD mass calculation remains pending approved physical densities and a known-part comparison.
-- Stage 07 read-only density approval audit and sourced candidate reference review are committed; runtime audit is pending. Candidate values are not approved and must not be auto-written to the live DB.
+- Stage 07 read-only density approval audit is user-confirmed runtime PASS (metadata VALID, 0 approved, 9 pending, read-only). Stage 08 guarded deployment is committed for the user-approved nominal values A6061=2700, SUS201=7930, SUS304=7930 and SS400=7850 kg/m^3; Modeling 18.1 runtime test is pending. POM/Bakelit/MC/MIKA/PU remain NIL.
+
+
+- Stage 08 source: [Approve Common Metal Densities](src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp). Run in Modeling 18.1, then rerun Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records.
