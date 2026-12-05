@@ -51,3 +51,7 @@ Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. After runn
 
 ### Stage 08 validation hardening (2026-12-05)
 The first Modeling runtime attempt stopped with a generic validation message and no useful detail. Stage 08 was revised to return one property list from its target validator rather than depend on multiple-value propagation. On validation failure it now writes `H871_PMC_STAGE08_DIAGNOSTIC.txt` in the user's Home directory, including the four target record snapshots and exact validation errors. No DB write occurs before validation passes. Latest source commit: `40173390b54b4b888706d3bc113b661c85701402`. Static parenthesis/string scan PASS; Modeling runtime remains PENDING. Load this exact latest file and, if it stops, inspect/send the diagnostic report. Do not hand-edit the DB.
+
+
+### Stage 08 runtime acceptance (2026-12-05)
+User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
