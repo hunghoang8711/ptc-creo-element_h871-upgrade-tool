@@ -31,3 +31,12 @@
 **Implementation:** Stage 08 updates only A6061=2700, SUS201=7930, SUS304=7930 and SS400=7850 kg/m^3 with :source "REFERENCE" and source notes. POM, Bakelit, MC, MIKA and PU remain NIL. No CAD Density Instance/Base property is modified.
 
 **Acceptance:** Static syntax scan passed. Runtime is not accepted until the user runs Stage 08 in Creo Elements/Direct Modeling 18.1 and confirms Stage 07 reports 4 active approved numeric densities and 5 pending NIL records.
+ 
+
+## LL-029 – Do not rely on multiple-value return behavior for Stage 08 validation (2026-12-05)
+
+**Observed:** Stage 08 in Modeling 18.1 repeatedly stopped with a generic validation message and no displayed error details, despite the earlier DOLIST scope correction.
+
+**Hardening:** Replace the validator's multiple-value return and caller's `multiple-value-bind` with one property-list result. Persist a diagnostic text report containing each target's name, current density, source, reference-present flag, active flag, and validation errors whenever validation fails.
+
+**Safety:** Validation must finish before backup/write begins. A failed validation must not modify the database. Static syntax scan is not runtime acceptance; user confirmation in Modeling is still required.
