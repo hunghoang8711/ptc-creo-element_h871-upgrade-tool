@@ -203,3 +203,7 @@ Do not guess density values, overwrite the live database, or mark the full Mass 
 ### Stage 08 density approval deployment (2026-12-05)
 
 The user instructed deployment of the first four common metal values. Project nominal references: A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m^3. Stage 08 is guarded and local-only: timestamped backup, exact code/name/active checks, no overwriting a different numeric value, and no CAD property writes. POM/Bakelit/MC/MIKA/PU remain NIL. Static syntax scan PASS; Modeling 18.1 runtime pending.
+
+
+### Stage 08 validation hardening (2026-12-05)
+The prior Modeling test still stopped with only the generic `Stage 08 stopped; database was NOT changed.` message. Stage 08 was hardened again: the validator now returns a single property list (not multiple values), and a failed validation writes `H871_PMC_STAGE08_DIAGNOSTIC.txt` in the user's Home directory with target record snapshots and exact errors. No database changes occur on validation failure. Latest Stage 08 source commit: `40173390b54b4b888706d3bc113b661c85701402`. Static parenthesis/string scan PASS; runtime still PENDING. User must load the latest file from `main`; if it fails, share the diagnostic report before further changes.
