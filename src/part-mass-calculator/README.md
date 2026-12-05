@@ -29,3 +29,21 @@ Static parenthesis/string scan: PASS. GitHub source commit: `858e0fc1d64eec858f6
 Research candidate values and their cautions are documented in [Stage 07 Physical Density Reference Review](STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md). These values are **not approved** and must not be copied into the live DB automatically. SUS201 is based on a grouped austenitic stainless reference; Bakelit, MIKA and PU are product-form/grade dependent; POM-C and POM-H differ.
 
 Next runtime test: load Stage 04 then Stage 07; run `H871_PMC_DENSITY_APPROVAL_AUDIT`. With the current template DB, expected result is metadata VALID, 0 active approved numeric density records, 9 pending NIL records, and no DB edits.
+
+
+## Stage 08 – Approve common metal densities (2026-12-05)
+
+User instructed to proceed with the first four common engineering metals. The project density convention is:
+- A6061 (6061): 2700 kg/m^3
+- SUS201 (201): 7930 kg/m^3
+- SUS304 (304): 7930 kg/m^3
+- SS400 (400): 7850 kg/m^3
+
+These values are stored with :source "REFERENCE" and a non-empty source URL/note. SUS201 uses a JIS G 4310 grouped specific-gravity reference for SUS201/SUS202; this is a nominal reference, not a heat-specific certificate. A6061 uses the Aluminum Association nominal 2.70 g/cm^3. SUS304 is directly listed at 7.93 g/cm^3. SS400 is listed at 7850 kg/m^3 for JIS G3101 stock.
+
+Stage 08 source: `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`  
+Command: `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`
+
+The command changes only the separate Home-directory physical-density DB, creates a timestamped backup before writing, refuses to overwrite a different numeric approval, requires the four records to be active and correctly named, and leaves POM/Bakelit/MC/MIKA/PU unchanged. It never writes CAD Density fields.
+
+Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. After running Stage 08, run Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records. Then run Stage 06 and independently verify a known Part mass.
