@@ -72,3 +72,23 @@ The user then reran `H871_PMC_STAGE_06` on the test Assembly. Output:
 - Status: INCOMPLETE
 
 **Stage 06 non-zero mass runtime PASS for the 22 exact-mapped occurrences.** The CAD subtotal plus Other subtotal equals the reported Assembly total (98.637296 + 1.000000 = 99.637296 kg). All 22 mapped occurrences received density and Volume successfully; the 343 unmapped occurrences remain excluded, so INCOMPLETE is the correct status. The full Stage 06 text report has not yet been inspected, and an independent single-Part hand calculation against a known Volume/material has not yet been completed. Do not claim the entire Mass Calculator product fully accepted until those checks and remaining Stage 05 CLEAR test are addressed.
+
+
+### Stage 06 full-report inspection and independent mass verification (2026-12-05)
+
+The user supplied the complete Stage 06 report after the non-zero mass run. Report-level checks:
+
+- 22 mapped CAD occurrences have status OK; all 22 are mapped to material SS400 at 7850 kg/m^3.
+- 343 occurrences remain unmapped; 0 mapped occurrences have missing density; 0 Volume failures.
+- Independently recalculating every reported row with `mass_kg = Volume_mm3 × 7850 / 1,000,000,000` gives a CAD subtotal of 98.637295661 kg, matching the report's row sum and subtotal.
+- Example `basse`: Volume 5,315,309.9377363333 mm^3 gives 41.725183011230214 kg, matching the report.
+- Other subtotal = 1.000000000 kg; Assembly total = 99.637295661 kg. The arithmetic reconciles exactly.
+- Overall status remains INCOMPLETE because 343 CAD occurrences are unresolved. This is correct; Other rows do not resolve unmapped CAD Parts.
+
+**Acceptance update:** Stage 06 report inspection and independent numerical verification PASS for this test Assembly. The verified mapped material in this report is SS400 only; A6061, SUS201 and SUS304 are approved in the DB but have not yet been exercised by this report. The full Mass Calculator product is not yet accepted because Stage 05 CLEAR runtime behavior and broader material/assembly coverage remain open.
+
+### Stage 05 CLEAR safety hardening (2026-12-05)
+
+The Stage 05 `H871_PMC_OTHER_CLEAR` path has been hardened before its first destructive runtime test. When confirmation is true and the DB contains rows, the command now creates a uniquely named text backup `H871_PMC_OTHER_MASS_DB_PRE_CLEAR_<timestamp>_<suffix>.lsp` before replacing the DB with an empty list. It then reloads the DB and verifies that it is empty before reporting success. If confirmation is false, it reports cancellation and preserves the rows. An already-empty DB does not create an unnecessary backup.
+
+Source commit: `124bdbb533c1b18c563e734aae841c2979c2a400`. Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. Existing live row `kep-dien` must be protected: before the positive CLEAR test, confirm that the automatically generated backup is present and readable; then restore the original DB from that backup after verifying the empty state if the user wants to retain the row. Do not mark CLEAR runtime PASS until the user reports the actual result.
