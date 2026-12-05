@@ -20,3 +20,14 @@
 **Implementation:** Stage 07 audit is read-only and checks exact catalog membership, duplicate/missing records, names, active flag, positive numeric density, source status and reference note. It does not populate values or alter CAD properties.
 
 **Prevention:** Do not silently choose a midpoint or generic value for an ambiguous material label. For mass calculations, an explicit unresolved material is safer than a plausible but incorrect density.
+
+
+## LL-028 – Guard physical-density DB deployment with backup and conflict checks (2026-12-05)
+
+**Context:** Stage 07 confirmed the local density DB was structurally valid and all nine densities were NIL/UNAPPROVED. The user then instructed deployment of four common metal nominal values.
+
+**Rule:** Do not edit a local user DB remotely or overwrite an existing numeric approval. Deliver a Modeling-side command that validates exact code/name/active state, accepts only NIL/UNAPPROVED or the exact same already-approved value, creates a timestamped backup before writing, and preserves all non-target material records.
+
+**Implementation:** Stage 08 updates only A6061=2700, SUS201=7930, SUS304=7930 and SS400=7850 kg/m^3 with :source "REFERENCE" and source notes. POM, Bakelit, MC, MIKA and PU remain NIL. No CAD Density Instance/Base property is modified.
+
+**Acceptance:** Static syntax scan passed. Runtime is not accepted until the user runs Stage 08 in Creo Elements/Direct Modeling 18.1 and confirms Stage 07 reports 4 active approved numeric densities and 5 pending NIL records.
