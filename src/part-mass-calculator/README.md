@@ -172,3 +172,13 @@ User confirmed `H871_PMC_OTHER_DELETE` successfully deleted only the selected ID
 - Rows: 1; Other subtotal: 1.000000 kg.
 
 This confirms the DELETE path and post-delete LIST/report totals at runtime. ADD, LIST, EDIT and DELETE are now runtime PASS. CLEAR confirmation and persistence after closing/reloading Lisp remain untested. The Stage 05 manager is not yet fully accepted, and Other subtotal integration with mapped CAD mass remains a later step.
+
+
+### Stage 05 runtime update – persistence after Lisp reload PASS (2026-12-05)
+
+After the reload/persistence check, the user ran `H871_PMC_OTHER_LIST` and the database still contained:
+- ID 1: `kep-dien`, quantity 2, unit mass 0.500000 kg, row total 1.000000 kg, note `abc`.
+- Rows: 1; Other subtotal: 1.000000 kg.
+- Database: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
+
+This confirms the remaining manual row survives the Lisp reload check. Runtime PASS is now confirmed for ADD, LIST, EDIT, DELETE and persistence after reload. The `CLEAR` command/confirmation path remains untested. Integration of the Other subtotal with the mapped CAD mass engine is still a separate future stage; do not mark the full Mass Calculator complete.
