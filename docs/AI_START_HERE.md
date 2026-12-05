@@ -1,104 +1,174 @@
 # AI Start Here – H871 Creo Tools
 
-This file is the mandatory entry point for any new ChatGPT conversation or developer continuing this repository.
+This is the mandatory handover entry point for any new ChatGPT conversation or developer continuing this repository.
 
-## Mandatory reading order
+**Repository:** `hunghoang8711/ptc-creo-element_h871-upgrade-tool`  
+**Canonical branch:** `main`  
+**Target CAD application:** PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)  
+**Last consolidated:** 2026-12-05
 
-1. Confirm repository `hunghoang8711/ptc-creo-element_h871-upgrade-tool` and work on `main`.
+## 1. Mandatory start-up procedure
+
+1. Confirm this repository and use `main`.
 2. Read `PROJECT_CONTEXT.md`.
-3. Read `docs/PART_FILTER_EXPERIMENT_HISTORY.md` before touching Part Filter.
-4. Read `docs/ENGINEERING_KNOWLEDGE_BASE.md`, `docs/API_VERIFICATION_REGISTER.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md` and `docs/LESSONS_LEARNED.md`.
-5. Fetch and inspect the exact current source on `main`; never rely on an old chat's paths or assumptions.
+3. Read `docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md` for evidence, test, and change-control rules.
+4. Before Part Filter changes, read `docs/PART_FILTER_EXPERIMENT_HISTORY.md`, `docs/VER03_IMPLEMENTATION_NOTES.md`, and the exact current source.
+5. Before Mass Calculator changes, read `src/part-mass-calculator/README.md`, the relevant Stage plan/source, `docs/API_VERIFICATION_REGISTER.md`, and the density reference review.
+6. For general platform/API work, consult `docs/ENGINEERING_KNOWLEDGE_BASE.md`, `docs/API_VERIFICATION_REGISTER.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/LESSONS_LEARNED.md`, and the relevant skill references.
+7. Fetch the exact current source from GitHub `main` before editing. Do not assume an old chat path, commit, or code snippet is current.
 
-## Source preservation
+## 2. Non-negotiable engineering rules
+
+- Distinguish E0 proposal, E1 source inspected, E2 static check, E3 loaded, E4 runtime exercised, E5 user-confirmed, and E6 independently verified. See the Engineering Project Audit Standard.
+- Never describe a feature as complete based only on source presence, successful loading, a non-NIL return, a trace, or a status message.
+- Record the exact source path, commit SHA, target application version, command, test setup, actual output, exclusions, and remaining tests.
+- Preserve known-good source and explicitly designated byte-for-byte baselines.
+- Make one isolated change at a time. Static-check before asking for runtime testing.
+- Do not assume later PTC releases are compatible with Modeling 18.1.
+- Do not assume generic Common Lisp symbols or undocumented PTC APIs exist in the embedded environment.
+- Use a disposable model copy for risky tests.
+- Do not overwrite user data, CAD properties, local databases, configuration, or deployment state outside the approved scope.
+- For destructive database actions: validate, back up, modify, reload/read back, and verify.
+- Keep executable LISP and diagnostics under `src/`; written test plans under `tests/`.
+- Work on `main` for this repository; routine work does not require a new branch.
+
+## 3. Source preservation and project boundaries
+
+### Part Filter baselines
 
 - Preserve `src/part-filter/ver-02/H871_PART_FILTER_VER_02.lsp` unchanged.
 - Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03.lsp` unchanged.
-- Preserve `src/part-filter/ver-03-rebuild/H871_PART_FILTER_VER_03_REBUILD.lsp` as a separate native Browser reference; do not confuse it with the UICT ver-03 source.
-- Keep all executable LISP test/diagnostic code under `src/`. Keep written test plans under `tests/`.
-- Rejected ver-04/ver-05/ver-06/ver-07 implementations are not canonical code. Their lessons belong in the experiment history, not in new permanent version folders.
-- Work on `main`; do not create branches for routine experiments.
+- Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE.lsp` as its own Part Note baseline.
+- Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` as the Part Note / All Pages baseline.
+- Keep `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp` as a separate Filter All derivative; do not silently merge it into the baseline.
+- Keep the native Browser rebuild separate from the UICT/internal-tab implementation.
+- Rejected ver-04/ver-05/ver-06/ver-07 implementations are historical experiments; retain their reusable lessons in the experiment history, not as new canonical versions.
 
-## Critical engineering rules
+### Other projects
 
-- Target PTC Creo Elements/Direct Modeling 18.1, not Creo Parametric.
-- Preserve the exact Density Instance AND Density Base predicate, numeric mappings and tested /1000 normalization.
-- Do not assume later-release PTC APIs work in 18.1.
-- Preserve native Graphical Browser selection and Apply. Never use a hidden Browser bridge or custom Apply callback as a shortcut.
-- A BrowserNode creation token is not a BrowserNode structure; resolve it, then verify actual viewport selection.
-- A successful trace, status code or non-NIL return is not proof of Modeling selection.
-- Use disposable model copies for risky runtime tests.
-- Separate static checks from loaded, functionally tested and user-confirmed results.
-- Before editing, identify the exact failing stage and change one isolated layer only. Do not repeat a previously failed experiment without new evidence.
+The H871 Engineering Knowledge Hub website is a separate repository: `hunghoang8711/engineering-knowledge-h871`. Never mix its frontend, Supabase schema/RLS, secrets, deployment, or user data with this Creo tools repository. Follow its own project history and approval boundaries. The user requires incremental changes, inspection of actual code, protection of existing website/database data and RLS, and no unapproved schema changes, deployment, or external costs.
 
-## Current Part Filter state (2026-11-17)
+## 4. Current Part Filter state
 
-The native Browser rebuild opens Results, but the user reports that only Part Name is visible even though four column definitions exist in source. The latest table activation-order change did not fix it. The rebuild is not complete. The next step is targeted runtime diagnostics of Browser mode, active table, table roots and table activation results—not another speculative order change.
+### Confirmed mappings and behavior
 
-See `docs/PART_FILTER_EXPERIMENT_HISTORY.md` for the full error catalogue and ver-04 through ver-07 lessons.
+The filter uses an exact Density Instance AND Density Base pair.
 
+Machining Process → Density Instance:
+- CNC = 1
+- KH = 2
+- CG = 3
+- COVER = 4
 
-## Current Filter All derivative and Results refresh work (2026-11-25)
+Material convention → Density Base:
+- A6061 = 6061
+- SUS201 = 201
+- SUS304 = 304
+- SS400 = 400
+- POM = 10
+- Bakelit = 20
+- MC = 30
+- MIKA = 40
+- PU = 50
 
-- Active user-tested Filter All derivative: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`.
-- User confirmed the Filter All feature runs perfectly in Modeling 18.1. Do not overwrite the canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` baseline.
-- The user then reported stale Results tabs when switching Assemblies. The latest source change makes every Filter invocation replace the previous Results set; it applies to both ALL selectors and a single Process/Material pair. A no-match run should clear all previous pages.
-- Before any further edit, fetch current `main` and read the 2026-11-25 entry in `docs/PART_FILTER_EXPERIMENT_HISTORY.md`.
-- Latest Results-reset source uses `sd-destroy-control` and `sd-destroy-logical-table`, guarded by `fboundp`. These APIs are documented in later Integration Kit references, so Modeling 18.1 runtime validation is mandatory before accepting the reset behavior.
-- Required user test: Assembly A (many pairs) → Assembly B (subset) → single pair → no-match Assembly; confirm no stale tabs/rows. Then regression-test selection, Apply, Edit Note and cross-page controls.
+Historical API values can be 1000× the displayed Part Properties values. In the relevant Part Filter source, `*h871-pf-v03-density-api-multiplier*` defaults to 1000.0; use 1.0 only on a workstation where API values match the displayed values. This normalization applies to Density codes, not geometry Volume.
 
-## Results reset correction (2026-11-25)
+### Current tested derivative
 
-- Latest correction addresses the reported error when filtering a new Assembly after closing Results: `H871: The previous Results tab control still exists. Filter was stopped.`
-- Results close action hides the named Dialog Shell; it does not destroy it. The reset now destroys the parent shell with `sd-destroy-dialog-shell`, then destroys the old per-page Logical Tables. An orphaned Tab Control has a guarded fallback cleanup.
-- Do not revert to destroying only the Tab Control followed by a post-destroy `sd-control-p` assertion.
-- Static syntax checks passed; do not claim Modeling 18.1 runtime success until the user tests Filter A → close Results → Filter B.
+- Active Filter All derivative: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`.
+- User-confirmed in Modeling 18.1: Filter All works.
+- User-confirmed: Results reset/lifecycle correction works when filtering a new Assembly after closing Results; the prior `The previous Results tab control still exists` failure is resolved in the tested workflow.
+- The reset scans/reports the current Assembly, destroys the parent Results Dialog Shell and old per-page Logical Tables, then rebuilds pages for the current run.
+- Preserve the canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp`; keep the Filter All derivative separate.
+- Select All Pages was user-confirmed previously. Do not infer that Clear All Pages, Apply All Pages, no-match behavior, or all selection/Apply/Part Note regression cases have also passed unless separately confirmed.
+- The native Browser rebuild remains a separate incomplete research path: only Part Name was reported visible despite four column definitions. Do not resume speculative lifecycle changes without targeted diagnostics.
 
+### Part Filter runtime regression requirements
 
-## Latest accepted Filter All state (2026-11-25)
+After relevant changes, test actual Modeling selection and native Apply, row selection, Select All/Clear Selection, cross-page controls, Edit Note, assembly switching, and no-match behavior as applicable. A trace or BrowserNode token is not proof that the actual viewport selection changed.
 
-- Active derivative: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`.
-- User-confirmed in Creo Elements/Direct Modeling 18.1: Filter All works, and the latest Results reset/lifecycle correction works after closing the Results window and filtering again.
-- The previous `The previous Results tab control still exists` stop condition is resolved in the user's tested workflow.
-- Reset lifecycle: scan/report current Assembly first; destroy parent Results Dialog Shell and child controls; destroy old per-page Logical Tables; rebuild only the current run's populated pair pages.
-- This runtime confirmation supersedes the pending-verification notes in earlier 2026-11-25 handover entries. Do not label this lifecycle correction as untested.
-- Preserve canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp`; do not merge the derivative into the baseline without explicit instruction.
-- No-match and broader selection/Apply/Part Note regression tests remain separate acceptance items unless the user confirms them.
+## 5. Current Part Mass Calculator state – 2026-12-05
 
+**Current evidence is more recent than earlier historical handover notes below. Use this consolidated snapshot.**
 
-## H871 Part Mass Calculator handover (updated 2026-12-05)
+### Design invariants
 
-Before continuing Mass Calculator work, read:
+- Automatic CAD mass is calculated only for an exact valid Density Instance + Density Base mapping.
+- Count Part occurrences, including hidden Parts; do not deduplicate occurrences and do not use viewport drawlist filtering.
+- Standard components, imported STEP Parts, and unmapped Parts are not assigned inferred materials. They are excluded from automatic CAD mass and can be entered manually in `Other`.
+- CAD Density API normalization ×1000 applies only to Density codes. Volume is mm³.
+- Physical material density is a separate database value in kg/m³. Never write it into CAD Density Instance/Base properties.
+- Per-occurrence mass: `mass_kg = Volume_mm3 × density_kg_m3 / 1,000,000,000`.
+- Assembly total = successfully calculated mapped CAD mass + valid manual Other row totals.
+- Any excluded CAD occurrence keeps overall status `INCOMPLETE`, even if the included mass subtotal is non-zero.
+- Never guess a physical density for an ambiguous material or grade.
+
+### Latest accepted runtime and report evidence
+
+| Stage | Latest evidence | Status / limitation |
+|---|---|---|
+| Stage 02 | 100 × 100 × 100 mm cube; API Volume = built-in Volume = 1,000,000.0 | User-accepted mm³ |
+| Stage 04 | 530 objects visited; 365 Part occurrences; 22 mapped; 343 unmapped; 0 Volume failures | Runtime PASS for tested Assembly |
+| Stage 05 ADD/LIST/EDIT/DELETE | All tested; data persisted after Lisp reload | User-confirmed runtime PASS |
+| Stage 05 CLEAR | Automatic unique backup before clearing non-empty DB; reload/read-back verification | Static check PASS; Modeling runtime still pending |
+| Stage 07 audit | Metadata VALID; 4 active approved densities; 5 pending NIL; 0 inactive | User-confirmed runtime PASS after Stage 08 |
+| Stage 08 deployment | Newly approved 4; already approved 0; 4 active numeric; 5 pending; backup created | User-confirmed Modeling 18.1 runtime PASS |
+| Stage 06 non-zero mass | CAD mapped mass 98.637296 kg (22 occurrences); Other 1.000000 kg; total 99.637296 kg; density missing 0; unmapped 343; Volume failures 0; INCOMPLETE | User-confirmed runtime PASS for tested Assembly |
+| Stage 06 report audit | All 22 mapped rows are SS400 at 7850 kg/m³; 343 unmapped; row recalculation subtotal 98.637295661 kg; Other 1 kg; total 99.637295661 kg | Report inspection and independent numerical verification PASS |
+
+The report's `basse` row independently checks: Volume 5,315,309.9377363333 mm³ → 41.725183011230214 kg. The 343 unmapped occurrences correctly keep the overall result INCOMPLETE. Only SS400 was exercised by the non-zero report; the other approved metals have not yet been exercised by this report.
+
+### Approved and pending physical density conventions
+
+Approved project nominal references (kg/m³):
+- A6061 / 6061 = 2700
+- SUS201 / 201 = 7930 (grouped SUS201/SUS202 nominal reference; not a heat-specific certificate)
+- SUS304 / 304 = 7930
+- SS400 / 400 = 7850
+
+Still pending NIL: POM, Bakelit, MC, MIKA, PU. Their grade or product-form identity is unresolved. Do not populate them using a generic candidate value.
+
+### Manual Other database and immediate next action
+
+The current manual Other database has one `kep-dien` row: quantity 2, unit mass 0.5 kg, row total/subtotal 1.0 kg. Stage 05 CLEAR has been hardened to create a unique backup before clearing non-empty data and reload/read-back verify the empty database. **CLEAR has not yet been runtime-tested.**
+
+Next:
+1. Protect the current `kep-dien` row. Run the positive CLEAR test only after confirming how to verify and restore its generated backup.
+2. Verify the empty state using `H871_PMC_OTHER_LIST`, then restore the row if it is still required.
+3. Record the exact Modeling 18.1 output and update the evidence status.
+4. Continue broader acceptance: test the other approved metals and representative Assemblies/edge cases. Do not mark the entire Mass Calculator product fully accepted yet.
+
+Relevant files:
 - `src/part-mass-calculator/README.md`
-- `src/part-mass-calculator/STAGE_06_ASSEMBLY_TOTAL_PLAN.md`
-- `src/part-mass-calculator/STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_DESIGN.md`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_06_ASSEMBLY_TOTAL.lsp`
 - `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APPROVAL_AUDIT.lsp`
-- `docs/API_VERIFICATION_REGISTER.md` (Mass Calculator runtime section)
-- `docs/TECHNICAL_DECISIONS.md` and `docs/LESSONS_LEARNED.md`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`
+- `src/part-mass-calculator/STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md`
 
-Current status:
-- Stage 02 Volume unit accepted as mm³ using a 100 mm cube.
-- Stage 04 traversal/classification/Volume reporting runtime PASS.
-- Stage 05 ADD/LIST/EDIT/DELETE and persistence after Lisp reload runtime PASS; CLEAR remains untested.
-- Stage 06 combined Assembly Total integration runtime PASS: CAD subtotal 0 kg from 0 successfully calculated occurrences; Other subtotal 1 kg from 1 row; Assembly total 1 kg; 22 density missing; 343 unmapped; 0 Volume failures; INCOMPLETE.
-- Stage 07 read-only density approval audit: user-confirmed Modeling 18.1 runtime PASS (metadata VALID, 0 approved, 9 pending, read-only).
-- Stage 08 now contains a guarded deployment command for the user-approved nominal values A6061 2700, SUS201 7930, SUS304 7930 and SS400 7850 kg/m^3. Its Modeling 18.1 runtime test is pending. POM/Bakelit/MC/MIKA/PU remain NIL.
-- Non-zero CAD mass calculation and full Stage 06 report inspection remain pending.
+## 6. Repository documentation and evidence locations
 
-Runtime evidence and interpretation are recorded in `src/part-mass-calculator/README.md` and `docs/API_VERIFICATION_REGISTER.md`.
+- `PROJECT_CONTEXT.md`: project-wide context and architecture constraints.
+- `docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md`: evidence levels, test records, change control, and quality checklist.
+- `docs/API_VERIFICATION_REGISTER.md`: exact API evidence and compatibility status.
+- `docs/TECHNICAL_DECISIONS.md`: accepted design decisions and rationale.
+- `docs/KNOWN_ISSUES.md`: unresolved defects and risks.
+- `docs/LESSONS_LEARNED.md`: reusable findings from failed and successful experiments.
+- `docs/DEVELOPMENT_LOG.md`: chronological development history.
+- `docs/PART_FILTER_EXPERIMENT_HISTORY.md`: detailed Part Filter architecture and failure history.
+- `skills/creo-elements-direct-modeling/`: reusable Creo platform knowledge and reference notes.
 
+Historical entries may describe an earlier state. When they conflict with this current handover, use the latest dated, user-confirmed evidence and reconcile the focused project log; do not erase the historical record.
 
-## Stage 08 – common metal density deployment (2026-12-05)
+## 7. Required close-out for every future task
 
-Load `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`, run `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`, then load/run Stage 07 audit. Stage 08 backs up the local density DB, refuses to overwrite a different existing approval, updates only four exact records, and never changes CAD Density properties. Expected Stage 07 result after successful execution: 4 active approved numeric densities, 5 pending NIL records, metadata VALID. Runtime is pending user confirmation.
-
-### Stage 08 runtime acceptance (2026-12-05)
-User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
-
-
-### Mass Calculator continuation update (2026-12-05)
-
-- Latest Stage 06 full report has now been inspected and independently recalculated: 22 mapped occurrences, all SS400; CAD mass 98.637295661 kg; Other mass 1 kg; Assembly total 99.637295661 kg; 343 unmapped; no density-missing or Volume-failure mapped occurrences; status INCOMPLETE. The report's `basse` row also matches an independent hand calculation.
-- Stage 05 CLEAR was hardened on `main`: automatic unique backup before clearing non-empty data, followed by reload/read-back verification. Static parenthesis/string scan PASS. Runtime is still pending.
-- Preserve the current manual `kep-dien` row. During the CLEAR test, verify the backup exists and restore it afterward if the row is still required.
-- The next step is to test the updated Stage 05 CLEAR command in Modeling 18.1, then verify with `H871_PMC_OTHER_LIST`. Do not claim CLEAR or the full calculator accepted until the user confirms runtime output.
+Before reporting completion:
+- State exact files changed and commit SHA.
+- State static-check result.
+- State whether the file was loaded in Modeling 18.1.
+- State the exact runtime test and user-observed output.
+- State independent verification, if performed.
+- List what remains untested and any exclusions.
+- Update the relevant focused docs and this handover when the current next step/status changes.
