@@ -71,7 +71,7 @@
           (user-homedir-pathname)))
       (unless (probe-file candidate)
         (return candidate))
-      (incf suffix)))
+      (incf suffix))))
 
 ;;; Avoid sequence keyword arguments for Modeling 18.1 compatibility.
 (defun h871-pmc-s05-next-id (rows)
