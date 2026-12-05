@@ -130,7 +130,7 @@
                         "Code ~D already has a different/nonstandard approval; value was not overwritten."
                         code)
                       errors)))))))
-    (values (null errors) changes already-approved (nreverse errors))))
+    (values (null errors) changes already-approved (nreverse errors)))))
 
 (defun h871-pmc-s08-apply ()
   (let* ((path (h871-pmc-s08-db-path))
