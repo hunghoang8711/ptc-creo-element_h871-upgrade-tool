@@ -83,3 +83,28 @@ Source: `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APP
 The read-only audit checks exact catalog membership, required material names, duplicate/missing/unknown codes, active flag, positive numeric density, allowed source, and reference note for numeric values. It reuses Stage 04's database loader. Static parenthesis/string scan passed. **Modeling 18.1 runtime pending.**
 
 The density reference review contains sourced candidate values but explicitly does not approve them. No physical density values have been entered into the live DB based on this research. Runtime audit should first be run with all nine values still NIL; expected: valid metadata, 0 active approved densities, 9 pending records.
+
+
+## S. Stage 07 audit runtime and Stage 08 density deployment – 2026-12-05
+
+### Stage 07 read-only audit
+
+User ran `H871_PMC_DENSITY_APPROVAL_AUDIT` in Creo Elements/Direct Modeling 18.1:
+- Metadata VALID.
+- Active approved densities 0; pending 9; inactive 0.
+- Report lists the exact nine expected codes/names, all NIL / UNAPPROVED.
+- Report explicitly confirms no DB or CAD properties were modified.
+
+Evidence: **User-confirmed runtime PASS** for Stage 07 audit.
+
+### Stage 08 approved nominal metal values
+
+User instructed to deploy the first four common metal density references:
+- A6061: 2700 kg/m^3 (Aluminum Association nominal 2.70 g/cm^3).
+- SUS201: 7930 kg/m^3 (JIS G 4310 grouped specific-gravity reference).
+- SUS304: 7930 kg/m^3 (Inoue / Nippon Steel references).
+- SS400: 7850 kg/m^3 (JIS G3101 SS400 stock catalog).
+
+Source: `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`; command `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`.
+
+Static syntax scan PASS. Runtime in Modeling 18.1 remains pending. Expected post-deployment Stage 07 audit: metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. The deployment modifies only the separate physical-density DB, creates a timestamped backup, refuses conflicting existing numeric approvals, and never writes CAD Density fields. Stage 06 non-zero mass verification remains pending.
