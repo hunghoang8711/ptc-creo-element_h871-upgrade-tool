@@ -182,3 +182,24 @@ After the reload/persistence check, the user ran `H871_PMC_OTHER_LIST` and the d
 - Database: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
 
 This confirms the remaining manual row survives the Lisp reload check. Runtime PASS is now confirmed for ADD, LIST, EDIT, DELETE and persistence after reload. The `CLEAR` command/confirmation path remains untested. Integration of the Other subtotal with the mapped CAD mass engine is still a separate future stage; do not mark the full Mass Calculator complete.
+
+
+## Stage 05 final runtime status (2026-12-05)
+
+User confirmed that after reloading the Lisp module, `H871_PMC_OTHER_LIST` still returned the saved row ID 1 (`kep-dien`, quantity 2, unit mass 0.500000 kg, row total 1.000000 kg) and subtotal 1.000000 kg. Runtime PASS is confirmed for ADD, LIST, EDIT, DELETE and persistence after reload. CLEAR remains untested. This confirms the tested persistence path, not every possible crash/restart scenario.
+
+## Stage 06 – Assembly Total Integration (2026-12-05)
+
+Source: `H871_PART_MASS_CALCULATOR_STAGE_06_ASSEMBLY_TOTAL.lsp`
+
+Command: `H871_PART_MASS_CALCULATOR_STAGE_06`
+
+Plan: `STAGE_06_ASSEMBLY_TOTAL_PLAN.md`
+
+Stage 06 is a separate integration module. It requires Stage 04 and Stage 05 to be loaded first, then checks that their required helper functions are available. It reuses Stage 04's exact mapping, density approval and Volume functions, traverses every Part occurrence under the selected Assembly, reads Stage 05's validated persistent Other rows, and produces a combined report with separate CAD mapped subtotal, Other subtotal and Assembly total.
+
+The report keeps CAD exclusions visible and marks the overall result INCOMPLETE when any Part is unmapped, missing approved physical density, has a Volume failure, or the traversal safety limit is reached. Other/manual rows do not resolve CAD exclusions. No CAD Density properties or source databases are modified.
+
+Static parenthesis/string scan: PASS (balanced depth 0, no negative depth, no unclosed string). GitHub source commit: `ab11e3a03db9c300a2daf0a01f98123fd2a36599`.
+
+**Runtime status: PENDING.** User must test in Creo Elements/Direct Modeling 18.1. On the known unchanged Assembly `/05.cum-ve-sinh_do`, with all physical densities still NIL and the current Other database containing ID 1 = 1.000000 kg, expected results are: 22 mapped occurrences missing density, 343 unmapped, 0 Volume failures, 530 visited objects, CAD subtotal 0.000000 kg, Other subtotal 1.000000 kg, Assembly total 1.000000 kg, status INCOMPLETE. This expectation assumes the model and databases have not changed.
