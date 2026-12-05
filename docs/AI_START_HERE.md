@@ -81,8 +81,13 @@ Current status:
 - Stage 04 traversal/classification/Volume reporting runtime PASS.
 - Stage 05 ADD/LIST/EDIT/DELETE and persistence after Lisp reload runtime PASS; CLEAR remains untested.
 - Stage 06 combined Assembly Total integration runtime PASS: CAD subtotal 0 kg from 0 successfully calculated occurrences; Other subtotal 1 kg from 1 row; Assembly total 1 kg; 22 density missing; 343 unmapped; 0 Volume failures; INCOMPLETE.
-- Stage 07 read-only density approval audit is committed but not yet runtime-tested.
-- Sourced candidate density values are documented in the Stage 07 reference review. They are research candidates only and are NOT approved. Never populate the live DB without confirming material grade/product form and user approval.
+- Stage 07 read-only density approval audit: user-confirmed Modeling 18.1 runtime PASS (metadata VALID, 0 approved, 9 pending, read-only).
+- Stage 08 now contains a guarded deployment command for the user-approved nominal values A6061 2700, SUS201 7930, SUS304 7930 and SS400 7850 kg/m^3. Its Modeling 18.1 runtime test is pending. POM/Bakelit/MC/MIKA/PU remain NIL.
 - Non-zero CAD mass calculation and full Stage 06 report inspection remain pending.
 
 Runtime evidence and interpretation are recorded in `src/part-mass-calculator/README.md` and `docs/API_VERIFICATION_REGISTER.md`.
+
+
+## Stage 08 – common metal density deployment (2026-12-05)
+
+Load `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`, run `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`, then load/run Stage 07 audit. Stage 08 backs up the local density DB, refuses to overwrite a different existing approval, updates only four exact records, and never changes CAD Density properties. Expected Stage 07 result after successful execution: 4 active approved numeric densities, 5 pending NIL records, metadata VALID. Runtime is pending user confirmation.
