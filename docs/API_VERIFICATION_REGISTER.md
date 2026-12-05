@@ -63,3 +63,23 @@ The Stage 05 manual-entry dialog uses `:value-type :integer`, `:number`, `:strin
 Evidence classification: **Static implementation only; Modeling 18.1 runtime pending.**
 
 Required test: load `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp` in a disposable Modeling 18.1 session and run setup, add, list, edit, delete, clear, and reload/persistence tests. Stop on any dialog variable-type error and capture the exact message. Do not claim the UI is accepted until user confirmation.
+
+
+## Q. Stage 06 combined Assembly Total runtime confirmation – 2026-12-05
+
+User ran `H871_PART_MASS_CALCULATOR_STAGE_06` in Modeling 18.1 and reported:
+- CAD mapped mass: 0.000000 kg (0 successfully calculated occurrences).
+- Other mass: 1.000000 kg (1 row).
+- Assembly total: 1.000000 kg.
+- Density missing: 22; unmapped: 343; Volume failures: 0.
+- Status: INCOMPLETE.
+
+Evidence classification: **User-confirmed runtime PASS for combined integration and completion-message totals.** “0 occurrences” means zero CAD occurrences with successfully calculated mass; it does not mean zero mapped occurrences. The 22 exact-mapped occurrences are excluded because no active approved physical density exists. Full report text inspection and non-zero CAD mass validation remain pending.
+
+## R. Stage 07 density approval audit – source/static status
+
+Source: `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APPROVAL_AUDIT.lsp`; command `H871_PMC_DENSITY_APPROVAL_AUDIT`.
+
+The read-only audit checks exact catalog membership, required material names, duplicate/missing/unknown codes, active flag, positive numeric density, allowed source, and reference note for numeric values. It reuses Stage 04's database loader. Static parenthesis/string scan passed. **Modeling 18.1 runtime pending.**
+
+The density reference review contains sourced candidate values but explicitly does not approve them. No physical density values have been entered into the live DB based on this research. Runtime audit should first be run with all nine values still NIL; expected: valid metadata, 0 active approved densities, 9 pending records.
