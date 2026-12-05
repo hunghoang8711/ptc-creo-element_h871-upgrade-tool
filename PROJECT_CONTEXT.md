@@ -207,3 +207,7 @@ The user instructed deployment of the first four common metal values. Project no
 
 ### Stage 08 validation hardening (2026-12-05)
 The prior Modeling test still stopped with only the generic `Stage 08 stopped; database was NOT changed.` message. Stage 08 was hardened again: the validator now returns a single property list (not multiple values), and a failed validation writes `H871_PMC_STAGE08_DIAGNOSTIC.txt` in the user's Home directory with target record snapshots and exact errors. No database changes occur on validation failure. Latest Stage 08 source commit: `40173390b54b4b888706d3bc113b661c85701402`. Static parenthesis/string scan PASS; runtime still PENDING. User must load the latest file from `main`; if it fails, share the diagnostic report before further changes.
+
+
+### Stage 08 runtime acceptance (2026-12-05)
+User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
