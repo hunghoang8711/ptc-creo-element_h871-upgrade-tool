@@ -94,3 +94,11 @@ Load `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`, ru
 
 ### Stage 08 runtime acceptance (2026-12-05)
 User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
+
+
+### Mass Calculator continuation update (2026-12-05)
+
+- Latest Stage 06 full report has now been inspected and independently recalculated: 22 mapped occurrences, all SS400; CAD mass 98.637295661 kg; Other mass 1 kg; Assembly total 99.637295661 kg; 343 unmapped; no density-missing or Volume-failure mapped occurrences; status INCOMPLETE. The report's `basse` row also matches an independent hand calculation.
+- Stage 05 CLEAR was hardened on `main`: automatic unique backup before clearing non-empty data, followed by reload/read-back verification. Static parenthesis/string scan PASS. Runtime is still pending.
+- Preserve the current manual `kep-dien` row. During the CLEAR test, verify the backup exists and restore it afterward if the row is still required.
+- The next step is to test the updated Stage 05 CLEAR command in Modeling 18.1, then verify with `H871_PMC_OTHER_LIST`. Do not claim CLEAR or the full calculator accepted until the user confirms runtime output.
