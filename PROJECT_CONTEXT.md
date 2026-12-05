@@ -187,13 +187,19 @@ Dedicated source folder: `src/part-mass-calculator/`. This work is separate from
 - Stage 04: user-confirmed runtime PASS on `/05.cum-ve-sinh_do`: 530 objects visited, 22 mapped occurrences missing approved physical density, 343 unmapped, 0 Volume failures, overall INCOMPLETE. Non-zero mass calculation remains untested.
 - Stage 05: user-confirmed ADD, LIST, EDIT, DELETE and persistence after Lisp reload. Current Other DB contains one row subtotal 1.000000 kg. CLEAR remains untested.
 - Stage 06: user-confirmed runtime integration PASS. CAD subtotal 0.000000 kg (0 calculated occurrences), Other subtotal 1.000000 kg (1 row), Assembly total 1.000000 kg; density missing 22, unmapped 343, Volume failures 0, status INCOMPLETE. Full generated report text has not yet been inspected.
-- Stage 07 source: read-only density approval audit committed; static parenthesis/string scan PASS. Modeling 18.1 runtime audit pending.
+- Stage 07 read-only density approval audit: user-confirmed Modeling 18.1 runtime PASS (metadata VALID, 0 approved, 9 pending, 0 inactive; read-only).
 - Stage 07 research: candidate physical density references documented, but values are explicitly NOT APPROVED and have not been copied into the live DB.
 
 ### Current next step
 1. Load Stage 04, then Stage 07 and run `H871_PMC_DENSITY_APPROVAL_AUDIT`. Expected initial state: metadata VALID, 0 active approved numeric densities, 9 pending NIL densities.
 2. Review `STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md`. Resolve material ambiguity for SUS201, Bakelit, MIKA, PU and POM grade before approving values.
-3. After user approval, edit the density DB manually and rerun the read-only audit.
-4. Run Stage 06 on a known test Assembly and independently verify a non-zero CAD mass against a known Part geometry/material.
+3. Stage 08 deployment command is committed for the user-approved nominal values A6061=2700, SUS201=7930, SUS304=7930, SS400=7850 kg/m^3. Run it in Modeling 18.1; it backs up the local DB and updates only these four exact records.
+4. Run Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records.
+5. Run Stage 06 on a known test Assembly and independently verify a non-zero CAD mass against a known Part geometry/material.
 
 Do not guess density values, overwrite the live database, or mark the full Mass Calculator accepted until non-zero mass and report-level validation pass.
+
+
+### Stage 08 density approval deployment (2026-12-05)
+
+The user instructed deployment of the first four common metal values. Project nominal references: A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m^3. Stage 08 is guarded and local-only: timestamped backup, exact code/name/active checks, no overwriting a different numeric value, and no CAD property writes. POM/Bakelit/MC/MIKA/PU remain NIL. Static syntax scan PASS; Modeling 18.1 runtime pending.
