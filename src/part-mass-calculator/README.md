@@ -47,3 +47,7 @@ Command: `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`
 The command changes only the separate Home-directory physical-density DB, creates a timestamped backup before writing, refuses to overwrite a different numeric approval, requires the four records to be active and correctly named, and leaves POM/Bakelit/MC/MIKA/PU unchanged. It never writes CAD Density fields.
 
 Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. After running Stage 08, run Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records. Then run Stage 06 and independently verify a known Part mass.
+
+
+### Stage 08 validation hardening (2026-12-05)
+The first Modeling runtime attempt stopped with a generic validation message and no useful detail. Stage 08 was revised to return one property list from its target validator rather than depend on multiple-value propagation. On validation failure it now writes `H871_PMC_STAGE08_DIAGNOSTIC.txt` in the user's Home directory, including the four target record snapshots and exact validation errors. No DB write occurs before validation passes. Latest source commit: `40173390b54b4b888706d3bc113b661c85701402`. Static parenthesis/string scan PASS; Modeling runtime remains PENDING. Load this exact latest file and, if it stops, inspect/send the diagnostic report. Do not hand-edit the DB.
