@@ -169,7 +169,7 @@ This is user-confirmed runtime behavior in the target application, not merely a 
 - Keep the Filter All source separate. Do not overwrite the canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` baseline.
 
 
-## 11. H871 Part Mass Calculator (2026-12-03)
+## 11. H871 Part Mass Calculator (updated 2026-12-05)
 
 Dedicated source folder: `src/part-mass-calculator/`. This work is separate from Part Filter; do not modify the preserved Part Filter ver-02/ver-03 files.
 
@@ -184,10 +184,16 @@ Dedicated source folder: `src/part-mass-calculator/`. This work is separate from
 
 ### Runtime evidence
 - Stage 02: user-confirmed 100 × 100 × 100 mm cube; API Volume = built-in Volume = 1,000,000.0; accepted unit mm³.
-- Stage 04: user-confirmed runtime PASS on `/05.cum-ve-sinh_do`: 530 objects visited, 22 mapped occurrences missing approved physical density, 343 unmapped, 0 Volume failures, overall INCOMPLETE. All database density values are still NIL, so non-zero mass calculation has not yet been tested.
-- Stage 03 database checker output is not yet confirmed.
+- Stage 04: user-confirmed runtime PASS on `/05.cum-ve-sinh_do`: 530 objects visited, 22 mapped occurrences missing approved physical density, 343 unmapped, 0 Volume failures, overall INCOMPLETE. Non-zero mass calculation remains untested.
+- Stage 05: user-confirmed ADD, LIST, EDIT, DELETE and persistence after Lisp reload. Current Other DB contains one row subtotal 1.000000 kg. CLEAR remains untested.
+- Stage 06: user-confirmed runtime integration PASS. CAD subtotal 0.000000 kg (0 calculated occurrences), Other subtotal 1.000000 kg (1 row), Assembly total 1.000000 kg; density missing 22, unmapped 343, Volume failures 0, status INCOMPLETE. Full generated report text has not yet been inspected.
+- Stage 07 source: read-only density approval audit committed; static parenthesis/string scan PASS. Modeling 18.1 runtime audit pending.
+- Stage 07 research: candidate physical density references documented, but values are explicitly NOT APPROVED and have not been copied into the live DB.
 
-- Stage 05 initial manual Other manager is committed at `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp`. Commands: setup/add/edit/delete/list/clear. Static parenthesis scan passed; exact dialog value-type compatibility and persistence behavior in Modeling 18.1 remain pending user runtime tests. The Other subtotal is not yet integrated with Stage 04.
+### Current next step
+1. Load Stage 04, then Stage 07 and run `H871_PMC_DENSITY_APPROVAL_AUDIT`. Expected initial state: metadata VALID, 0 active approved numeric densities, 9 pending NIL densities.
+2. Review `STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md`. Resolve material ambiguity for SUS201, Bakelit, MIKA, PU and POM grade before approving values.
+3. After user approval, edit the density DB manually and rerun the read-only audit.
+4. Run Stage 06 on a known test Assembly and independently verify a non-zero CAD mass against a known Part geometry/material.
 
-### Next stage
-Read `src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md`. Stage 05 will implement persistent manual rows with item name, quantity, unit mass (kg), optional note, and derived row total. Validate Modeling 18.1 numeric dialog field types before writing the final UI; do not guess unsupported `:value-type` declarations. Final integration of Other subtotal with mapped CAD mass follows after manual data management is tested.
+Do not guess density values, overwrite the live database, or mark the full Mass Calculator accepted until non-zero mass and report-level validation pass.
