@@ -210,3 +210,14 @@ The user confirmed that **Select All Pages** works after this correction in Creo
 **Correction committed:** Replace `REDUCE :KEY` with a simple `DOLIST` maximum-ID scan; replace `FIND :KEY` with an explicit row-ID search helper; replace `REMOVE :KEY` with `REMOVE-IF` using a direct row predicate. The updated source contains no executable `:KEY` keyword arguments and passes the static parenthesis/string scan.
 
 **Prevention:** Prefer explicit loops and predicates over sequence keyword arguments in LISP intended for Creo Elements/Direct Modeling 18.1 unless the exact keyword support has been runtime-verified. This is source-level correction only; user must reload and retest in Modeling 18.1.
+
+
+## LL-025 – Integrate verified Lisp stages through explicit dependencies (2026-12-05)
+
+**Context:** Stage 06 combines the Stage 04 CAD mapped mass engine and Stage 05 Other/manual database. Both stages have independent runtime evidence and must remain unchanged.
+
+**Implementation:** Keep integration in a separate Stage 06 file. Check all required Stage 04/05 helper functions with `FBOUNDP` before running. Reuse the verified mapping, density approval, Volume and Other-row readers rather than copying or modifying their databases. If a dependency is missing, stop before producing a combined report.
+
+**Data integrity:** Calculate CAD mapped subtotal and Other subtotal independently, then add them. Do not let manual Other rows resolve unmapped CAD Parts, missing approved density or Volume failures. Keep the final status INCOMPLETE whenever CAD occurrences are excluded or traversal reaches its safety cap.
+
+**Prevention:** Do not overwrite a runtime-verified stage to add integration. Keep a separate integration module, document its load order, and require an actual Modeling 18.1 run before claiming runtime acceptance. Static syntax checks do not prove API/runtime compatibility.
