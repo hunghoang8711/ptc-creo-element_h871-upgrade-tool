@@ -1,94 +1,177 @@
+# H871 Part Mass Calculator
 
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Implementation:** Creo Lisp utility  
+**Status as of 2026-12-05:** Core non-zero calculation and report arithmetic verified for one test Assembly. Stage 05 CLEAR runtime and broader material/Assembly acceptance remain open.
 
-### Stage 06 runtime update – Assembly Total integration PASS (2026-12-05)
+## 1. Purpose and scope
 
-User executed `H871_PART_MASS_CALCULATOR_STAGE_06` in Creo Elements/Direct Modeling 18.1 on the test Assembly. The completion message reported:
+Calculate mass for Part occurrences under a selected Assembly when each occurrence has an exact valid Density Instance + Density Base mapping. Add manually entered mass for standard components or other items that must not receive inferred CAD material assignments.
 
-- CAD mapped mass: 0.000000 kg (0 successfully calculated occurrences).
-- Other mass: 1.000000 kg (1 row).
-- Assembly total: 1.000000 kg.
-- Density missing: 22.
-- Unmapped: 343.
-- Volume failures: 0.
-- Overall status: INCOMPLETE.
+This tool is separate from H871 Part Filter. Do not modify preserved Part Filter ver-02/ver-03 sources as part of Mass Calculator work.
 
-This matches the expected result with all physical density records still NIL/unapproved and the saved Other database subtotal at 1.000000 kg. The 22 mapped occurrences are not counted in the zero calculated-mass occurrence count because their approved physical densities are missing. The 343 unmapped occurrences remain excluded. The correct INCOMPLETE status confirms manual Other mass does not clear CAD exclusions.
+## 2. Accepted calculation rules
 
-**Acceptance boundary:** Stage 06 integration and completion-message totals are runtime PASS. The full generated Stage 06 text report has not yet been inspected in this test, and non-zero CAD mass calculation remains untested until an approved physical density is entered and checked against a known geometry. Do not mark the complete Mass Calculator product as fully accepted.
+- Traverse Part **occurrences**, not unique Part definitions. Count repeated instances separately.
+- Include hidden Parts. Do not filter by viewport visibility or drawlist state.
+- Automatic mass is allowed only when both Density Instance and Density Base match an exact supported mapping.
+- Standard components, imported STEP Parts, and unmapped Parts are not assigned inferred material. Exclude them from automatic mass; enter manual values in `Other` when appropriate.
+- CAD Density API normalization ×1000 applies only to Density codes. Geometry Volume is mm³.
+- Physical material density is stored separately in kg/m³. Never write physical density into CAD Density Instance/Base fields.
+- Per-occurrence formula:
 
+`mass_kg = Volume_mm3 × density_kg_m3 / 1,000,000,000`
 
-## Stage 07 – Density Approval Audit and Reference Review (2026-12-05)
+- Assembly total = sum of successfully calculated mapped CAD occurrence masses + sum of valid manual Other row totals.
+- Any unresolved/excluded CAD occurrence keeps the overall result `INCOMPLETE`, even if the included subtotal is non-zero.
+- Do not infer a density for an unknown material grade or product form.
 
-Source: `H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APPROVAL_AUDIT.lsp`  
-Command: `H871_PMC_DENSITY_APPROVAL_AUDIT`
+## 3. Exact CAD mapping
 
-Stage 07 is a read-only audit. Load Stage 04 first, then Stage 07. It checks the density DB against the exact nine-material catalog, duplicate/missing/unknown codes, exact material names, active flags, positive numeric density values, allowed source values, and non-empty reference/approval notes for numeric values. It does not edit the database or CAD properties.
+Machining Process → Density Instance:
 
-Static parenthesis/string scan: PASS. GitHub source commit: `858e0fc1d64eec858f63653ceb00537e86f960d8`. Runtime status: PENDING in Modeling 18.1.
+| Process | Density Instance |
+|---|---:|
+| CNC | 1 |
+| KH | 2 |
+| CG | 3 |
+| COVER | 4 |
 
-Research candidate values and their cautions are documented in [Stage 07 Physical Density Reference Review](STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md). These values are **not approved** and must not be copied into the live DB automatically. SUS201 is based on a grouped austenitic stainless reference; Bakelit, MIKA and PU are product-form/grade dependent; POM-C and POM-H differ.
+Material convention → Density Base:
 
-Next runtime test: load Stage 04 then Stage 07; run `H871_PMC_DENSITY_APPROVAL_AUDIT`. With the current template DB, expected result is metadata VALID, 0 active approved numeric density records, 9 pending NIL records, and no DB edits.
+| Material | Density Base |
+|---|---:|
+| A6061 | 6061 |
+| SUS201 | 201 |
+| SUS304 | 304 |
+| SS400 | 400 |
+| POM | 10 |
+| Bakelit | 20 |
+| MC | 30 |
+| MIKA | 40 |
+| PU | 50 |
 
+The exact pair is required. A valid Process alone or Material alone is not enough.
 
-## Stage 08 – Approve common metal densities (2026-12-05)
+## 4. Physical density approval database
 
-User instructed to proceed with the first four common engineering metals. The project density convention is:
-- A6061 (6061): 2700 kg/m^3
-- SUS201 (201): 7930 kg/m^3
-- SUS304 (304): 7930 kg/m^3
-- SS400 (400): 7850 kg/m^3
+Physical density is independent of CAD Density fields. Values below are project nominal references in kg/m³, not material-certificate measurements.
 
-These values are stored with :source "REFERENCE" and a non-empty source URL/note. SUS201 uses a JIS G 4310 grouped specific-gravity reference for SUS201/SUS202; this is a nominal reference, not a heat-specific certificate. A6061 uses the Aluminum Association nominal 2.70 g/cm^3. SUS304 is directly listed at 7.93 g/cm^3. SS400 is listed at 7850 kg/m^3 for JIS G3101 stock.
+| Code | Material | Approved density | Evidence / qualification |
+|---:|---|---:|---|
+| 6061 | A6061 | 2700 | Aluminum Association nominal 2.70 g/cm³ |
+| 201 | SUS201 | 7930 | JIS G 4310 grouped SUS201/SUS202 nominal reference |
+| 304 | SUS304 | 7930 | Supplier material reference |
+| 400 | SS400 | 7850 | JIS G3101 stock reference |
+| 10 | POM | NIL | POM-C vs POM-H not resolved |
+| 20 | Bakelit | NIL | Paper/cotton/fabric phenolic form not resolved |
+| 30 | MC | NIL | Exact grade/supplier not confirmed |
+| 40 | MIKA | NIL | Mineral vs bonded mica sheet/plate not resolved |
+| 50 | PU | NIL | Cast polyurethane vs TPU / hardness not resolved |
 
-Stage 08 source: `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`  
-Command: `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`
+Stage 08 approval command: `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`. It edits only the separate Home-directory physical-density DB, backs up before writing, refuses to overwrite a different numeric approval, and does not modify CAD properties.
 
-The command changes only the separate Home-directory physical-density DB, creates a timestamped backup before writing, refuses to overwrite a different numeric approval, requires the four records to be active and correctly named, and leaves POM/Bakelit/MC/MIKA/PU unchanged. It never writes CAD Density fields.
+Stage 07 read-only audit command: `H871_PMC_DENSITY_APPROVAL_AUDIT`. Load Stage 04 before Stage 07. Latest user-confirmed post-deployment audit: metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive.
 
-Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. After running Stage 08, run Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records. Then run Stage 06 and independently verify a known Part mass.
+## 5. Current runtime evidence
 
+### Stage 02 – Volume unit
 
-### Stage 08 validation hardening (2026-12-05)
-The first Modeling runtime attempt stopped with a generic validation message and no useful detail. Stage 08 was revised to return one property list from its target validator rather than depend on multiple-value propagation. On validation failure it now writes `H871_PMC_STAGE08_DIAGNOSTIC.txt` in the user's Home directory, including the four target record snapshots and exact validation errors. No DB write occurs before validation passes. Latest source commit: `40173390b54b4b888706d3bc113b661c85701402`. Static parenthesis/string scan PASS; Modeling runtime remains PENDING. Load this exact latest file and, if it stops, inspect/send the diagnostic report. Do not hand-edit the DB.
+A 100 × 100 × 100 mm cube produced API Volume = built-in Volume = 1,000,000.0. The accepted unit is mm³.
 
+### Stage 04 – Assembly traversal and classification
 
-### Stage 08 runtime acceptance (2026-12-05)
-User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
+User-confirmed test Assembly result:
 
+- 530 objects visited.
+- 365 Part occurrences.
+- 22 mapped occurrences.
+- 343 unmapped occurrences.
+- 0 Volume failures.
 
-### Stage 07 post-deployment audit and Stage 06 non-zero mass acceptance (2026-12-05)
+Traversal is over occurrences and includes hidden Parts. The validated Volume API pattern is recorded in `docs/API_VERIFICATION_REGISTER.md`.
 
-After Stage 08, the user reran `H871_PMC_DENSITY_APPROVAL_AUDIT` in Modeling 18.1. Output: Metadata VALID; 4 active approved densities; 5 pending; 0 inactive. **Stage 07 post-deployment audit runtime PASS.**
+### Stage 05 – Other / manual mass
 
-The user then reran `H871_PMC_STAGE_06` on the test Assembly. Output:
+User-confirmed runtime PASS:
+- ADD
+- LIST
+- EDIT
+- DELETE
+- Persistence after Lisp reload
 
-- CAD mapped mass: 98.637296 kg (22 occurrences)
-- Other mass: 1.000000 kg (1 row)
-- Assembly total: 99.637296 kg
-- Density missing: 0
-- Unmapped: 343
-- Volume failures: 0
-- Status: INCOMPLETE
+Current saved manual row:
+- Item: `kep-dien`
+- Quantity: 2
+- Unit mass: 0.5 kg
+- Row total/subtotal: 1.0 kg
 
-**Stage 06 non-zero mass runtime PASS for the 22 exact-mapped occurrences.** The CAD subtotal plus Other subtotal equals the reported Assembly total (98.637296 + 1.000000 = 99.637296 kg). All 22 mapped occurrences received density and Volume successfully; the 343 unmapped occurrences remain excluded, so INCOMPLETE is the correct status. The full Stage 06 text report has not yet been inspected, and an independent single-Part hand calculation against a known Volume/material has not yet been completed. Do not claim the entire Mass Calculator product fully accepted until those checks and remaining Stage 05 CLEAR test are addressed.
+CLEAR has been hardened to create a unique backup before clearing a non-empty DB, then reload and verify the DB is empty. Static parenthesis/string scan passed; **Modeling 18.1 runtime is still pending**. Protect the `kep-dien` row: verify the generated backup exists and is readable before the positive CLEAR test, then restore it if it is still required. Verify the cleared state with `H871_PMC_OTHER_LIST`. Do not report CLEAR as passed until user-confirmed runtime output is available.
 
+### Stage 06 – Non-zero Assembly mass
 
-### Stage 06 full-report inspection and independent mass verification (2026-12-05)
+Latest user-confirmed Modeling 18.1 completion output on the test Assembly:
 
-The user supplied the complete Stage 06 report after the non-zero mass run. Report-level checks:
+```text
+CAD mapped mass: 98.637296 kg (22 occurrences)
+Other mass: 1.000000 kg (1 rows)
+Assembly total: 99.637296 kg
+Density missing: 0
+Unmapped: 343
+Volume failures: 0
+Status: INCOMPLETE
+```
 
-- 22 mapped CAD occurrences have status OK; all 22 are mapped to material SS400 at 7850 kg/m^3.
-- 343 occurrences remain unmapped; 0 mapped occurrences have missing density; 0 Volume failures.
-- Independently recalculating every reported row with `mass_kg = Volume_mm3 × 7850 / 1,000,000,000` gives a CAD subtotal of 98.637295661 kg, matching the report's row sum and subtotal.
-- Example `basse`: Volume 5,315,309.9377363333 mm^3 gives 41.725183011230214 kg, matching the report.
-- Other subtotal = 1.000000000 kg; Assembly total = 99.637295661 kg. The arithmetic reconciles exactly.
-- Overall status remains INCOMPLETE because 343 CAD occurrences are unresolved. This is correct; Other rows do not resolve unmapped CAD Parts.
+The full generated report was subsequently inspected:
+- 22 mapped CAD occurrences have status OK.
+- All 22 use SS400 at 7850 kg/m³.
+- 343 occurrences remain unmapped.
+- 0 mapped occurrences have missing approved density.
+- 0 Volume failures.
+- Independent recalculation of every reported row gives CAD subtotal 98.637295661 kg, matching the report.
+- `basse`: Volume 5,315,309.9377363333 mm³ → 41.725183011230214 kg.
+- Other subtotal = 1.000000000 kg.
+- Assembly total = 99.637295661 kg.
 
-**Acceptance update:** Stage 06 report inspection and independent numerical verification PASS for this test Assembly. The verified mapped material in this report is SS400 only; A6061, SUS201 and SUS304 are approved in the DB but have not yet been exercised by this report. The full Mass Calculator product is not yet accepted because Stage 05 CLEAR runtime behavior and broader material/assembly coverage remain open.
+The report arithmetic is independently verified for this Assembly. The status must remain INCOMPLETE because 343 CAD occurrences are unresolved. Only SS400 has been exercised by this non-zero report; the other three approved metals still need representative runtime coverage.
 
-### Stage 05 CLEAR safety hardening (2026-12-05)
+## 6. Current acceptance boundary and next actions
 
-The Stage 05 `H871_PMC_OTHER_CLEAR` path has been hardened before its first destructive runtime test. When confirmation is true and the DB contains rows, the command now creates a uniquely named text backup `H871_PMC_OTHER_MASS_DB_PRE_CLEAR_<timestamp>_<suffix>.lsp` before replacing the DB with an empty list. It then reloads the DB and verifies that it is empty before reporting success. If confirmation is false, it reports cancellation and preserves the rows. An already-empty DB does not create an unnecessary backup.
+**Accepted for tested scope:** occurrence traversal/classification, Volume unit, Other ADD/LIST/EDIT/DELETE/persistence, Stage 07 density audit, Stage 08 four-metal deployment, Stage 06 non-zero calculation and report-level independent arithmetic.
 
-Source commit: `124bdbb533c1b18c563e734aae841c2979c2a400`. Static parenthesis/string scan: PASS. Modeling 18.1 runtime: PENDING. Existing live row `kep-dien` must be protected: before the positive CLEAR test, confirm that the automatically generated backup is present and readable; then restore the original DB from that backup after verifying the empty state if the user wants to retain the row. Do not mark CLEAR runtime PASS until the user reports the actual result.
+**Still open:**
+1. Stage 05 CLEAR runtime test and safe restoration of `kep-dien`.
+2. Runtime coverage of A6061, SUS201 and SUS304 on known Parts.
+3. Representative Assemblies and edge cases (repeated occurrences, hidden Parts, no mapped Parts, all-unmapped Assembly, zero/invalid Volume, missing or malformed mapping/density data).
+4. Resolve actual material grade/product form before approving POM, Bakelit, MC, MIKA or PU.
+5. Reassess the overall product acceptance after the above tests.
+
+Do not mark the entire Mass Calculator product fully accepted until the open acceptance items are resolved or explicitly scoped out by the user.
+
+## 7. Source files
+
+| File | Role |
+|---|---|
+| `Export_Volume_RootPath_TH.lsp` | Existing Volume export reference |
+| `H871_PART_MASS_CALCULATOR_STAGE_01_COLLECT_VOLUME.lsp` | Stage 01 collection |
+| `H871_PART_MASS_CALCULATOR_STAGE_03_DENSITY_DATABASE.lsp` | Stage 03 physical-density DB |
+| `H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp` | Stage 04 mass engine / traversal |
+| `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp` | Stage 05 manual Other DB |
+| `H871_PART_MASS_CALCULATOR_STAGE_06_ASSEMBLY_TOTAL.lsp` | Stage 06 Assembly total |
+| `H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APPROVAL_AUDIT.lsp` | Stage 07 read-only audit |
+| `H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp` | Stage 08 guarded approval deployment |
+
+Diagnostics are under `diagnostics/`. Stage plans and density reference research remain in this folder.
+
+## 8. Required development workflow
+
+1. Read `docs/AI_START_HERE.md` and `docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md`.
+2. Fetch exact current source from `main`; inspect related docs and history.
+3. Identify the precise stage and expected behavior before editing.
+4. Make one isolated change; preserve known-good versions and user data.
+5. Static-check source and inspect API assumptions.
+6. Ask the user to load the exact commit in Modeling 18.1.
+7. Record exact output and evidence level; independently recalculate numeric results when possible.
+8. Update this README, API register, known issues, lessons, and AI handover when status changes.
+
+A successful load, trace, non-NIL return, or dialog message is not proof of the complete user workflow. Follow the evidence levels in `docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md`.
