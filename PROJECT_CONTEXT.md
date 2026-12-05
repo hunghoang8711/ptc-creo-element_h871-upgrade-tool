@@ -211,3 +211,13 @@ The prior Modeling test still stopped with only the generic `Stage 08 stopped; d
 
 ### Stage 08 runtime acceptance (2026-12-05)
 User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
+
+
+### Mass Calculator update – Stage 06 report verified; Stage 05 CLEAR hardened (2026-12-05)
+
+- Stage 06 full report was inspected after the 22-occurrence non-zero run. All 22 mapped rows use SS400 / 7850 kg/m^3. Independent recalculation of all 22 reported Volumes matches the report subtotal: 98.637295661 kg. `basse` independently checks at 41.725183011230214 kg.
+- Other subtotal 1.000000000 kg + CAD subtotal 98.637295661 kg = Assembly total 99.637295661 kg. 343 unmapped CAD occurrences keep the status correctly INCOMPLETE; no mapped density or Volume failures.
+- Stage 06 report-level arithmetic verification is PASS for this Assembly. Only SS400 is exercised in this report; the other approved metals are not yet validated against actual Parts.
+- Stage 05 CLEAR source was hardened to create a unique backup before clearing a non-empty DB and verify the saved DB is empty after reload. Source commit `124bdbb533c1b18c563e734aae841c2979c2a400`. Static syntax scan PASS; Modeling 18.1 runtime PENDING. Preserve/restore the existing `kep-dien` row via the automatic backup if it is still required.
+- Next runtime test: load the updated Stage 05 file, run `H871_PMC_OTHER_CLEAR` with confirmation enabled, verify the backup path and success message, then run `H871_PMC_OTHER_LIST` and confirm 0 rows / 0.000000 kg. Restore the original DB from the generated backup if retaining the current manual item is desired. Also test cancellation with confirmation disabled on a disposable/controlled test state.
+- Do not mark the full Mass Calculator product complete: CLEAR runtime, additional material coverage and resolution of the 343 unmapped occurrences remain outstanding.
