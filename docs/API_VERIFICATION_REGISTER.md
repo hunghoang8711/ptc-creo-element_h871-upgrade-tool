@@ -108,3 +108,6 @@ User instructed to deploy the first four common metal density references:
 Source: `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp`; command `H871_PMC_APPROVE_COMMON_METAL_DENSITIES`.
 
 Static syntax scan PASS. Runtime in Modeling 18.1 remains pending. Expected post-deployment Stage 07 audit: metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. The deployment modifies only the separate physical-density DB, creates a timestamped backup, refuses conflicting existing numeric approvals, and never writes CAD Density fields. Stage 06 non-zero mass verification remains pending.
+
+### Stage 08 runtime acceptance (2026-12-05)
+User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
