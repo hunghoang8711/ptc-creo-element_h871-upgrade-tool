@@ -46,6 +46,33 @@
       (format s ")~%"))
     path))
 
+;;; Make a plain-text backup before the destructive CLEAR operation.
+;;; File-copy is implemented with character streams for Modeling compatibility.
+(defun h871-pmc-s05-copy-text-file (source destination)
+  (with-open-file (in source :direction :input)
+    (with-open-file (out destination
+                         :direction :output
+                         :if-exists :error
+                         :if-does-not-exist :create)
+      (loop for ch = (read-char in nil nil)
+            while ch
+            do (write-char ch out))))
+  destination)
+
+(defun h871-pmc-s05-clear-backup-path ()
+  (let ((stamp (get-universal-time))
+        (suffix 0)
+        (candidate nil))
+    (loop
+      (setq candidate
+        (merge-pathnames
+          (format nil "H871_PMC_OTHER_MASS_DB_PRE_CLEAR_~D_~D.lsp"
+                  stamp suffix)
+          (user-homedir-pathname)))
+      (unless (probe-file candidate)
+        (return candidate))
+      (incf suffix)))
+
 ;;; Avoid sequence keyword arguments for Modeling 18.1 compatibility.
 (defun h871-pmc-s05-next-id (rows)
   (let ((max-id 0))
@@ -166,14 +193,29 @@
     (sd-display-message "Clear cancelled; rows preserved.")
     (return-from h871-pmc-s05-clear nil))
   (multiple-value-bind (rows path err) (h871-pmc-s05-read-db)
-    (declare (ignore rows))
     (when err
       (sd-display-error (format nil "H871 PMC: ~A" err))
       (return-from h871-pmc-s05-clear nil))
-    (h871-pmc-s05-write-db nil)
-    (sd-display-message (format nil "All Other rows cleared.~%~A"
-                                (namestring path)))
-    t))
+    (let ((backup nil))
+      ;; Preserve the current database before replacing it with an empty DB.
+      (when rows
+        (setf backup (h871-pmc-s05-clear-backup-path))
+        (h871-pmc-s05-copy-text-file path backup))
+      (h871-pmc-s05-write-db nil)
+      ;; Read back the saved file; report success only if it is actually empty.
+      (multiple-value-bind (verified-rows verified-path verify-error)
+          (h871-pmc-s05-read-db)
+        (declare (ignore verified-path))
+        (when (or verify-error verified-rows)
+          (sd-display-error
+            (format nil "CLEAR verification failed. Backup: ~A"
+                    (if backup (namestring backup) "Not created")))
+          (return-from h871-pmc-s05-clear nil)))
+      (sd-display-message
+        (format nil "All Other rows cleared and verified.~%Database: ~A~%Backup: ~A"
+                (namestring path)
+                (if backup (namestring backup) "Not required; database was already empty")))
+      t)))
 
 (sd-defdialog 'h871_pmc_other_add
   :dialog-title "H871 PMC - Add Other / Manual Mass"
