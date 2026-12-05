@@ -1,3 +1,26 @@
+# Current authoritative handover – 2026-12-05
+
+> This consolidated status supersedes earlier "Current next step" and pending-test statements later in this historical document where newer user-confirmed evidence exists. Historical entries are retained for provenance. For the mandatory session start and exact next actions, see [docs/AI_START_HERE.md](docs/AI_START_HERE.md).
+
+## Current Mass Calculator acceptance snapshot
+
+- Stage 02: 100 mm cube confirms Volume = 1,000,000 mm³.
+- Stage 04: runtime PASS; 530 objects visited, 365 Part occurrences, 22 mapped, 343 unmapped, 0 Volume failures.
+- Stage 05: ADD/LIST/EDIT/DELETE and persistence after Lisp reload runtime PASS. CLEAR has backup + read-back hardening but runtime remains pending. Existing `kep-dien` row (qty 2 × 0.5 kg = 1.0 kg) must be protected/restored during CLEAR testing.
+- Stage 07: post-Stage08 read-only audit runtime PASS; metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive.
+- Stage 08: user-confirmed runtime PASS; approved A6061=2700, SUS201=7930, SUS304=7930, SS400=7850 kg/m³; local DB backup created.
+- Stage 06: non-zero runtime PASS on the tested Assembly: 22 mapped occurrences = 98.637296 kg; Other = 1.000000 kg; total = 99.637296 kg; density missing 0; unmapped 343; Volume failures 0; status INCOMPLETE.
+- Stage 06 report audit: all 22 mapped rows are SS400 at 7850 kg/m³. Independent recalculation gives CAD subtotal 98.637295661 kg; `basse` = 41.725183011230214 kg. Other + CAD = 99.637295661 kg. Report inspection and independent arithmetic verification PASS.
+- The 343 unmapped occurrences correctly keep the overall status INCOMPLETE. Only SS400 has been exercised by the non-zero report; A6061/SUS201/SUS304 coverage remains open. POM/Bakelit/MC/MIKA/PU remain NIL pending exact grade/product-form identification.
+
+**Next action:** test Stage 05 CLEAR in Modeling 18.1 with the automatic backup verified and a restoration plan for `kep-dien`; then continue broader material/Assembly acceptance. Do not claim the entire Mass Calculator product is complete.
+
+## Current engineering evidence and change-control standard
+
+Follow [docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md](docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md). In particular, distinguish proposals, source inspection, static checks, loaded source, runtime tests, user-confirmed results, and independent verification. Never promote a result beyond its actual evidence.
+
+---
+
 # H871 Upgrade Tools – Project Context
 
 **Last consolidated:** 2026-11-25  
