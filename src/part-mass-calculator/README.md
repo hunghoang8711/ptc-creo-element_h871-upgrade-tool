@@ -55,3 +55,20 @@ The first Modeling runtime attempt stopped with a generic validation message and
 
 ### Stage 08 runtime acceptance (2026-12-05)
 User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already approved 0; total active numeric densities 4; pending NIL records 5. Database updated at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB.lsp`; pre-update backup created at `C:/Users/TKG0106/H871_PMC_MATERIAL_DENSITY_DB_PRE_STAGE08_3816149780.lsp`. Next acceptance step: load Stage 04, load/run Stage 07 `H871_PMC_DENSITY_APPROVAL_AUDIT`, and confirm metadata VALID, 4 active approved numeric densities, 5 pending NIL, 0 inactive. Stage 06 non-zero CAD mass remains pending.
+
+
+### Stage 07 post-deployment audit and Stage 06 non-zero mass acceptance (2026-12-05)
+
+After Stage 08, the user reran `H871_PMC_DENSITY_APPROVAL_AUDIT` in Modeling 18.1. Output: Metadata VALID; 4 active approved densities; 5 pending; 0 inactive. **Stage 07 post-deployment audit runtime PASS.**
+
+The user then reran `H871_PMC_STAGE_06` on the test Assembly. Output:
+
+- CAD mapped mass: 98.637296 kg (22 occurrences)
+- Other mass: 1.000000 kg (1 row)
+- Assembly total: 99.637296 kg
+- Density missing: 0
+- Unmapped: 343
+- Volume failures: 0
+- Status: INCOMPLETE
+
+**Stage 06 non-zero mass runtime PASS for the 22 exact-mapped occurrences.** The CAD subtotal plus Other subtotal equals the reported Assembly total (98.637296 + 1.000000 = 99.637296 kg). All 22 mapped occurrences received density and Volume successfully; the 343 unmapped occurrences remain excluded, so INCOMPLETE is the correct status. The full Stage 06 text report has not yet been inspected, and an independent single-Part hand calculation against a known Volume/material has not yet been completed. Do not claim the entire Mass Calculator product fully accepted until those checks and remaining Stage 05 CLEAR test are addressed.
