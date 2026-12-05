@@ -43,9 +43,11 @@ The latest native Browser rebuild opens Results, but the user reports that only 
 
 ## H871 Part Mass Calculator
 
-The Mass Calculator is developed separately under `src/part-mass-calculator/`. Its current verified state and next stage are documented in [the Mass Calculator README](src/part-mass-calculator/README.md) and [Stage 05 Other / Manual Mass plan](src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md).
+The Mass Calculator is developed separately under `src/part-mass-calculator/`. See [Mass Calculator README](src/part-mass-calculator/README.md), [Stage 06 integration plan](src/part-mass-calculator/STAGE_06_ASSEMBLY_TOTAL_PLAN.md), and [Stage 07 density reference review](src/part-mass-calculator/STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md).
 
 - Stage 02 Volume unit: user-confirmed mm³ using a 100 mm cube.
-- Stage 04: user-confirmed runtime PASS for traversal/reporting on the tested Assembly (530 objects, 22 mapped occurrences, 343 unmapped, 0 Volume failures).
-- Physical densities remain NIL until approved values are supplied; therefore the current run correctly calculates zero mapped mass and reports INCOMPLETE.
-- Stage 05 manual Other manager is now implemented in source (static scan passed); Modeling 18.1 runtime acceptance is pending. It manages item, quantity, unit mass and note in a persistent separate database. Final integration with mapped CAD mass is not implemented yet.
+- Stage 04: user-confirmed runtime PASS for traversal/classification/Volume acquisition on the tested Assembly (530 objects, 22 mapped occurrences, 343 unmapped, 0 Volume failures).
+- Stage 05 Other manager: ADD/LIST/EDIT/DELETE and persistence after Lisp reload are user-confirmed runtime PASS.
+- Stage 06 combined Assembly Total: user-confirmed runtime PASS for integration; output 1.000000 kg (CAD 0 + Other 1.000000), 22 density-missing, 343 unmapped, 0 Volume failures, status INCOMPLETE.
+- Non-zero CAD mass calculation remains pending approved physical densities and a known-part comparison.
+- Stage 07 read-only density approval audit and sourced candidate reference review are committed; runtime audit is pending. Candidate values are not approved and must not be auto-written to the live DB.
