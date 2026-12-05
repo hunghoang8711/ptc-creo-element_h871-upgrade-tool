@@ -85,7 +85,9 @@
   path)
 
 (defun h871-pmc-s08-validate-targets (records)
+  ;; Return one property list; do not depend on multiple-value propagation.
   (let ((errors nil)
+        (diagnostics nil)
         (changes 0)
         (already-approved 0))
     (dolist (target *h871-pmc-s08-targets*)
@@ -93,45 +95,51 @@
              (name (second target))
              (density (third target))
              (matches (h871-pmc-s08-find-records records code)))
-        (cond
-          ((/= (length matches) 1)
-           (push (format nil "Code ~D must occur exactly once; found ~D."
-                         code (length matches))
-                 errors))
-          (t
-           (let* ((record (first matches))
-                  (current-density (getf record :density-kg-m3))
-                  (source (getf record :source))
-                  (reference (getf record :reference))
-                  (active (getf record :active)))
-             (unless (equal (getf record :name) name)
-               (push (format nil "Code ~D name mismatch; expected ~A."
-                             code name)
-                     errors))
-             (unless (eq active t)
-               (push (format nil "Code ~D is not active; refusing to activate automatically."
-                             code)
-                     errors))
-             (cond
-               ((null current-density)
-                (unless (equal source "UNAPPROVED")
-                  (push (format nil "Code ~D has NIL density but source is not UNAPPROVED."
-                                code)
-                        errors))
-                (incf changes))
-               ((and (numberp current-density)
-                     (= current-density density)
-                     (equal source "REFERENCE")
-                     (stringp reference)
-                     (> (length reference) 0))
-                (incf already-approved))
-               (t
-                (push (format nil
-                        "Code ~D already has a different/nonstandard approval; value was not overwritten."
-                        code)
-                      errors))))))))
-    (values (null errors) changes already-approved (nreverse errors))))
-
+        (if (/= (length matches) 1)
+            (push (format nil "Code ~D must occur exactly once; found ~D."
+                          code (length matches))
+                  errors)
+          (let* ((record (first matches))
+                 (current-density (getf record :density-kg-m3))
+                 (source (getf record :source))
+                 (reference (getf record :reference))
+                 (active (getf record :active)))
+            (push (format nil
+                    "Code ~D: name=~S density=~S source=~S reference-present=~S active=~S"
+                    code (getf record :name) current-density source
+                    (and (stringp reference) (> (length reference) 0)) active)
+                  diagnostics)
+            (unless (equal (getf record :name) name)
+              (push (format nil "Code ~D name mismatch; expected ~A."
+                            code name)
+                    errors))
+            (unless (eq active t)
+              (push (format nil "Code ~D is not active; refusing to activate automatically."
+                            code)
+                    errors))
+            (cond
+              ((null current-density)
+               (unless (equal source "UNAPPROVED")
+                 (push (format nil "Code ~D has NIL density but source is not UNAPPROVED."
+                               code)
+                       errors))
+               (incf changes))
+              ((and (numberp current-density)
+                    (= current-density density)
+                    (equal source "REFERENCE")
+                    (stringp reference)
+                    (> (length reference) 0))
+               (incf already-approved))
+              (t
+               (push (format nil
+                       "Code ~D already has a different/nonstandard approval; value was not overwritten."
+                       code)
+                     errors)))))))
+    (list :ok (null errors)
+          :changes changes
+          :already-approved already-approved
+          :errors (nreverse errors)
+          :diagnostics (nreverse diagnostics))))
 (defun h871-pmc-s08-apply ()
   (let* ((path (h871-pmc-s08-db-path))
          (backup nil)
@@ -148,15 +156,32 @@
     (unless (listp records)
       (sd-display-error "Density database root is not a list. No changes made.")
       (return-from h871-pmc-s08-apply nil))
-    (multiple-value-bind (ok change-count approved-count validation-errors)
-        (h871-pmc-s08-validate-targets records)
+    (let* ((validation (h871-pmc-s08-validate-targets records))
+           (ok (getf validation :ok))
+           (change-count (getf validation :changes))
+           (approved-count (getf validation :already-approved))
+           (validation-errors (getf validation :errors))
+           (diagnostics (getf validation :diagnostics)))
       (setf changes change-count
             already-approved approved-count
             errors validation-errors)
       (unless ok
-        (sd-display-error
-          (format nil "Stage 08 stopped; database was NOT changed.~%~{ - ~A~%~}"
-                  errors))
+        (let ((report (merge-pathnames
+                        "H871_PMC_STAGE08_DIAGNOSTIC.txt"
+                        (user-homedir-pathname))))
+          (with-open-file (s report :direction :output
+                                  :if-exists :supersede
+                                  :if-does-not-exist :create)
+            (format s "STAGE 08 VALIDATION FAILED - NO DATABASE CHANGE~%")
+            (format s "Database: ~A~%~%" (namestring path))
+            (format s "TARGET RECORD SNAPSHOT~%")
+            (dolist (line diagnostics) (format s "~A~%" line))
+            (format s "~%VALIDATION ERRORS~%")
+            (dolist (line validation-errors) (format s "- ~A~%" line)))
+          (sd-display-error
+            (format nil
+              "Stage 08 stopped; database was NOT changed.~%Diagnostic report: ~A~%~{ - ~A~%~}"
+              (namestring report) validation-errors)))
         (return-from h871-pmc-s08-apply nil)))
     (when (> changes 0)
       (setf backup
