@@ -66,17 +66,23 @@ See `docs/PART_FILTER_EXPERIMENT_HISTORY.md` for the full error catalogue and ve
 - No-match and broader selection/Apply/Part Note regression tests remain separate acceptance items unless the user confirms them.
 
 
-## H871 Part Mass Calculator handover (2026-12-03)
+## H871 Part Mass Calculator handover (updated 2026-12-05)
 
 Before continuing Mass Calculator work, read:
 - `src/part-mass-calculator/README.md`
-- `src/part-mass-calculator/STAGE_05_OTHER_MANUAL_MASS_PLAN.md`
+- `src/part-mass-calculator/STAGE_06_ASSEMBLY_TOTAL_PLAN.md`
+- `src/part-mass-calculator/STAGE_07_PHYSICAL_DENSITY_REFERENCE_REVIEW.md`
+- `src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_07_DENSITY_APPROVAL_AUDIT.lsp`
 - `docs/API_VERIFICATION_REGISTER.md` (Mass Calculator runtime section)
-- `docs/TECHNICAL_DECISIONS.md` (TD-015)
-- `docs/LESSONS_LEARNED.md` (LL-023)
+- `docs/TECHNICAL_DECISIONS.md` and `docs/LESSONS_LEARNED.md`
 
-Stage 05 initial Other/manual manager source is now committed. It has setup/add/edit/delete/list/clear commands and a separate persistent database. Static parenthesis scan passed; no Modeling 18.1 runtime test has been reported yet. Test the exact sequence in `STAGE_05_OTHER_MANUAL_MASS_PLAN.md` before implementing combined-total integration.
+Current status:
+- Stage 02 Volume unit accepted as mm³ using a 100 mm cube.
+- Stage 04 traversal/classification/Volume reporting runtime PASS.
+- Stage 05 ADD/LIST/EDIT/DELETE and persistence after Lisp reload runtime PASS; CLEAR remains untested.
+- Stage 06 combined Assembly Total integration runtime PASS: CAD subtotal 0 kg from 0 successfully calculated occurrences; Other subtotal 1 kg from 1 row; Assembly total 1 kg; 22 density missing; 343 unmapped; 0 Volume failures; INCOMPLETE.
+- Stage 07 read-only density approval audit is committed but not yet runtime-tested.
+- Sourced candidate density values are documented in the Stage 07 reference review. They are research candidates only and are NOT approved. Never populate the live DB without confirming material grade/product form and user approval.
+- Non-zero CAD mass calculation and full Stage 06 report inspection remain pending.
 
-Current status: Stage 02 Volume unit accepted as mm³; Stage 04 traversal/reporting user-confirmed PASS. Physical density values remain NIL/unapproved. Stage 05 Other/manual row contract is documented, not implemented or runtime-verified.
-
-Critical debugging lesson: a balanced Lisp file can still have a parenthesis in the wrong semantic scope. In Stage 04, report generation and modal completion UI accidentally remained inside the traversal LOOP, causing repeated popups and partial reports. The corrected source closes the LOOP before writing the report; user confirmed full 530-object traversal.
+Runtime evidence and interpretation are recorded in `src/part-mass-calculator/README.md` and `docs/API_VERIFICATION_REGISTER.md`.
