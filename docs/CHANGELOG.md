@@ -122,3 +122,14 @@
 - Mark the Results replacement lifecycle as user-confirmed runtime success, superseding the pending-verification notes in the earlier 2026-11-25 entries.
 - Accepted behavior: each Filter run replaces the previous Results set; closing/hiding the Results window does not block the next Filter run. The reset occurs after the current Assembly scan/report.
 - Active derivative remains separate from and must not overwrite the canonical Part Note / All Pages baseline.
+
+
+## 2026-12-11 – Selected Parts Results Browser planning
+
+- Started a separate Selected Parts Mass Calculator workflow; the existing `H871_PART_MASS_CALCULATOR` Assembly Total command is a protected regression baseline and is not being changed.
+- Inspected H871 Part Filter ver-02, ver-03, and ver-03-rebuild sources to reuse the native Graphical Browser / Browser Tree / BrowserNode client-data pattern.
+- Recorded the lessons: keep actual Part occurrence references in BrowserNode client data; use native Browser selection and Select All/Clear Selection; keep calculation separate from presentation; avoid the old UICT Display Table / hidden Browser bridge, multiple user-facing Browser windows, and speculative Modeling 18.1 APIs.
+- Created `src/part-mass-calculator/selected-parts/README.md` with Results layout, Process–Material grouping, Other section, Material Density view, implementation phases, safety boundaries and current acceptance state.
+- Development branch: `feature/pmc-selected-parts-results`, based on the RC01 `HANDLER-CASE` compatibility fix.
+- Open design decisions before selection workflow implementation: whether Parts are selected in the viewport/Structure Browser before opening Results or selected within Results; whether Other data is global or Assembly/project-scoped.
+- This is a planning/source-audit milestone only. Selected Parts Results UI has not yet been implemented or runtime-tested in Modeling 18.1.
