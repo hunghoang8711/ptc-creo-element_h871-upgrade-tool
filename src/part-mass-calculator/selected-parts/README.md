@@ -213,7 +213,7 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - Displays all Process–Material mapped occurrences, unmapped occurrences, per-pair subtotals, Other manual rows and subtotal, CAD subtotal, Other subtotal, Assembly Total, and INCOMPLETE/COMPLETE diagnostics.
 - The prototype stores the actual Part occurrence reference in each Part BrowserNode client-data record. It does not use row text as Part identity.
 - Other uses the unchanged RC01 global database. ADD/EDIT/DELETE/LIST/CLEAR remain the validated RC01 commands; after changing Other rows, close and rerun the Results Browser to reload the latest database.
-- Static source checks: Stage 01 = balanced parentheses/string scan, 6 unique functions; Stage 02 = balanced parentheses/string scan, 16 unique functions; no negative nesting, unterminated strings or duplicate function definitions.
+- Static source checks: Stage 01 = balanced parentheses/string scan, 6 unique functions; Stage 02 = balanced parentheses/string scan, 19 unique functions; no negative nesting, unterminated strings or duplicate function definitions.
 - No Creo Modeling 18.1 runtime test has been performed for Stage 02. Browser creation, table callbacks, refresh/close lifecycle, column rendering, and totals must be tested by the user before treating the UI as accepted.
 - RC01 `H871_PART_MASS_CALCULATOR` and Part Filter source files remain unchanged. This prototype is isolated to the feature branch and is not a production release.
 
