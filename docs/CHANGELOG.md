@@ -217,3 +217,16 @@
 - User runtime test reached the display-row assertion and reported `Display must include two CAD groups and one Other group`.
 - The self-test expected count was wrong: display construction includes two mapped Process–Material groups, one explicit UNMAPPED / EXCLUDED group, and one Other group.
 - Corrected expected GROUP count from 3 to 4 and updated the README. This does not change production display generation or mass calculations.
+
+
+## 2026-12-11 – Stage 02 Assembly Results Browser runtime acceptance
+
+- User confirmed `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST` PASS in Creo Elements/Direct Modeling 18.1.
+- User ran `H871_PMC_ASSEMBLY_RESULTS_BROWSER_TEST` on a real Assembly and provided Browser screenshots.
+- Runtime output: 365 Part occurrences; 22 mapped (18 CNC/SS400 and 4 CG/SS400); 343 unmapped; 0 density missing; 0 Volume failures.
+- Group subtotals: CNC/SS400 87.841329 kg; CG/SS400 10.795967 kg.
+- CAD Mapped Mass 98.637296 kg; Other/Manual Mass 0.000000 kg; Assembly Total 98.637296 kg.
+- Overall INCOMPLETE status is correct because 343 Part occurrences are unmapped.
+- Confirmed the flat native Graphical Browser displays occurrence rows, repeated names as separate rows, mapped groups and subtotals, UNMAPPED/EXCLUDED, Other, summary and diagnostics.
+- Stage 02 is now runtime-verified as a development prototype, not a production release. RC01 and Part Filter sources remain unchanged.
+- Next increment: add a separate Results-experience Other ADD/EDIT/DELETE interaction layer that calls the validated RC01 Stage 05 functions, then refreshes/recalculates the Results. Keep CLEAR in the existing guarded RC01 workflow.
