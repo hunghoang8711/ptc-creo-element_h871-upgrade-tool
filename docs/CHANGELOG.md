@@ -193,3 +193,12 @@
 - Deleted the diagnostic LISP from the feature branch to prevent further use. Do not rerun it.
 - Stage 02 and its original Self-test remain unverified. No root cause is claimed from the screenshot alone.
 - Next investigation must avoid dialog/message callbacks and exception-catching constructs in the first pure-data probes; verify Modeling 18.1-compatible language/runtime features against known-good source before adding diagnostics.
+
+
+## 2026-12-11 – Stage 01/02 numeric arithmetic hardening
+
+- Re-audited the Stage 01 Result Model and Stage 02 Assembly Results Browser after the user observed a NIL numeric-type error in the original Self-test.
+- Stage 01 now rejects non-numeric operands with a field-specific error before CAD/Other subtotal arithmetic. Other quantity must be a positive integer; unit mass must be non-negative.
+- Stage 02 Other display-row multiplication now validates quantity and unit mass through the Stage 01 numeric guard.
+- Static checks passed: Stage 01 = 7 unique functions, Stage 02 = 19 unique functions; balanced parentheses/strings, no duplicate function names.
+- No runtime PASS is claimed. Both stages still require validation in Creo Elements/Direct Modeling 18.1. The diagnostic that triggered Fatal exception 0xC00000FD remains withdrawn and its cause is unconfirmed.
