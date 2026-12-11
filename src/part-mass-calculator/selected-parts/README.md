@@ -116,14 +116,17 @@ Provide a separate adjacent page/view for the nine-material physical-density dat
 - [x] Inspect ver-03-rebuild native Browser lifecycle and known limitations.
 - [x] Record prohibited/failed UI approaches and preserve Part Filter sources.
 - [ ] Confirm how the user chooses the subset: select Parts in the viewport/Structure Browser before invoking the tool, or select rows in the Results Browser after Assembly selection.
+- [x] Add a development-only Stage 01 grouped result-model helper consuming RC01 Stage 06 CAD rows and Stage 05 Other rows; static Lisp structure check passed. Runtime test is pending.
 - [ ] Confirm Other persistence scope: global list or per Assembly/project.
 
 ### Phase 1 – Results data model
-- Add a separate Selected Parts result model; do not change the RC01 Assembly Total result/report contract.
-- Normalize each calculated occurrence into a row with source Part reference, path, process/material codes and labels, Volume, Density, Mass and status.
-- Group mapped rows by exact Process–Material pair.
-- Calculate per-group subtotals and aggregate CAD/Other/combined totals.
-- Preserve all occurrences and all exclusion diagnostics.
+- [x] Add a separate Selected Parts result-model helper; RC01 Assembly Total source remains unchanged.
+- [x] Group mapped Stage 06 occurrence rows by Process–Material labels while preserving first-seen group order and occurrence order.
+- [x] Calculate group row count, successful calculation count, density-missing count, Volume-failure count and successful-mass subtotal.
+- [x] Calculate CAD subtotal, Other subtotal, combined total and INCOMPLETE status.
+- [ ] Extend/normalize source row identity and numeric mapping codes for the selected-occurrence workflow.
+- [ ] Validate the model against representative runtime reports in Modeling 18.1.
+- Preserve every Part occurrence and all exclusion diagnostics.
 
 ### Phase 2 – native Results Browser prototype
 - Create one visible native Graphical Browser and Browser Tree.
@@ -166,4 +169,5 @@ Provide a separate adjacent page/view for the nine-material physical-density dat
 - Density DB: metadata VALID; 4 approved numeric densities; 5 pending NIL; 0 inactive.
 - Other CRUD test data was disposable and cleared; backup contains `RC01_PERSIST_TEST`, quantity 4, unit mass approximately 0.075 kg, row total 0.300 kg.
 - RC01 compatibility fix is on the isolated branch `fix/pmc-rc01-no-handler-case`; Selected Parts work starts on `feature/pmc-selected-parts-results`.
-- No Selected Parts UI code has yet been runtime-tested. This document records the agreed plan and source research, not a claim of completed Results UI implementation.
+- Added development-only source `H871_PMC_SELECTED_PARTS_STAGE_01_RESULT_MODEL.lsp` with six unique helpers for grouping and totals. Static parenthesis/string scan passed (balanced depth 0; no negative depth; no unterminated string).
+- This is a data-model foundation only: no native Browser UI or selection workflow has yet been implemented or runtime-tested in Modeling 18.1.
