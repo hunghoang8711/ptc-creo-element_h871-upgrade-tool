@@ -213,3 +213,36 @@ Static integration checks on RC01: balanced parentheses (depth 0; no negative de
 The previously inspected Stage 06 report for the tested Assembly used 22 SS400 occurrences and yielded 98.637295661 kg CAD subtotal. Because the Other DB was intentionally cleared during the CLEAR test, the expected Other subtotal for the RC01 first run is the current saved DB value (currently expected 0.0 kg unless the user separately adds rows). The 343 unmapped occurrences must continue to force INCOMPLETE status.
 
 Do not yet mark the complete Mass Calculator product as production-ready. RC01 is an integration candidate pending target-application runtime acceptance and remaining material/edge-case coverage.
+
+
+## 10. Authoritative update – RC01 runtime regression checks (2026-12-11)
+
+This update supersedes the RC01 runtime-pending statements in Section 9.
+
+User-confirmed Creo Elements/Direct Modeling 18.1 results after running the consolidated RC01 candidate:
+
+**Main calculation (H871_PART_MASS_CALCULATOR):**
+- CAD mapped mass: 98.637296 kg (22 occurrences).
+- Other mass: 0.000000 kg (0 rows).
+- Assembly total: 98.637296 kg.
+- Density missing: 0.
+- Unmapped: 343.
+- Volume failures: 0.
+- Status: INCOMPLETE.
+- This agrees with the independently verified CAD subtotal for the same test Assembly. The empty Other subtotal is consistent with the disposable-data CLEAR test; the former kep-dien row was not restored.
+
+**Included Other manager (H871_PMC_OTHER_LIST):**
+- Other rows: 0.
+- Subtotal: 0.000000 kg.
+- Report created successfully.
+- Evidence: user-confirmed runtime PASS for reading the empty persistent Other DB in the RC01 workflow.
+
+**Included Density Approval Audit (H871_PMC_DENSITY_APPROVAL_AUDIT):**
+- Metadata: VALID.
+- Active approved densities: 4.
+- Pending: 5.
+- Inactive: 0.
+- Report created successfully.
+- Evidence: user-confirmed runtime PASS for the included read-only audit.
+
+**RC01 acceptance boundary:** Main calculation, Other LIST and Density Approval Audit now have user-confirmed runtime evidence. This does not establish that every administrative command, every dialog, or every package transition has been tested in a clean session. Broader material and Assembly edge-case tests remain open. Do not mark the entire product production-ready yet.
