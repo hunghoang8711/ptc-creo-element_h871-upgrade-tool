@@ -49,3 +49,25 @@ Evidence classification: **Report inspection and independent numerical verificat
 ### Stage 05 CLEAR safety hardening
 
 Source `H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp` was updated on `main` to back up a non-empty Other DB before clearing it, then reload and verify the DB is empty. A false confirmation cancels without modifying rows. Backup names are unique timestamp/suffix paths. Source commit: `124bdbb533c1b18c563e734aae841c2979c2a400`. Static parenthesis/string scan PASS; Modeling 18.1 runtime PENDING. The positive CLEAR test must confirm the backup exists before any restoration decision. The current `kep-dien` row should be restored from that backup if it is still needed.
+
+
+## V. Stage 05 CLEAR runtime acceptance and consolidated RC01 – 2026-12-11
+
+### Stage 05 CLEAR positive test
+
+User ran a fresh disposable-data test in Creo Elements/Direct Modeling 18.1:
+- Added TEST-CLEAR, quantity 2, unit mass 1.5 kg, note "Stage05 CLEAR retest".
+- LIST before CLEAR: 1 row, subtotal 3.0 kg.
+- CLEAR succeeded.
+- LIST after CLEAR: 0 rows, subtotal 0.0 kg.
+- User confirmed the backup history file was created.
+
+Evidence: **User-confirmed runtime PASS** for positive CLEAR and backup creation. The test data was disposable; it was not restored. Earlier Stage 05 ADD/LIST/EDIT/DELETE/persistence evidence remains separately accepted.
+
+### Consolidated RC01 static integration
+
+Created `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC01.lsp`. It combines Stage 03/04/05/06/07/08 into one source file, exposes `H871_PART_MASS_CALCULATOR` as the main Assembly calculation dialog, and retains Other manager and density administration dialogs in the same file. Original stage files are unchanged.
+
+Static scan: parentheses balanced (final depth 0; minimum depth 0), no unterminated string, 54 DEFUN definitions, no duplicate DEFUN names, 11 SD-DEFDIALOG definitions. Evidence: **static integration only**. No Modeling 18.1 load/runtime evidence exists yet for RC01.
+
+Next: load RC01 alone in a clean Modeling 18.1 session, run the main command, verify the known Assembly result/report and invoke the included Other LIST and density audit commands. See `src/part-mass-calculator/release/RC01_TEST_PLAN.md`.
