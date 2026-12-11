@@ -359,3 +359,115 @@
 ;;; ============================================================================
 ;;; END DEVELOPMENT STAGE 02
 ;;; ============================================================================
+
+
+;;; ---------------------------------------------------------------------------
+;;; Deterministic model/UI-row self-test.
+;;; This test does not require a live CAD Assembly or modify any database.
+;;; Run after loading RC01 + Stage 01 + this Stage 02 file:
+;;;   H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST
+;;; ---------------------------------------------------------------------------
+
+(defun h871-pmc-sbr-test-assert (condition label)
+  (unless condition
+    (error "H871 PMC Stage 02 self-test FAILED: ~A" label))
+  t)
+
+(defun h871-pmc-sbr-test-near (actual expected)
+  (and (numberp actual)
+       (<= (abs (- actual expected)) 0.0000001d0)))
+
+(defun h871-pmc-sbr-selftest ()
+  (unless (and (fboundp 'h871-pmc-sp-build-result-model)
+               (fboundp 'h871-pmc-sbr-build-display-rows))
+    (error "Load Stage 01 and Stage 02 before running the self-test."))
+  (let* ((cad-rows
+           (list
+             (list :part :fake-part-1 :name "TEST_A1" :path "/TEST/A1"
+                   :process-label "CNC" :material-label "A6061"
+                   :status :ok :status-label "OK"
+                   :volume 1000000.0d0 :density 2700.0d0 :mass 0.0027d0)
+             (list :part :fake-part-2 :name "TEST_A2" :path "/TEST/A2"
+                   :process-label "CNC" :material-label "A6061"
+                   :status :density-missing :status-label "DENSITY_MISSING"
+                   :volume 2000000.0d0 :density nil :mass nil)
+             (list :part :fake-part-3 :name "TEST_B1" :path "/TEST/B1"
+                   :process-label "KH" :material-label "SS400"
+                   :status :ok :status-label "OK"
+                   :volume 1000000.0d0 :density 7850.0d0 :mass 0.00785d0)
+             (list :part :fake-part-4 :name "TEST_UNMAPPED" :path "/TEST/U1"
+                   :process-label "UNMAPPED" :material-label "UNMAPPED"
+                   :status :unmapped :status-label "UNMAPPED"
+                   :volume nil :density nil :mass nil)))
+         (other-rows
+           (list
+             (list :id 91 :item "TEST_FIXTURE" :quantity 2
+                   :unit-mass-kg 1.5d0 :note "SELFTEST")))
+         (model nil)
+         (display-rows nil)
+         (types nil)
+         (cad-subtotal nil)
+         (other-subtotal nil)
+         (combined nil))
+    (setf model
+      (h871-pmc-sp-build-result-model cad-rows other-rows 12 nil))
+    (setf cad-subtotal (getf model :cad-subtotal-kg)
+          other-subtotal (getf model :other-subtotal-kg)
+          combined (getf model :combined-total-kg))
+    (h871-pmc-sbr-test-assert
+      (h871-pmc-sbr-test-near cad-subtotal 0.01055d0)
+      "CAD subtotal must equal 0.0027 + 0.00785 kg")
+    (h871-pmc-sbr-test-assert
+      (h871-pmc-sbr-test-near other-subtotal 3.0d0)
+      "Other subtotal must equal quantity 2 x unit mass 1.5 kg")
+    (h871-pmc-sbr-test-assert
+      (h871-pmc-sbr-test-near combined 3.01055d0)
+      "Assembly total must equal CAD + Other")
+    (h871-pmc-sbr-test-assert
+      (= (length (getf model :groups)) 2)
+      "Two distinct Process-Material groups must be built")
+    (h871-pmc-sbr-test-assert
+      (= (getf model :calculated-occurrences) 2)
+      "Two mapped occurrences must be calculated")
+    (h871-pmc-sbr-test-assert
+      (= (getf model :density-missing-count) 1)
+      "Density-missing occurrence must be retained")
+    (h871-pmc-sbr-test-assert
+      (= (getf model :unmapped-count) 1)
+      "Unmapped occurrence must be retained")
+    (h871-pmc-sbr-test-assert
+      (getf model :incomplete)
+      "Any unresolved CAD occurrence must mark result INCOMPLETE")
+    (setf display-rows (h871-pmc-sbr-build-display-rows model)
+          types (mapcar (lambda (row) (getf row :row-type)) display-rows))
+    (h871-pmc-sbr-test-assert
+      (= (count "GROUP" types :test #'equal) 3)
+      "Display must include two CAD groups and one Other group")
+    (h871-pmc-sbr-test-assert
+      (= (count "PART" types :test #'equal) 3)
+      "Display must include all three mapped Part occurrences")
+    (h871-pmc-sbr-test-assert
+      (= (count "OTHER" types :test #'equal) 1)
+      "Display must include the Other manual equipment row")
+    (h871-pmc-sbr-test-assert
+      (= (count "TOTAL" types :test #'equal) 1)
+      "Display must include one Assembly Total row")
+    (h871-pmc-sbr-test-assert
+      (find "TEST_UNMAPPED" display-rows
+            :key (lambda (row) (getf row :name)) :test #'equal)
+      "Display must retain the unmapped Part occurrence")
+    (format t
+      "~%H871 PMC Stage 02 SELFTEST: PASS~%CAD subtotal: ~,9F kg~%Other subtotal: ~,9F kg~%Assembly total: ~,9F kg~%Status: INCOMPLETE (expected)~%"
+      cad-subtotal other-subtotal combined)
+    (values t model display-rows)))
+
+(sd-defdialog 'h871_pmc_assembly_results_stage_02_selftest
+  :dialog-title "H871 PMC - Stage 02 Model Self-Test"
+  :variables nil
+  :ok-action
+  '(progn
+     (h871-pmc-sbr-selftest)
+     (sd-display-message
+       "H871 PMC Stage 02 self-test PASS. See Modeling output for test totals.")
+     (sd-return-from-ok-action)))
+
