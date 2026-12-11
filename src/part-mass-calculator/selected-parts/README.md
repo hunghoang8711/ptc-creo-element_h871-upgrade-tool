@@ -228,7 +228,7 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
   - Other subtotal = 3.000000000 kg
   - Assembly total = 3.010550000 kg
   - Status = INCOMPLETE
-  - Display rows: 3 GROUP, 4 PART (including the unmapped Part), 1 OTHER, and 1 TOTAL.
+  - Display rows: 4 GROUP (two Process–Material groups, one unmapped group, one Other group), 4 PART (including the unmapped Part), 1 OTHER, and 1 TOTAL.
 - The source includes assertions for these totals, status counts, group count and display-row retention. The self-test has been added but has not yet been executed inside Modeling 18.1.
 
 
@@ -276,3 +276,11 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - This removes reliance on mutating a temporary group property list to establish fields consumed downstream.
 - Static validation after correction: 7 unique functions, balanced parentheses and strings, no negative nesting or duplicate function definitions.
 - Runtime retest in Modeling 18.1 is pending. No PASS is claimed until the user reruns the updated Stage 01 + Stage 02 self-test.
+
+
+### Self-test expected GROUP count correction – 2026-12-11
+
+- User ran the updated self-test in a fresh Modeling window. Numeric/model assertions passed up to the display-row GROUP-count assertion.
+- The assertion incorrectly expected 3 GROUP rows. The actual display design intentionally creates a separate `UNMAPPED / EXCLUDED` group in addition to the two mapped Process–Material groups and the Other group.
+- Correct expected GROUP count is therefore 4. PART count remains 4; OTHER count 1; TOTAL count 1.
+- Updated the self-test assertion and corrected the documented expected display structure. This is a test-expectation correction, not a calculation-model change.
