@@ -240,3 +240,11 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - Each probe is wrapped with `ignore-errors`; the command reports PASS/FAIL and the condition text for the failing probe.
 - It uses only synthetic in-memory rows and does not access an Assembly or modify either persistent database.
 - Runtime diagnosis is pending user execution in Modeling 18.1. Do not mark the original Self-test or Browser as passed until the failing probe is resolved and rerun.
+
+
+### Diagnostic withdrawal – 2026-12-11
+
+- User ran the Stage 02 diagnostic command in Creo Elements/Direct Modeling 18.1 and the application raised Fatal exception `0xC00000FD` (stack overflow).
+- The diagnostic LISP was withdrawn and deleted from this development branch to prevent further use.
+- Do not rerun the diagnostic or the original Self-test in the current implementation. No root cause is confirmed; the failure may involve an unsupported/reentrant Modeling command or callback path.
+- Stage 02 remains unverified and must be redesigned with smaller, non-dialog, non-condition-handler probes. First isolate pure data operations without calling `sd-display-message`, `sd-defdialog` actions, Browser APIs or exception-catching constructs in the probe path.
