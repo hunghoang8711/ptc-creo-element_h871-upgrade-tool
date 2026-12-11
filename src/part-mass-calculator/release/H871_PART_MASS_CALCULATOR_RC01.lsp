@@ -152,7 +152,6 @@
                    "H871_PMC_DENSITY_DB_CHECK.txt"
                    (user-homedir-pathname)))
          (loaded nil)
-         (load-error nil)
          (valid-count 0)
          (pending-count 0)
          (errors nil))
@@ -161,12 +160,10 @@
         (format nil "Density database not found.~%Run H871_PMC_DENSITY_DB_SETUP first.~%Expected: ~A"
           (namestring path)))
       (return-from h871-pmc-s03-check nil))
-    (handler-case
-      (progn
-        (load path)
-        (setf loaded t))
-      (error (condition)
-        (setf load-error (princ-to-string condition))))
+    ;; Modeling 18.1 does not provide this Common Lisp exception form.
+    ;; Load directly; native load errors are reported by the Modeling Lisp runtime.
+    (load path)
+    (setf loaded t)
     (when loaded
       (multiple-value-bind (ok valid pending validation-errors)
           (h871-pmc-s03-validate-records *h871-pmc-material-density-db*)
@@ -181,15 +178,12 @@
       (format stream "H871 PMC - PHYSICAL DENSITY DATABASE CHECK~%")
       (format stream "Target: Creo Elements/Direct Modeling 18.1~%")
       (format stream "Database: ~A~%~%" (namestring path))
-      (cond
-        (load-error
-         (format stream "STATUS: LOAD ERROR~%Details: ~A~%" load-error))
-        (loaded
-         (format stream "STATUS: STRUCTURE VALID~%")
-         (format stream "Records with numeric density: ~D~%" valid-count)
-         (format stream "Records pending approval/value: ~D~%" pending-count))
-        (t
-         (format stream "STATUS: INVALID DATABASE~%")))
+      (if loaded
+          (progn
+            (format stream "STATUS: STRUCTURE VALID~%")
+            (format stream "Records with numeric density: ~D~%" valid-count)
+            (format stream "Records pending approval/value: ~D~%" pending-count))
+        (format stream "STATUS: INVALID DATABASE~%"))
       (when errors
         (format stream "~%ERRORS~%")
         (dolist (message errors)
@@ -198,7 +192,7 @@
     (sd-display-message
       (format nil
         "H871 PMC density database check complete.~%Status: ~A~%Numeric density records: ~D~%Pending records: ~D~%Report: ~A"
-        (if loaded "STRUCTURE VALID" (if load-error "LOAD ERROR" "INVALID"))
+        (if loaded "STRUCTURE VALID" "INVALID")
         valid-count pending-count (namestring report)))
     (values loaded valid-count pending-count report)))
 
