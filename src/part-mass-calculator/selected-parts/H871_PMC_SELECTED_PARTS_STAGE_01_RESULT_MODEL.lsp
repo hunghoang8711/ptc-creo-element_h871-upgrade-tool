@@ -100,7 +100,7 @@
           (error "H871 PMC Result Model: Other row ~S has negative unit mass ~S."
                  row-id unit-mass))
         (incf subtotal
-          (coerce (* quantity unit-mass) 'double-float)))))
+          (coerce (* quantity unit-mass) 'double-float))))))
 
 (defun h871-pmc-sp-build-result-model
     (cad-rows other-rows visited stopped)
