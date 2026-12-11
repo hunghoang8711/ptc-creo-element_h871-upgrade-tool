@@ -168,3 +168,11 @@
 - Static checks passed: Stage 01 has 6 unique functions and balanced parentheses/strings; Stage 02 has 16 unique functions and balanced parentheses/strings; no duplicate function definitions or negative delimiter depth.
 - Modeling 18.1 runtime validation remains pending. This is a development prototype only; no claim is made that the Browser APIs or table rendering have passed runtime testing.
 - RC01 Assembly Total source and all Part Filter source files remain unchanged.
+
+
+### Stage 02 deterministic self-test
+
+- Added `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST`, a synthetic in-memory test of the grouped result model and Browser display-row builder.
+- Expected result: CAD 0.010550000 kg + Other 3.000000000 kg = Assembly 3.010550000 kg; unresolved density and unmapped rows force INCOMPLETE.
+- Expected display counts: 3 GROUP, 4 PART (including unmapped), 1 OTHER, 1 TOTAL.
+- Self-test source assertions are present; execution in Creo Modeling 18.1 is still pending because this development environment does not host the target CAD application.
