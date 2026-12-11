@@ -154,3 +154,17 @@
 - Retain RC01's existing global Other database semantics for now; no Assembly-scoped migration is authorized.
 - The native Graphical Browser work is now an Assembly Results presentation enhancement. No Selected-Part subset selection or selected-row subtotal workflow is required.
 - Updated the feature plan. Existing RC01 Assembly Total behavior and all Part Filter source files remain protected.
+
+
+## 2026-12-11 – Assembly Results Browser development Stage 02
+
+- Updated the development result model to preserve all CAD occurrence rows and expose unmapped rows separately, so excluded occurrences can be displayed rather than omitted from grouped Results.
+- Added development-only `src/part-mass-calculator/selected-parts/H871_PMC_ASSEMBLY_RESULTS_STAGE_02_BROWSER.lsp`.
+- The test command accepts one Assembly and scans the entire Assembly using the RC01 iterative traversal and density/volume calculation helpers. It does not filter to selected Part rows.
+- Added one visible native Graphical Browser using the ver-02 Browser Tree / BrowserNode client-data / table display-callback approach.
+- The prototype presents flat grouped rows (Process–Material group heading, each Part occurrence, group subtotal), unmapped occurrences, Other manual rows and subtotal, CAD subtotal, Other subtotal, Assembly Total and completeness diagnostics.
+- The actual Part occurrence reference is retained in BrowserNode client data. Repeated occurrences are not deduplicated.
+- Other remains connected to the existing RC01 global database and CRUD commands; after a database edit, rerun the Results Browser to reload the current values.
+- Static checks passed: Stage 01 has 6 unique functions and balanced parentheses/strings; Stage 02 has 16 unique functions and balanced parentheses/strings; no duplicate function definitions or negative delimiter depth.
+- Modeling 18.1 runtime validation remains pending. This is a development prototype only; no claim is made that the Browser APIs or table rendering have passed runtime testing.
+- RC01 Assembly Total source and all Part Filter source files remain unchanged.
