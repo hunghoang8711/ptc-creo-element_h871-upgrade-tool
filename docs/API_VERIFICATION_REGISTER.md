@@ -71,3 +71,46 @@ Created `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC01.lsp`. I
 Static scan: parentheses balanced (final depth 0; minimum depth 0), no unterminated string, 54 DEFUN definitions, no duplicate DEFUN names, 11 SD-DEFDIALOG definitions. Evidence: **static integration only**. No Modeling 18.1 load/runtime evidence exists yet for RC01.
 
 Next: load RC01 alone in a clean Modeling 18.1 session, run the main command, verify the known Assembly result/report and invoke the included Other LIST and density audit commands. See `src/part-mass-calculator/release/RC01_TEST_PLAN.md`.
+
+
+## W. RC01 runtime regression – main calculation, Other LIST and density audit (2026-12-11)
+
+The user supplied the following results from the consolidated RC01 workflow in Creo Elements/Direct Modeling 18.1.
+
+### Main Assembly calculation
+
+```text
+CAD mapped mass: 98.637296 kg (22 occurrences)
+Other mass: 0.000000 kg (0 rows)
+Assembly total: 98.637296 kg
+Density missing: 0
+Unmapped: 343
+Volume failures: 0
+Status: INCOMPLETE
+```
+
+Evidence: **User-confirmed runtime PASS** for the main calculation workflow. The CAD subtotal agrees with the independent 22-row recalculation of 98.637295661 kg recorded in Section U. Other = 0 matches the current empty Other DB after the disposable CLEAR test. The 343 unmapped occurrences correctly preserve INCOMPLETE status.
+
+### Included Other LIST
+
+```text
+Other rows: 0
+Subtotal: 0.000000 kg
+```
+
+Evidence: **User-confirmed runtime PASS** for reading the empty persistent Other DB through the consolidated workflow. The report was generated.
+
+### Included Density Approval Audit
+
+```text
+Metadata: VALID
+Active approved densities: 4
+Pending: 5
+Inactive: 0
+```
+
+Evidence: **User-confirmed runtime PASS** for the included read-only audit. The report was generated.
+
+### Scope limitation
+
+These checks verify three RC01 workflows only. They do not establish that every administrative dialog, every package transition, or every edge case has passed. Full product acceptance remains open pending the additional tests listed in src/part-mass-calculator/release/RC01_TEST_PLAN.md.
