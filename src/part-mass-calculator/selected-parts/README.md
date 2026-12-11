@@ -267,3 +267,12 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - Static source validation after the changes: Stage 01 has 7 unique functions; Stage 02 has 19 unique functions; both have balanced parentheses, no negative nesting, no unterminated strings and no duplicate function definitions.
 - These are static source checks only. No Modeling 18.1 runtime test has been performed after the changes. The earlier Self-test and Browser are not marked PASS.
 - The Stage 02 Diagnostic file remains withdrawn and must not be recreated or run in its previous form. The prior 0xC00000FD fatal exception remains unexplained; do not attribute it to a confirmed code path without runtime evidence.
+
+
+### Group subtotal defect correction – 2026-12-11
+
+- User runtime result identified `:subtotal-kg` as NIL for Process–Material group `KH / SS400` during Result Model construction.
+- Reworked `h871-pmc-sp-group-cad-rows`: it now first gathers source groups, then maps each source group into a newly constructed final property list containing all required fields (`:rows`, `:row-count`, `:calculated-count`, `:density-missing-count`, `:volume-failed-count`, `:subtotal-kg`).
+- This removes reliance on mutating a temporary group property list to establish fields consumed downstream.
+- Static validation after correction: 7 unique functions, balanced parentheses and strings, no negative nesting or duplicate function definitions.
+- Runtime retest in Modeling 18.1 is pending. No PASS is claimed until the user reruns the updated Stage 01 + Stage 02 self-test.
