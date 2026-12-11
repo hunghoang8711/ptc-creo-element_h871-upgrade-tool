@@ -185,3 +185,11 @@
 - The diagnostic isolates four stages: Other subtotal arithmetic, Process–Material grouping, complete Result Model construction, and Browser Display Rows construction.
 - Each probe reports PASS/FAIL and captures the condition text; only synthetic in-memory fixtures are used. No live Assembly or persistent database is accessed.
 - Runtime diagnosis is pending. The original Stage 02 Self-test and Browser remain unaccepted until the failing stage is fixed and retested in Creo Elements/Direct Modeling 18.1.
+
+
+## 2026-12-11 – Withdraw Stage 02 diagnostic after Modeling fatal exception
+
+- User ran `H871_PMC_STAGE_02_DIAGNOSTIC` in Creo Elements/Direct Modeling 18.1; the application raised Fatal exception `0xC00000FD` (stack overflow).
+- Deleted the diagnostic LISP from the feature branch to prevent further use. Do not rerun it.
+- Stage 02 and its original Self-test remain unverified. No root cause is claimed from the screenshot alone.
+- Next investigation must avoid dialog/message callbacks and exception-catching constructs in the first pure-data probes; verify Modeling 18.1-compatible language/runtime features against known-good source before adding diagnostics.
