@@ -91,3 +91,58 @@ The following remain separate product-acceptance items:
 - Full UI usability and final production packaging.
 
 A successful RC01 load/test does not by itself mark the complete Mass Calculator product production-ready.
+
+
+## 9. Runtime results – 2026-12-11
+
+The following checks were completed by the user in Creo Elements/Direct Modeling 18.1 using the consolidated RC01 workflow.
+
+### Main calculation
+
+User-observed output:
+
+```text
+CAD mapped mass: 98.637296 kg (22 occurrences)
+Other mass: 0.000000 kg (0 rows)
+Assembly total: 98.637296 kg
+Density missing: 0
+Unmapped: 343
+Volume failures: 0
+Status: INCOMPLETE
+```
+
+Assessment: **User-confirmed runtime PASS** for the tested Assembly calculation. The CAD subtotal agrees with the independently recalculated 98.637295661 kg from the prior full Stage 06 report. Other = 0 is consistent with the disposable CLEAR test; no old manual row is assumed to have been restored. INCOMPLETE is expected because 343 occurrences remain unmapped.
+
+### Included Other LIST
+
+User-observed output:
+
+```text
+Other rows: 0
+Subtotal: 0.000000 kg
+```
+
+Assessment: **User-confirmed runtime PASS** for reading the current empty Other DB. The report was generated successfully.
+
+### Included Density Approval Audit
+
+User-observed output:
+
+```text
+Metadata: VALID
+Active approved densities: 4
+Pending: 5
+Inactive: 0
+```
+
+Assessment: **User-confirmed runtime PASS** for the read-only density audit. The report was generated successfully.
+
+### Remaining acceptance items
+
+- Confirm the RC01 test was performed after loading RC01 alone in a fresh Modeling 18.1 session, if that isolation condition has not already been explicitly checked.
+- Exercise all retained administrative commands/dialogs and check for package leakage or duplicate registration.
+- Runtime test representative A6061, SUS201 and SUS304 Parts.
+- Test repeated occurrences, nested Assemblies, hidden Parts, no mapped Parts, all-unmapped Assembly, zero/invalid Volume, and missing/malformed DB cases.
+- Resolve material grade/product form before approving POM, Bakelit, MC, MIKA or PU.
+
+These results advance RC01 beyond static integration, but do not constitute full product acceptance.
