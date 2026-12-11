@@ -314,3 +314,16 @@ The displayed subtotals sum to the displayed CAD Mapped Mass. The Browser visibl
 - After a successful change, refresh/rebuild the Results data from the database and recalculate Other subtotal and Assembly Total.
 - Do not add destructive CLEAR to the Results Browser; retain the existing guarded RC01 CLEAR workflow.
 - Keep the current Stage 02 runtime-accepted file as the baseline and do not modify RC01 or Part Filter source.
+
+
+## 12. Stage 03 – Other actions menu prototype (2026-12-11)
+
+- Added development-only `H871_PMC_ASSEMBLY_RESULTS_STAGE_03_OTHER_MENU.lsp`.
+- Load order: RC01 → Stage 01 Result Model → Stage 02 Assembly Results Browser → Stage 03 Other Menu.
+- Stage 03 creates the same one-window native Graphical Browser and adds a top-level `Other / Manual Mass` menu.
+- Menu actions invoke the existing RC01 Stage 05 dialogs: ADD, EDIT, DELETE and LIST. Stage 03 does not duplicate the database CRUD, validation, persistence or backup code.
+- CLEAR is deliberately not exposed in the Browser; retain the guarded RC01 CLEAR command.
+- After ADD / EDIT / DELETE, use `Refresh Results (reselect Assembly)` to reopen the Assembly selector, reload the persisted Other DB, rescan the Assembly and rebuild all totals. This explicit reselect/rebuild avoids assuming an undocumented Browser table refresh API or destroying/recreating the Browser from its own menu callback.
+- Stage 03 has a separate runner and Browser constructor; it does not temporarily replace Stage 02 function bindings.
+- Static source validation after correction: balanced parentheses (depth 0), no negative nesting, no unterminated strings, 2 unique function definitions.
+- **Runtime status: NOT TESTED in Modeling 18.1.** In particular, verify that Browser `:topMenu` entries can launch the existing RC01 dialog commands, and that the refresh dialog rebuilds the Browser successfully. Stage 02 remains the accepted runtime baseline; do not treat Stage 03 as accepted until user testing.
