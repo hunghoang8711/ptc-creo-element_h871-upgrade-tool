@@ -210,3 +210,10 @@
 - Reworked Stage 01 group construction to explicitly construct each completed group plist, including row counts, status counts and numeric subtotal.
 - Static checks passed: 7 unique functions; balanced parentheses/strings; no duplicate definitions.
 - Runtime verification in Creo Elements/Direct Modeling 18.1 remains pending.
+
+
+## 2026-12-11 – Correct Stage 02 self-test GROUP row expectation
+
+- User runtime test reached the display-row assertion and reported `Display must include two CAD groups and one Other group`.
+- The self-test expected count was wrong: display construction includes two mapped Process–Material groups, one explicit UNMAPPED / EXCLUDED group, and one Other group.
+- Corrected expected GROUP count from 3 to 4 and updated the README. This does not change production display generation or mass calculations.
