@@ -105,15 +105,50 @@
   t)
 
 (defun h871-pmc-sbr-stage03-run (assembly)
-  (let ((original-open-function
-          (symbol-function 'h871-pmc-sbr-open-browser)))
-    (unwind-protect
-        (progn
-          (setf (symbol-function 'h871-pmc-sbr-open-browser)
-                (symbol-function 'h871-pmc-sbr-stage03-open-browser))
-          (h871-pmc-sbr-run assembly))
-      (setf (symbol-function 'h871-pmc-sbr-open-browser)
-            original-open-function))))
+  ;; Separate runner: do not temporarily replace Stage 02 function bindings.
+  (unless (and assembly (sd-inq-assembly-p assembly))
+    (sd-display-error "H871 PMC: Select a valid Assembly.")
+    (return-from h871-pmc-sbr-stage03-run nil))
+  (unless (and (fboundp 'h871-pmc-sp-build-result-model)
+               (fboundp 'h871-pmc-s04-load-density-db)
+               (fboundp 'h871-pmc-s05-read-db))
+    (sd-display-error
+      "H871 PMC: Load RC01, Stage 01 and Stage 02 before Stage 03.")
+    (return-from h871-pmc-sbr-stage03-run nil))
+  (multiple-value-bind (density-records density-path density-error)
+      (h871-pmc-s04-load-density-db)
+    (declare (ignore density-path))
+    (when density-error
+      (sd-display-error
+        (format nil "H871 PMC: Density DB error.~%~A" density-error))
+      (return-from h871-pmc-sbr-stage03-run nil))
+    (multiple-value-bind (other-rows other-path other-error)
+        (h871-pmc-s05-read-db)
+      (declare (ignore other-path))
+      (when other-error
+        (sd-display-error
+          (format nil "H871 PMC: Other DB error.~%~A" other-error))
+        (return-from h871-pmc-sbr-stage03-run nil))
+      (multiple-value-bind (cad-rows visited stopped)
+          (h871-pmc-sbr-scan-assembly assembly density-records)
+        (setf *h871-pmc-sbr-assembly* assembly
+              *h871-pmc-sbr-model*
+                (h871-pmc-sp-build-result-model
+                  cad-rows other-rows visited stopped))
+        (h871-pmc-sbr-build-display-rows *h871-pmc-sbr-model*)
+        (unless (h871-pmc-sbr-stage03-open-browser)
+          (return-from h871-pmc-sbr-stage03-run nil))
+        (sd-browser-set-status-text
+          *h871-pmc-sbr-browser-name*
+          :value
+            (format nil
+              "Parts calculated for full Assembly. CAD ~,6F kg + Other ~,6F kg = Total ~,6F kg | ~A"
+              (getf *h871-pmc-sbr-model* :cad-subtotal-kg)
+              (getf *h871-pmc-sbr-model* :other-subtotal-kg)
+              (getf *h871-pmc-sbr-model* :combined-total-kg)
+              (if (getf *h871-pmc-sbr-model* :incomplete)
+                  "INCOMPLETE" "COMPLETE")))
+        (values *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*)))))
 
 (sd-defdialog 'h871_pmc_assembly_results_refresh
   :dialog-title "H871 PMC - Refresh Assembly Results"
