@@ -172,3 +172,16 @@ Before reporting completion:
 - State independent verification, if performed.
 - List what remains untested and any exclusions.
 - Update the relevant focused docs and this handover when the current next step/status changes.
+
+
+## 8. Latest H871 Part Mass Calculator handover – 2026-12-11
+
+This update supersedes the 2026-12-05 Mass Calculator pending-test notes above.
+
+- Stage 05 CLEAR: user-confirmed Modeling 18.1 runtime PASS. Disposable TEST-CLEAR row (qty 2 × 1.5 kg) showed 1 row / 3.0 kg before CLEAR; after CLEAR LIST showed 0 rows / 0.0 kg. User confirmed a backup history file was created. Do not assume the old kep-dien row is restored; the CLEAR test data was disposable.
+- Consolidated one-file candidate created: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC01.lsp`.
+- RC01 includes Stage 03 density DB setup/check, Stage 04 mass helpers, Stage 05 Other manager, Stage 06 combined Assembly calculation, Stage 07 read-only audit and Stage 08 guarded density approval. Main command: `H871_PART_MASS_CALCULATOR`.
+- User should LOAD only RC01, not the individual Stage files. Persistent DBs/reports/backups remain separate Home-directory data files.
+- Original Stage source files are unchanged. Static scan passed: balanced parentheses, no unterminated strings, 54 DEFUNs with no duplicates, 11 dialog definitions.
+- RC01 is **not runtime-accepted**. Follow `src/part-mass-calculator/release/RC01_TEST_PLAN.md` in Creo Elements/Direct Modeling 18.1. Never infer runtime compatibility from static checks.
+- Part Filter ver-02/ver-03 baselines remain out of scope and must remain byte-for-byte unchanged.
