@@ -63,9 +63,12 @@
              (failed (h871-pmc-sp-status-count rows :volume-failed))
              (subtotal 0.0d0))
         (dolist (row rows)
-          (when (and (eq (getf row :status) :ok)
-                     (numberp (getf row :mass)))
-            (incf subtotal (coerce (getf row :mass) 'double-float))))
+          (when (eq (getf row :status) :ok)
+            (incf subtotal
+              (coerce
+                (h871-pmc-sp-required-number
+                  (getf row :mass) :mass (getf row :path))
+                'double-float))))
         (setf (getf group :row-count) (length rows)
               (getf group :calculated-count) ok
               (getf group :density-missing-count) missing
@@ -73,13 +76,31 @@
               (getf group :subtotal-kg) subtotal)))
     groups))
 
+(defun h871-pmc-sp-required-number (value field row-id)
+  ;; Never allow NIL or text to reach arithmetic. Report the exact field.
+  (unless (numberp value)
+    (error "H871 PMC Result Model: row ~S has non-numeric ~S value ~S."
+           row-id field value))
+  value)
+
 (defun h871-pmc-sp-other-subtotal (other-rows)
   (let ((subtotal 0.0d0))
     (dolist (row other-rows subtotal)
-      (incf subtotal
-        (coerce (* (getf row :quantity)
-                   (getf row :unit-mass-kg))
-                'double-float)))))
+      (let* ((row-id (getf row :id))
+             (quantity
+               (h871-pmc-sp-required-number
+                 (getf row :quantity) :quantity row-id))
+             (unit-mass
+               (h871-pmc-sp-required-number
+                 (getf row :unit-mass-kg) :unit-mass-kg row-id)))
+        (unless (and (integerp quantity) (> quantity 0))
+          (error "H871 PMC Result Model: Other row ~S has invalid quantity ~S."
+                 row-id quantity))
+        (when (< unit-mass 0)
+          (error "H871 PMC Result Model: Other row ~S has negative unit mass ~S."
+                 row-id unit-mass))
+        (incf subtotal
+          (coerce (* quantity unit-mass) 'double-float)))))
 
 (defun h871-pmc-sp-build-result-model
     (cad-rows other-rows visited stopped)
@@ -93,7 +114,13 @@
          (cad-subtotal 0.0d0)
          (other-subtotal (h871-pmc-sp-other-subtotal other-rows)))
     (dolist (group groups)
-      (incf cad-subtotal (getf group :subtotal-kg)))
+      (incf cad-subtotal
+        (coerce
+          (h871-pmc-sp-required-number
+            (getf group :subtotal-kg) :group-subtotal
+            (list (getf group :process-label)
+                  (getf group :material-label)))
+          'double-float)))
     (list
       :groups groups
       :unmapped-rows
