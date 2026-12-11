@@ -126,7 +126,10 @@
       (format nil "#~D  ~A  (Qty ~D)"
         (getf row :id) (getf row :item) (getf row :quantity))
       "OTHER" nil (getf row :unit-mass-kg)
-      (* (getf row :quantity) (getf row :unit-mass-kg))
+      (* (h871-pmc-sp-required-number
+            (getf row :quantity) :quantity (getf row :id))
+         (h871-pmc-sp-required-number
+            (getf row :unit-mass-kg) :unit-mass-kg (getf row :id)))
       (getf row :note) nil nil))
   (h871-pmc-sbr-add-row
     "SUBTOTAL" "Other subtotal" "OTHER" nil nil
