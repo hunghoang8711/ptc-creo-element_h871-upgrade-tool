@@ -185,3 +185,16 @@ This update supersedes the 2026-12-05 Mass Calculator pending-test notes above.
 - Original Stage source files are unchanged. Static scan passed: balanced parentheses, no unterminated strings, 54 DEFUNs with no duplicates, 11 dialog definitions.
 - RC01 is **not runtime-accepted**. Follow `src/part-mass-calculator/release/RC01_TEST_PLAN.md` in Creo Elements/Direct Modeling 18.1. Never infer runtime compatibility from static checks.
 - Part Filter ver-02/ver-03 baselines remain out of scope and must remain byte-for-byte unchanged.
+
+
+## 9. RC01 runtime handover update – 2026-12-11
+
+The consolidated H871 Part Mass Calculator RC01 now has user-confirmed Modeling 18.1 runtime evidence for three workflows:
+
+1. Main Assembly calculation: CAD mapped mass 98.637296 kg (22 occurrences), Other 0.000000 kg (0 rows), total 98.637296 kg, density missing 0, unmapped 343, Volume failures 0, status INCOMPLETE.
+2. Included Other LIST: 0 rows, subtotal 0.000000 kg; report generated.
+3. Included Density Approval Audit: metadata VALID, 4 active approved densities, 5 pending, 0 inactive; report generated.
+
+The CAD subtotal matches the previously independently recalculated 98.637295661 kg. The 343 unmapped occurrences correctly keep the Assembly status INCOMPLETE. The empty Other DB is expected after the disposable CLEAR test; do not assume the old kep-dien row exists.
+
+This supersedes the RC01 runtime-pending statements in Section 8. RC01 is no longer static-only, but is still an integration candidate rather than a fully accepted production release. Remaining checks include fresh-session/load-only isolation if not yet confirmed, all admin commands/dialogs and package transitions, representative A6061/SUS201/SUS304 Parts, and Assembly/Volume/database edge cases. See src/part-mass-calculator/release/RC01_TEST_PLAN.md.
