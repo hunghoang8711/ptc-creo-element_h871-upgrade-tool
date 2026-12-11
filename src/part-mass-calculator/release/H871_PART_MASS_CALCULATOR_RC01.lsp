@@ -227,9 +227,9 @@
 ;;; H871 PART MASS CALCULATOR - STAGE 04: MASS CALCULATION ENGINE
 ;;; Target: PTC Creo Elements/Direct Modeling 18.1
 ;;;
-;;; Command: H871_PART_MASS_CALCULATOR_STAGE_04
-;;; Requires: H871_PMC_MATERIAL_DENSITY_DB.lsp created by Stage 03.
-;;; Output: H871_PART_MASS_CALCULATOR_STAGE_04.txt in user home directory.
+;;; Internal engine functions used by the consolidated main command.
+;;; Requires the persistent physical-density DB created by included setup.
+;;; The standalone Stage 04 dialog is intentionally omitted from RC01.
 ;;;
 ;;; Volume unit: mm^3 (accepted by user after known-cube API comparison).
 ;;; Physical density unit: kg/m^3.
@@ -760,14 +760,12 @@
 ;;; Target: PTC Creo Elements/Direct Modeling 18.1
 ;;;
 ;;; Main command: H871_PART_MASS_CALCULATOR
-;;; LOAD REQUIREMENTS:
-;;;   1) H871_PART_MASS_CALCULATOR_STAGE_04_MASS_ENGINE.lsp
-;;;   2) H871_PART_MASS_CALCULATOR_STAGE_05_OTHER_MANUAL_MASS.lsp
-;;;   3) This file
+;;; Integrated main command: H871_PART_MASS_CALCULATOR
 ;;;
-;;; Stage 06 does not modify Stage 04/05 source or either database.
-;;; It reuses Stage 04's verified mapping/density/volume helpers and
-;;; Stage 05's verified persistent Other database reader.
+;;; All required Stage 04/05 helper functions are included earlier in this
+;;; same file. No separate Stage LISP LOAD sequence is required.
+;;; The persistent density and Other databases remain external data files.
+;;; The original Stage 04/05 sources are not modified by this release build.
 ;;; ============================================================================
 
 (in-package :oli)
@@ -986,7 +984,7 @@
 ;;; Target: PTC Creo Elements/Direct Modeling 18.1
 ;;;
 ;;; Command: H871_PMC_DENSITY_APPROVAL_AUDIT
-;;; Requires Stage 04 mass engine to be loaded first.
+;;; Uses the Stage 04 density DB reader included earlier in this same file.
 ;;;
 ;;; This command is READ-ONLY. It does not edit the density DB, assign values,
 ;;; or modify CAD Density properties. It checks the approval metadata required
