@@ -216,3 +216,17 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - Static source checks: Stage 01 = balanced parentheses/string scan, 6 unique functions; Stage 02 = balanced parentheses/string scan, 16 unique functions; no negative nesting, unterminated strings or duplicate function definitions.
 - No Creo Modeling 18.1 runtime test has been performed for Stage 02. Browser creation, table callbacks, refresh/close lifecycle, column rendering, and totals must be tested by the user before treating the UI as accepted.
 - RC01 `H871_PART_MASS_CALCULATOR` and Part Filter source files remain unchanged. This prototype is isolated to the feature branch and is not a production release.
+
+
+### Stage 02 deterministic self-test (added 2026-12-11)
+
+- Added command: `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST`.
+- This self-test uses synthetic in-memory CAD result rows and one synthetic Other row. It does not access a live Assembly, modify CAD objects, or read/write the user's Other database.
+- Expected test inputs: two Process–Material groups; two calculated occurrences; one density-missing occurrence; one unmapped occurrence; Other quantity 2 × 1.5 kg.
+- Expected outputs:
+  - CAD subtotal = 0.010550000 kg
+  - Other subtotal = 3.000000000 kg
+  - Assembly total = 3.010550000 kg
+  - Status = INCOMPLETE
+  - Display rows: 3 GROUP, 4 PART (including the unmapped Part), 1 OTHER, and 1 TOTAL.
+- The source includes assertions for these totals, status counts, group count and display-row retention. The self-test has been added but has not yet been executed inside Modeling 18.1.
