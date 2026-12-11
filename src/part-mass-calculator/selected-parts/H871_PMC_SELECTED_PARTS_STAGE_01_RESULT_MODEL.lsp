@@ -1,0 +1,120 @@
+;;; ============================================================================
+;;; H871 PMC - SELECTED PARTS RESULTS MODEL - STAGE 01
+;;; Target: Creo Elements/Direct Modeling 18.1
+;;;
+;;; Development-only module. Do NOT load as an additional production module.
+;;; These helpers prepare grouped Results data from the validated RC01 Stage 06
+;;; row model. They do not scan CAD, modify CAD properties, create UI controls,
+;;; or change the existing Assembly Total workflow.
+;;;
+;;; Input CAD row fields from RC01:
+;;;   :name :path :process-label :material-label :status :status-label
+;;;   :volume :density :mass
+;;; Input Other row fields from the existing Stage 05 database:
+;;;   :id :item :quantity :unit-mass-kg :note
+;;;
+;;; Output model:
+;;;   :groups, :unmapped-count, :density-missing-count, :volume-failed-count,
+;;;   :cad-subtotal, :other-subtotal, :combined-total, :incomplete
+;;; ============================================================================
+
+(in-package :oli)
+
+(defun h871-pmc-sp-status-count (rows status)
+  (count status rows :key (lambda (row) (getf row :status)) :test #'eq))
+
+(defun h871-pmc-sp-mapped-row-p (row)
+  (and (not (eq (getf row :status) :unmapped))
+       (stringp (getf row :process-label))
+       (> (length (getf row :process-label)) 0)
+       (not (equal (getf row :process-label) "UNMAPPED"))
+       (stringp (getf row :material-label))
+       (> (length (getf row :material-label)) 0)
+       (not (equal (getf row :material-label) "UNMAPPED"))))
+
+(defun h871-pmc-sp-find-group (process-label material-label groups)
+  (find-if
+    (lambda (group)
+      (and (equal process-label (getf group :process-label))
+           (equal material-label (getf group :material-label))))
+    groups))
+
+(defun h871-pmc-sp-group-cad-rows (cad-rows)
+  ;; Keep first-seen group order and occurrence order within each group.
+  ;; RC01 collects rows by PUSH, so reverse once to restore traversal order.
+  (let ((groups nil))
+    (dolist (row (reverse cad-rows))
+      (when (h871-pmc-sp-mapped-row-p row)
+        (let* ((process (getf row :process-label))
+               (material (getf row :material-label))
+               (group (h871-pmc-sp-find-group process material groups)))
+          (if group
+              (setf (getf group :rows)
+                    (append (getf group :rows) (list row)))
+            (setf groups
+              (append groups
+                (list (list :process-label process
+                            :material-label material
+                            :rows (list row))))))))
+    (dolist (group groups)
+      (let* ((rows (getf group :rows))
+             (ok (h871-pmc-sp-status-count rows :ok))
+             (missing (h871-pmc-sp-status-count rows :density-missing))
+             (failed (h871-pmc-sp-status-count rows :volume-failed))
+             (subtotal 0.0d0))
+        (dolist (row rows)
+          (when (and (eq (getf row :status) :ok)
+                     (numberp (getf row :mass)))
+            (incf subtotal (coerce (getf row :mass) 'double-float))))
+        (setf (getf group :row-count) (length rows)
+              (getf group :calculated-count) ok
+              (getf group :density-missing-count) missing
+              (getf group :volume-failed-count) failed
+              (getf group :subtotal-kg) subtotal)))
+    groups))
+
+(defun h871-pmc-sp-other-subtotal (other-rows)
+  (let ((subtotal 0.0d0))
+    (dolist (row other-rows subtotal)
+      (incf subtotal
+        (coerce (* (getf row :quantity)
+                   (getf row :unit-mass-kg))
+                'double-float)))))
+
+(defun h871-pmc-sp-build-result-model
+    (cad-rows other-rows visited stopped)
+  ;; This is a pure transformation of already-collected RC01 result rows.
+  ;; It deliberately does not decide how Parts are selected from the Assembly.
+  (let* ((groups (h871-pmc-sp-group-cad-rows cad-rows))
+         (unmapped (h871-pmc-sp-status-count cad-rows :unmapped))
+         (missing (h871-pmc-sp-status-count cad-rows :density-missing))
+         (failed (h871-pmc-sp-status-count cad-rows :volume-failed))
+         (calculated (h871-pmc-sp-status-count cad-rows :ok))
+         (cad-subtotal 0.0d0)
+         (other-subtotal (h871-pmc-sp-other-subtotal other-rows)))
+    (dolist (group groups)
+      (incf cad-subtotal (getf group :subtotal-kg)))
+    (list
+      :groups groups
+      :visited visited
+      :stopped stopped
+      :mapped-group-occurrences
+        (loop for group in groups sum (getf group :row-count))
+      :calculated-occurrences calculated
+      :unmapped-count unmapped
+      :density-missing-count missing
+      :volume-failed-count failed
+      :cad-subtotal-kg cad-subtotal
+      :other-rows other-rows
+      :other-subtotal-kg other-subtotal
+      :combined-total-kg (+ cad-subtotal other-subtotal)
+      :incomplete
+        (or stopped
+            (= (+ calculated unmapped missing failed) 0)
+            (> unmapped 0)
+            (> missing 0)
+            (> failed 0)))))
+
+;;; ============================================================================
+;;; END STAGE 01 RESULT MODEL
+;;; ============================================================================
