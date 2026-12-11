@@ -176,3 +176,12 @@
 - Expected result: CAD 0.010550000 kg + Other 3.000000000 kg = Assembly 3.010550000 kg; unresolved density and unmapped rows force INCOMPLETE.
 - Expected display counts: 3 GROUP, 4 PART (including unmapped), 1 OTHER, 1 TOTAL.
 - Self-test source assertions are present; execution in Creo Modeling 18.1 is still pending because this development environment does not host the target CAD application.
+
+
+## 2026-12-11 – Stage 02 diagnostic probes
+
+- After the user ran `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST`, Modeling 18.1 returned `NIL is not of type (OR RATIONAL FLOAT)` without a stack trace.
+- Added `src/part-mass-calculator/selected-parts/H871_PMC_STAGE_02_DIAGNOSTIC.lsp` with command `H871_PMC_STAGE_02_DIAGNOSTIC`.
+- The diagnostic isolates four stages: Other subtotal arithmetic, Process–Material grouping, complete Result Model construction, and Browser Display Rows construction.
+- Each probe reports PASS/FAIL and captures the condition text; only synthetic in-memory fixtures are used. No live Assembly or persistent database is accessed.
+- Runtime diagnosis is pending. The original Stage 02 Self-test and Browser remain unaccepted until the failing stage is fixed and retested in Creo Elements/Direct Modeling 18.1.
