@@ -257,3 +257,13 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - Other rows must carry numeric :quantity and :unit-mass-kg; quantity must be a positive integer and unit mass must be non-negative.
 - Group subtotals are checked before contributing to CAD subtotal.
 - This is a source-level defensive change only. It has not been runtime-tested in Modeling 18.1 and does not establish the cause of the previous error or fatal exception.
+
+
+### Follow-up source audit and numeric hardening – 2026-12-11
+
+- Re-inspected the exact Stage 01 and Stage 02 source after the Modeling 18.1 Self-test returned a NIL numeric-type error.
+- Stage 01 now validates every numeric operand before subtotal arithmetic. A successful CAD row must contain numeric :mass; each Other row must contain numeric :quantity and :unit-mass-kg, positive integer quantity, and non-negative unit mass. Invalid values raise a field-specific Lisp error instead of reaching arithmetic as NIL.
+- Stage 02 Other display-row total now uses the same Stage 01 numeric guard before multiplication.
+- Static source validation after the changes: Stage 01 has 7 unique functions; Stage 02 has 19 unique functions; both have balanced parentheses, no negative nesting, no unterminated strings and no duplicate function definitions.
+- These are static source checks only. No Modeling 18.1 runtime test has been performed after the changes. The earlier Self-test and Browser are not marked PASS.
+- The Stage 02 Diagnostic file remains withdrawn and must not be recreated or run in its previous form. The prior 0xC00000FD fatal exception remains unexplained; do not attribute it to a confirmed code path without runtime evidence.
