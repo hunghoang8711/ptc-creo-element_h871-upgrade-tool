@@ -202,3 +202,11 @@
 - Stage 02 Other display-row multiplication now validates quantity and unit mass through the Stage 01 numeric guard.
 - Static checks passed: Stage 01 = 7 unique functions, Stage 02 = 19 unique functions; balanced parentheses/strings, no duplicate function names.
 - No runtime PASS is claimed. Both stages still require validation in Creo Elements/Direct Modeling 18.1. The diagnostic that triggered Fatal exception 0xC00000FD remains withdrawn and its cause is unconfirmed.
+
+
+## 2026-12-11 – Fix missing Process–Material group subtotal
+
+- User reported Stage 02 Self-test error: group `("KH" "SS400")` had NIL `:subtotal-kg`.
+- Reworked Stage 01 group construction to explicitly construct each completed group plist, including row counts, status counts and numeric subtotal.
+- Static checks passed: 7 unique functions; balanced parentheses/strings; no duplicate definitions.
+- Runtime verification in Creo Elements/Direct Modeling 18.1 remains pending.
