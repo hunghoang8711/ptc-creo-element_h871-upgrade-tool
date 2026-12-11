@@ -171,3 +171,32 @@ Provide a separate adjacent page/view for the nine-material physical-density dat
 - RC01 compatibility fix is on the isolated branch `fix/pmc-rc01-no-handler-case`; Selected Parts work starts on `feature/pmc-selected-parts-results`.
 - Added development-only source `H871_PMC_SELECTED_PARTS_STAGE_01_RESULT_MODEL.lsp` with six unique helpers for grouping and totals. Static parenthesis/string scan passed (balanced depth 0; no negative depth; no unterminated string).
 - This is a data-model foundation only: no native Browser UI or selection workflow has yet been implemented or runtime-tested in Modeling 18.1.
+
+
+## 9. User decision – Assembly-wide calculation and Other (2026-12-11)
+
+This section supersedes the earlier open question about selecting a subset of Part rows.
+
+The user confirmed the intended workflow:
+
+1. The user selects one Assembly in Creo Elements/Direct Modeling 18.1.
+2. The command calculates the **entire selected Assembly**, not a user-selected subset of Part rows.
+3. Traverse all Part occurrences in the Assembly, including repeated occurrences and hidden/not-drawn Parts. Do not deduplicate occurrences or use the viewport drawlist as the traversal source.
+4. Show the complete Assembly result in one Results experience, grouped by exact Process–Material pair.
+5. Keep the **Other / Manual Equipment** feature fully integrated. The user must be able to add equipment/components with custom unit mass and quantity, then list, edit and delete rows. Row totals, Other subtotal and Assembly Total must recalculate.
+6. Final total is:
+   `Assembly Total = CAD Mapped Mass + Other / Manual Mass`.
+7. Preserve all excluded/unmapped/missing-density/Volume-failure diagnostics. Any unresolved CAD occurrence keeps the overall status `INCOMPLETE`, even when the Other rows have valid mass.
+8. Keep the existing `H871_PART_MASS_CALCULATOR` calculation semantics and RC01 runtime-accepted behavior as the regression baseline. The Results Browser is an enhancement to the whole-Assembly workflow, not a Selected-Part subset calculator.
+
+### Other persistence decision
+
+Retain the existing RC01 Other database schema, CRUD, persistence and backup semantics for this implementation. The current database is global in RC01. Do not introduce Assembly-scoped storage or migrate existing data without a separate explicit decision. The Results UI must expose the existing Other functionality rather than replacing it.
+
+### Updated implementation direction
+
+- Rename the feature concept in subsequent implementation notes from “Selected Parts” to “Assembly Results Browser” (the current branch/folder name can remain as development history until a safe rename is planned).
+- Results hierarchy: Assembly root → populated Process–Material groups → every Part occurrence; include a distinct Other/manual equipment section and a final Assembly Summary.
+- No row-selection workflow, selected-row subtotal, or selected-subset command is required.
+- Keep the Material Density view and guarded approval/audit behavior.
+- Validate the native Graphical Browser hierarchy and lifecycle in Modeling 18.1 before integrating it into the consolidated one-file production LISP.
