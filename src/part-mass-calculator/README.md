@@ -175,3 +175,41 @@ Diagnostics are under `diagnostics/`. Stage plans and density reference research
 8. Update this README, API register, known issues, lessons, and AI handover when status changes.
 
 A successful load, trace, non-NIL return, or dialog message is not proof of the complete user workflow. Follow the evidence levels in `docs/ENGINEERING_PROJECT_AUDIT_STANDARD.md`.
+
+
+## 9. Authoritative update – Stage 05 CLEAR accepted; consolidated RC01 created (2026-12-11)
+
+This section supersedes the earlier Stage 05 CLEAR runtime-pending statements above.
+
+### Stage 05 CLEAR runtime evidence
+
+User completed a fresh disposable-data test in Creo Elements/Direct Modeling 18.1:
+- Added one test row: TEST-CLEAR, quantity 2, unit mass 1.5 kg, note "Stage05 CLEAR retest".
+- LIST before CLEAR returned one row and 3.0 kg subtotal.
+- CLEAR completed successfully.
+- LIST after CLEAR returned zero rows and 0.0 kg subtotal.
+- User confirmed that a backup history file was created after CLEAR.
+
+Evidence classification: **User-confirmed runtime PASS** for the positive CLEAR workflow and backup creation. The earlier ADD/LIST/EDIT/DELETE/persistence evidence remains valid. This test intentionally used disposable test data; it does not restore or recreate the earlier kep-dien row.
+
+### Single-file integration candidate RC01
+
+Created: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC01.lsp`.
+
+RC01 consolidates Stage 03 density DB setup/check, Stage 04 calculation helpers, Stage 05 Other manager, Stage 06 Assembly Total, Stage 07 read-only audit and Stage 08 guarded common-metal approval into one loadable LISP source. The Stage 04 standalone diagnostic dialog is omitted; the Stage 06 Assembly selector is exposed as the main command `H871_PART_MASS_CALCULATOR`. Other, density setup/check, audit and approval dialogs remain available as commands in the same file.
+
+Persistent data remains in separate Home-directory database files and backups; these are data files, not additional LISP modules that the user must LOAD. The original Stage files remain unchanged as development references and regression baselines.
+
+Static integration checks on RC01: balanced parentheses (depth 0; no negative depth), no unterminated strings, 54 DEFUN definitions, no duplicate function names, 11 dialog definitions including the main command. **RC01 has not yet been loaded or runtime-tested in Modeling 18.1.** Do not treat it as production accepted until the user completes the single-file test plan in `release/RC01_TEST_PLAN.md`.
+
+### Next acceptance gate
+
+1. Load RC01 only (do not separately load Stage 03/04/05/06/07/08).
+2. Run `H871_PART_MASS_CALCULATOR` on the previously tested Assembly.
+3. Verify CAD subtotal, Other subtotal, total, occurrence counts, exclusions, INCOMPLETE status and report output.
+4. Run the included Other LIST and Density Approval Audit commands from the same loaded file.
+5. Confirm no duplicate command/dialog registration errors and no package leakage.
+
+The previously inspected Stage 06 report for the tested Assembly used 22 SS400 occurrences and yielded 98.637295661 kg CAD subtotal. Because the Other DB was intentionally cleared during the CLEAR test, the expected Other subtotal for the RC01 first run is the current saved DB value (currently expected 0.0 kg unless the user separately adds rows). The 343 unmapped occurrences must continue to force INCOMPLETE status.
+
+Do not yet mark the complete Mass Calculator product as production-ready. RC01 is an integration candidate pending target-application runtime acceptance and remaining material/edge-case coverage.
