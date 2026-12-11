@@ -133,3 +133,13 @@
 - Development branch: `feature/pmc-selected-parts-results`, based on the RC01 `HANDLER-CASE` compatibility fix.
 - Open design decisions before selection workflow implementation: whether Parts are selected in the viewport/Structure Browser before opening Results or selected within Results; whether Other data is global or Assembly/project-scoped.
 - This is a planning/source-audit milestone only. Selected Parts Results UI has not yet been implemented or runtime-tested in Modeling 18.1.
+
+
+## 2026-12-11 – Selected Parts Results data-model Stage 01
+
+- Added development-only `src/part-mass-calculator/selected-parts/H871_PMC_SELECTED_PARTS_STAGE_01_RESULT_MODEL.lsp`.
+- The helper consumes existing RC01 Stage 06 CAD occurrence rows and Stage 05 Other rows; it does not scan CAD or modify the existing Assembly Total command.
+- Implemented Process–Material grouping, preserving first-seen group order and Part occurrence order, with per-group row/calculated/missing-density/Volume-failure counts and successful mass subtotal.
+- Implemented aggregate CAD subtotal, Other subtotal, combined total and INCOMPLETE status.
+- Static source validation passed: balanced parentheses (depth 0), no negative depth, no unterminated strings, six unique helper functions.
+- No Modeling 18.1 runtime test has been performed for this development-only model yet. Native Results Browser implementation and selection workflow remain open.
