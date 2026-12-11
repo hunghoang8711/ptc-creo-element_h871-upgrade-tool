@@ -230,3 +230,13 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
   - Status = INCOMPLETE
   - Display rows: 3 GROUP, 4 PART (including the unmapped Part), 1 OTHER, and 1 TOTAL.
 - The source includes assertions for these totals, status counts, group count and display-row retention. The self-test has been added but has not yet been executed inside Modeling 18.1.
+
+
+### Stage 02 diagnostic probes – 2026-12-11
+
+- The first Modeling 18.1 run of `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_SELFTEST` returned `NIL is not of type (OR RATIONAL FLOAT)` without a stack trace.
+- Added isolated diagnostic file `H871_PMC_STAGE_02_DIAGNOSTIC.lsp` and command `H871_PMC_STAGE_02_DIAGNOSTIC`.
+- The diagnostic executes four probes independently: Other subtotal arithmetic, Process–Material grouping, complete Stage 01 Result Model, and Stage 02 Display Rows construction.
+- Each probe is wrapped with `ignore-errors`; the command reports PASS/FAIL and the condition text for the failing probe.
+- It uses only synthetic in-memory rows and does not access an Assembly or modify either persistent database.
+- Runtime diagnosis is pending user execution in Modeling 18.1. Do not mark the original Self-test or Browser as passed until the failing probe is resolved and rerun.
