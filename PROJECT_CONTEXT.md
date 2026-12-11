@@ -244,3 +244,22 @@ User-confirmed Modeling 18.1 runtime PASS. Output: Newly approved 4; already app
 - Stage 05 CLEAR source was hardened to create a unique backup before clearing a non-empty DB and verify the saved DB is empty after reload. Source commit `124bdbb533c1b18c563e734aae841c2979c2a400`. Static syntax scan PASS; Modeling 18.1 runtime PENDING. Preserve/restore the existing `kep-dien` row via the automatic backup if it is still required.
 - Next runtime test: load the updated Stage 05 file, run `H871_PMC_OTHER_CLEAR` with confirmation enabled, verify the backup path and success message, then run `H871_PMC_OTHER_LIST` and confirm 0 rows / 0.000000 kg. Restore the original DB from the generated backup if retaining the current manual item is desired. Also test cancellation with confirmation disabled on a disposable/controlled test state.
 - Do not mark the full Mass Calculator product complete: CLEAR runtime, additional material coverage and resolution of the 343 unmapped occurrences remain outstanding.
+
+
+## Authoritative H871 Part Mass Calculator update – 2026-12-11
+
+This update supersedes earlier statements in this file that Stage 05 CLEAR runtime was pending.
+
+### Stage 05 final runtime result
+
+User tested a disposable row (TEST-CLEAR, quantity 2, unit mass 1.5 kg): LIST before CLEAR showed 1 row / 3.0 kg; CLEAR succeeded; LIST after CLEAR showed 0 rows / 0.0 kg. User confirmed that a backup history file was created. Stage 05 CLEAR and backup creation are now **user-confirmed Modeling 18.1 runtime PASS**. The test data was disposable and was not restored. Do not assume the earlier kep-dien row is currently present.
+
+### Consolidated single-file candidate
+
+Created `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC01.lsp` (RC01). It consolidates Stage 03, 04, 05, 06, 07 and 08 functionality. Main entry dialog/command: `H871_PART_MASS_CALCULATOR`. Other manager, density DB setup/check, density audit and guarded approval commands are also included in the same LISP file. User data files and backups remain external in the Home directory; users should not need to LOAD separate Stage LISP modules.
+
+The source Stage files remain unchanged. Static integration scan: balanced parentheses, no unterminated strings, 54 DEFUNs, no duplicate function names, 11 dialogs. RC01 is **not yet loaded or runtime-tested** in Modeling 18.1. Next action is user runtime acceptance following `src/part-mass-calculator/release/RC01_TEST_PLAN.md`. Do not call RC01 production-ready before this test.
+
+### Current immediate test
+
+Load RC01 alone, then run `H871_PART_MASS_CALCULATOR` on the previously tested Assembly. Verify the report and totals. Since the disposable CLEAR test left the Other DB empty, expect the Other subtotal to match its current saved DB (expected 0.0 kg unless rows have since been added). The known Assembly previously produced CAD subtotal 98.637295661 kg for 22 SS400 occurrences, 343 unmapped occurrences and INCOMPLETE status. Recheck rather than assume identical runtime output from the consolidated file.
