@@ -213,3 +213,14 @@ Static integration checks on RC01: balanced parentheses (depth 0; no negative de
 The previously inspected Stage 06 report for the tested Assembly used 22 SS400 occurrences and yielded 98.637295661 kg CAD subtotal. Because the Other DB was intentionally cleared during the CLEAR test, the expected Other subtotal for the RC01 first run is the current saved DB value (currently expected 0.0 kg unless the user separately adds rows). The 343 unmapped occurrences must continue to force INCOMPLETE status.
 
 Do not yet mark the complete Mass Calculator product as production-ready. RC01 is an integration candidate pending target-application runtime acceptance and remaining material/edge-case coverage.
+
+
+## Selected Parts Mass Calculator – Results Browser (started 2026-12-11)
+
+The new Selected Parts workflow is tracked separately from the existing Assembly Total tool. The agreed plan and source research are documented in `selected-parts/README.md`.
+
+The UI will reuse the native Graphical Browser / Browser Tree approach researched in H871 Part Filter ver-02 and ver-03-rebuild. Part Filter source files remain protected and unchanged. The old UICT Display Table / hidden Browser bridge is not the active base.
+
+Planned Results: one visible Results window/page with Process–Material group sections, Part occurrence rows (Volume, physical Density, Mass, status and path), group subtotals, Other/manual equipment and combined total. A separate Material Density view will show all nine material records and approval state.
+
+**Current status:** plan and source audit saved on `feature/pmc-selected-parts-results`; no Selected Parts Results UI runtime claim yet. Confirm Part selection entry method and Other database scope before implementing those workflows.
