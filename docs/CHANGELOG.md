@@ -122,3 +122,13 @@
 - Mark the Results replacement lifecycle as user-confirmed runtime success, superseding the pending-verification notes in the earlier 2026-11-25 entries.
 - Accepted behavior: each Filter run replaces the previous Results set; closing/hiding the Results window does not block the next Filter run. The reset occurs after the current Assembly scan/report.
 - Active derivative remains separate from and must not overwrite the canonical Part Note / All Pages baseline.
+
+
+## 2026-12-11 – H871 Part Mass Calculator RC01 runtime regression
+
+- User confirmed the consolidated RC01 main calculation in Creo Elements/Direct Modeling 18.1: CAD mapped mass 98.637296 kg (22 occurrences), Other 0.000000 kg (0 rows), Assembly total 98.637296 kg, density missing 0, unmapped 343, Volume failures 0, status INCOMPLETE.
+- User confirmed the included Other LIST command: 0 rows and 0.000000 kg subtotal; report generated.
+- User confirmed the included Density Approval Audit: metadata VALID, 4 active approved densities, 5 pending, 0 inactive; report generated.
+- The CAD subtotal agrees with the prior independent recalculation. INCOMPLETE remains correct because 343 occurrences are unmapped.
+- Updated the Mass Calculator README, RC01 test plan, API Verification Register and AI handover with exact evidence and remaining acceptance limits.
+- RC01 is runtime-verified for these three workflows, not yet fully production accepted. Broader material, dialog/package and Assembly edge-case tests remain open.
