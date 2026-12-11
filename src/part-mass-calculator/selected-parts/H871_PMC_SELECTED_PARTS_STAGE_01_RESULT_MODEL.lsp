@@ -39,6 +39,13 @@
            (equal material-label (getf group :material-label))))
     groups))
 
+(defun h871-pmc-sp-required-number (value field row-id)
+  ;; Never allow NIL or text to reach arithmetic. Report the exact field.
+  (unless (numberp value)
+    (error "H871 PMC Result Model: row ~S has non-numeric ~S value ~S."
+           row-id field value))
+  value)
+
 (defun h871-pmc-sp-group-cad-rows (cad-rows)
   ;; Keep first-seen group order and occurrence order within each group.
   ;; RC01 collects rows by PUSH, so reverse once to restore traversal order.
@@ -75,13 +82,6 @@
               (getf group :volume-failed-count) failed
               (getf group :subtotal-kg) subtotal)))
     groups))
-
-(defun h871-pmc-sp-required-number (value field row-id)
-  ;; Never allow NIL or text to reach arithmetic. Report the exact field.
-  (unless (numberp value)
-    (error "H871 PMC Result Model: row ~S has non-numeric ~S value ~S."
-           row-id field value))
-  value)
 
 (defun h871-pmc-sp-other-subtotal (other-rows)
   (let ((subtotal 0.0d0))
