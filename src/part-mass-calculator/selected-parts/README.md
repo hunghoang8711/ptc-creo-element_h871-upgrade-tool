@@ -1,0 +1,169 @@
+# H871 PMC – Selected Parts Results Browser
+
+**Target:** Creo Elements/Direct Modeling 18.1  
+**Status:** Development plan saved; native Results Browser implementation not yet runtime-tested.  
+**Baseline:** RC01 compatibility-fix branch, with the user's confirmed RC01 runtime test set preserved.  
+**Proposed command:** `H871_PMC_SELECTED_PARTS_MASS`
+
+## 1. Objective
+
+Add a second workflow to H871 Part Mass Calculator for calculating mass of selected Part occurrences within a user-selected Assembly. Keep the existing `H871_PART_MASS_CALCULATOR` Assembly Total workflow unchanged.
+
+The new Results UI must present all populated Process–Material pairs in one user-facing Results window/page, with each pair represented as a distinct section/group. It must include Part Volume, approved physical Density, calculated Mass, per-group subtotals, a manual Other/equipment section, and the selected-result total. A separate Material Density page/window will expose the nine-material density database and approval status.
+
+## 2. Existing calculation baseline to reuse
+
+Do not rewrite or alter these verified rules:
+
+- Target is Creo Elements/Direct Modeling 18.1, not Creo Parametric.
+- Count Part occurrences, not unique Part definitions.
+- A Part is eligible only when both Density Instance and Density Base match the exact agreed Process–Material mapping.
+- Volume API returns mm^3. Do not apply the Density API multiplier to Volume.
+- CAD Density API values are mapping codes; normalize the API values by the established ×1000 factor only for code comparison.
+- Physical density is stored separately in kg/m^3. Never write physical density into CAD Density fields.
+- `mass_kg = Volume_mm3 * density_kg_m3 / 1,000,000,000`.
+- Unknown/unmapped material must not be inferred. A mapped Part with missing approved physical density or failed Volume read must not receive a fabricated mass.
+- The current Other DB and CRUD/backup implementation are validated, but its data is global in the current RC01 design. Assembly-scoped versus global persistence for the new workflow remains an explicit product decision.
+
+Current density approvals: A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m^3. POM, Bakelit, MC, MIKA and PU remain pending.
+
+## 3. Part Filter UI research and lessons
+
+The following source files were inspected on 2026-12-11:
+
+- `src/part-filter/ver-02/H871_PART_FILTER_VER_02.lsp` — native Graphical Browser BOM-style Results baseline.
+- `src/part-filter/ver-03-rebuild/H871_PART_FILTER_VER_03_REBUILD.lsp` — separate native Browser rebuild based on ver-02.
+- `src/part-filter/ver-03/README.md` and the ver-03 UICT source — historical UICT Display Table/tab implementation and its runtime findings.
+
+### Reuse
+
+- One dedicated, visible native Graphical Browser Results window.
+- Browser Tree / BrowserNode row model.
+- Store the actual Part object and all display/calculation values in BrowserNode client data; do not rely on row text as identity.
+- Display columns through BrowserNode client-data callbacks.
+- Use native Browser row selection and the ver-02 selection retrieval pattern (`sd-query-browser ... :get-selected-objects`).
+- Use native Select All and Clear Selection Browser commands.
+- Keep filtering/calculation logic independent from Results presentation.
+- Recreate/reset the Browser Tree and Browser cleanly between runs; avoid stale Part references.
+- Follow the ver-02 native Apply/selection hand-off only where a real Modeling selection action is required.
+
+### Do not repeat
+
+- Do not use the old ver-03 UICT Display Table / hidden Graphical Browser Apply bridge as the active implementation base. The repository records a fatal exception history and unresolved Apply bridge/runtime issues.
+- Do not create hidden/offscreen Browser windows, multiple user-facing Results windows, Browser Bar tabs, or host-shell reparenting.
+- Do not treat the symbolic return from `sd-create-browsernode` as a BrowserNode structure. Resolve it through the tree lookup API if an API requires the structure.
+- Do not assume later PTC Integration Kit signatures are valid in Modeling 18.1 without runtime verification.
+- Do not modify Part Filter ver-02, ver-03, ver-03-rebuild, or any canonical Part Filter source while developing PMC.
+
+### UI architecture direction
+
+Use one native Graphical Browser with a single hierarchy:
+- Root: Selected Parts Mass Results.
+- Group nodes: one node per populated exact Process–Material pair, ordered by the agreed process/material convention.
+- Part occurrence nodes: child rows under their pair group.
+- Each Part node retains the source Part occurrence reference, occurrence path, Volume, Density, Mass and calculation status in client data.
+- Group node displays its pair identity and subtotal/row count; Part nodes display Part name, Volume, Density, Mass and status.
+- Other/manual equipment is presented as a clearly separated group/section in the same Results experience. Its editable CRUD interaction must not be implemented by abusing CAD Part nodes.
+
+This hierarchy is a design target, not yet a confirmed Modeling 18.1 UI result. Verify whether the custom Browser table mode displays the nested hierarchy as required. If it only exposes direct children of the selected table root, stop and run a minimal native Browser diagnostic rather than guessing or switching to the retired UICT approach.
+
+## 4. Proposed Results content
+
+### Header / run context
+- Assembly name/path.
+- Selected/calculated Part occurrence count.
+- Mapped and successfully calculated count.
+- Excluded/unmapped count.
+- Density-missing and Volume-failure counts.
+- Overall completeness status.
+
+### Process–Material groups (one Results page)
+For each populated exact pair:
+- Group heading: e.g. `CNC – SS400`.
+- Part occurrence rows: Part Name, Volume (mm^3), Physical Density (kg/m^3), Mass (kg), Status, Assembly Path.
+- Group subtotal: sum only successful numeric Part masses.
+- Keep repeated Part occurrences as separate rows.
+- A missing density or failed Volume row remains visible in its mapped group with a clear status and no fabricated mass.
+
+### Other / Manual Equipment
+- Show existing manual rows with Item, Quantity, Unit Mass (kg), Row Total (kg), Note.
+- Provide ADD / EDIT / DELETE operations through the established Other data validation/persistence logic.
+- Do not allow Other rows to conceal unresolved CAD mapping or density errors.
+- Decide whether this database is global or scoped to Assembly/project before implementing persistence changes. Until decided, do not silently change current RC01 global DB semantics.
+
+### Summary
+- CAD mapped mass subtotal.
+- Other/manual mass subtotal.
+- Combined selected-result total.
+- Excluded/unmapped/missing/failed counts and INCOMPLETE warning where applicable.
+- Exportable text report should retain full-precision values and occurrence paths.
+
+## 5. Material Density view
+
+Provide a separate adjacent page/view for the nine-material physical-density database:
+- Material name and Density (kg/m^3).
+- Approval status (Approved / Pending / Inactive).
+- Source/reference and note.
+- Guarded edit/approval flow with backup before database mutation.
+- Do not infer or auto-approve the five pending material grades.
+- Reuse the existing Density DB schema, validation, approval audit and backup conventions.
+
+## 6. Implementation phases
+
+### Phase 0 – source audit and design lock
+- [x] Inspect RC01 calculation/report data model.
+- [x] Inspect Part Filter ver-02 native Browser baseline.
+- [x] Inspect ver-03-rebuild native Browser lifecycle and known limitations.
+- [x] Record prohibited/failed UI approaches and preserve Part Filter sources.
+- [ ] Confirm how the user chooses the subset: select Parts in the viewport/Structure Browser before invoking the tool, or select rows in the Results Browser after Assembly selection.
+- [ ] Confirm Other persistence scope: global list or per Assembly/project.
+
+### Phase 1 – Results data model
+- Add a separate Selected Parts result model; do not change the RC01 Assembly Total result/report contract.
+- Normalize each calculated occurrence into a row with source Part reference, path, process/material codes and labels, Volume, Density, Mass and status.
+- Group mapped rows by exact Process–Material pair.
+- Calculate per-group subtotals and aggregate CAD/Other/combined totals.
+- Preserve all occurrences and all exclusion diagnostics.
+
+### Phase 2 – native Results Browser prototype
+- Create one visible native Graphical Browser and Browser Tree.
+- Render root, pair groups and Part occurrence rows.
+- Implement display callbacks from BrowserNode client data.
+- Add native Select All / Clear Selection and status count.
+- Validate one row, multiple rows, repeated occurrences and empty results in Modeling 18.1.
+- Do not integrate any UICT Display Table or hidden Browser bridge.
+
+### Phase 3 – Other section
+- Present manual Other rows in the same Results experience.
+- Reuse validated Stage 05 CRUD/persistence functions.
+- Add group subtotal and combined total.
+- Implement the agreed global/per-Assembly persistence model only after the user decision.
+
+### Phase 4 – Material Density view
+- Display all nine materials, density, approval status and reference.
+- Reuse existing DB validation/audit and guarded backup-before-write logic.
+- Runtime-test edits and approval without touching CAD Density fields.
+
+### Phase 5 – report/export and acceptance
+- Export grouped results with full precision, Part paths, per-group subtotals, Other rows and final total.
+- Regression-test existing `H871_PART_MASS_CALCULATOR` and all accepted RC01 functions.
+- Test unmapped Parts, missing density, Volume failures, repeated occurrences, nested Assemblies, hidden Parts, empty selection and all-unmapped selection.
+- Clean-session test using only the consolidated release file.
+- Do not mark the new workflow production-ready until Modeling 18.1 runtime tests pass.
+
+## 7. Safety / source boundaries
+
+- Keep `H871_PART_MASS_CALCULATOR` Assembly Total unchanged during Selected Parts development.
+- Keep Part Filter ver-02/ver-03 and rebuild sources byte-for-byte unchanged.
+- Develop on a dedicated feature branch; do not merge into `main` until source audit and user runtime acceptance.
+- Keep stage/prototype files as development artifacts; final delivery should be consolidated into one loadable PMC LISP file after validation.
+- External Density and Other DB files remain persistent data, not extra modules to LOAD.
+
+## 8. Progress record – 2026-12-11
+
+- RC01 runtime tests 01–06 were user-confirmed PASS: Assembly calculation, Other LIST, Density Approval Audit, Density DB Check after removing unsupported `HANDLER-CASE`, Other ADD/EDIT/DELETE, persistence after LISP reload, CLEAR, CLEAR backup verification, and clean Modeling session.
+- Main test Assembly output: CAD mapped mass 98.637296 kg from 22 occurrences; Other 0 kg; total 98.637296 kg; Density missing 0; Unmapped 343; Volume failures 0; status INCOMPLETE (correct because 343 occurrences remain unmapped).
+- Density DB: metadata VALID; 4 approved numeric densities; 5 pending NIL; 0 inactive.
+- Other CRUD test data was disposable and cleared; backup contains `RC01_PERSIST_TEST`, quantity 4, unit mass approximately 0.075 kg, row total 0.300 kg.
+- RC01 compatibility fix is on the isolated branch `fix/pmc-rc01-no-handler-case`; Selected Parts work starts on `feature/pmc-selected-parts-results`.
+- No Selected Parts UI code has yet been runtime-tested. This document records the agreed plan and source research, not a claim of completed Results UI implementation.
