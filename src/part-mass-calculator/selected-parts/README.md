@@ -248,3 +248,12 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - The diagnostic LISP was withdrawn and deleted from this development branch to prevent further use.
 - Do not rerun the diagnostic or the original Self-test in the current implementation. No root cause is confirmed; the failure may involve an unsupported/reentrant Modeling command or callback path.
 - Stage 02 remains unverified and must be redesigned with smaller, non-dialog, non-condition-handler probes. First isolate pure data operations without calling `sd-display-message`, `sd-defdialog` actions, Browser APIs or exception-catching constructs in the probe path.
+
+
+### Numeric validation hardening – 2026-12-11
+
+- Hardened Stage 01 arithmetic so NIL or non-numeric values cannot silently enter mass subtotals.
+- Successful CAD rows with status :ok must carry a numeric :mass; otherwise the model raises a field-specific error.
+- Other rows must carry numeric :quantity and :unit-mass-kg; quantity must be a positive integer and unit mass must be non-negative.
+- Group subtotals are checked before contributing to CAD subtotal.
+- This is a source-level defensive change only. It has not been runtime-tested in Modeling 18.1 and does not establish the cause of the previous error or fatal exception.
