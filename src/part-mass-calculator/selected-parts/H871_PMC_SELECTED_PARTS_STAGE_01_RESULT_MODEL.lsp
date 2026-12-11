@@ -14,8 +14,8 @@
 ;;;   :id :item :quantity :unit-mass-kg :note
 ;;;
 ;;; Output model:
-;;;   :groups, :unmapped-count, :density-missing-count, :volume-failed-count,
-;;;   :cad-subtotal, :other-subtotal, :combined-total, :incomplete
+;;;   :groups, :unmapped-rows, :all-cad-rows, status counts,
+;;;   :cad-subtotal, :other-rows, :other-subtotal, :combined-total, :incomplete
 ;;; ============================================================================
 
 (in-package :oli)
@@ -96,6 +96,10 @@
       (incf cad-subtotal (getf group :subtotal-kg)))
     (list
       :groups groups
+      :unmapped-rows
+        (remove-if-not (lambda (row) (eq (getf row :status) :unmapped))
+                       (reverse cad-rows))
+      :all-cad-rows (reverse cad-rows)
       :visited visited
       :stopped stopped
       :mapped-group-occurrences
