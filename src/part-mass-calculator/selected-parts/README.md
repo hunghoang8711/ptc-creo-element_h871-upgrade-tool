@@ -1,7 +1,7 @@
 # H871 PMC – Selected Parts Results Browser
 
 **Target:** Creo Elements/Direct Modeling 18.1  
-**Status:** Development plan saved; native Results Browser implementation not yet runtime-tested.  
+**Status:** Stage 02 Assembly Results Browser runtime-confirmed in Creo Elements/Direct Modeling 18.1 on a real Assembly; development-only, not production release.  
 **Baseline:** RC01 compatibility-fix branch, with the user's confirmed RC01 runtime test set preserved.  
 **Proposed command:** `H871_PMC_SELECTED_PARTS_MASS`
 
@@ -284,3 +284,33 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - The assertion incorrectly expected 3 GROUP rows. The actual display design intentionally creates a separate `UNMAPPED / EXCLUDED` group in addition to the two mapped Process–Material groups and the Other group.
 - Correct expected GROUP count is therefore 4. PART count remains 4; OTHER count 1; TOTAL count 1.
 - Updated the self-test assertion and corrected the documented expected display structure. This is a test-expectation correction, not a calculation-model change.
+
+
+## 11. Runtime acceptance – Stage 02 Assembly Results Browser (2026-12-11)
+
+The user confirmed both the deterministic Stage 02 self-test and the live Assembly Results Browser test in Creo Elements/Direct Modeling 18.1.
+
+Observed live Assembly results:
+- Total Part occurrences: 365.
+- Mapped occurrences: 22 (CNC / SS400 = 18; CG / SS400 = 4).
+- Unmapped occurrences: 343.
+- Density missing: 0.
+- Volume failures: 0.
+- CNC / SS400 subtotal: 87.841329 kg.
+- CG / SS400 subtotal: 10.795967 kg.
+- CAD Mapped Mass: 98.637296 kg.
+- Other / Manual Mass: 0.000000 kg.
+- Assembly Total: 98.637296 kg.
+- Overall status: INCOMPLETE, correctly reflecting the 343 unmapped occurrences.
+
+The displayed subtotals sum to the displayed CAD Mapped Mass. The Browser visibly retains individual occurrence rows, including repeated Part names, the UNMAPPED / EXCLUDED section, the Other section, final summary and diagnostics.
+
+**Accepted scope:** This is runtime confirmation of the Stage 02 whole-Assembly calculation/results presentation. It is not acceptance of in-Browser Other CRUD, Material Density management, export, or production consolidation. RC01 and Part Filter files remain protected.
+
+### Next implementation increment – Other section interaction
+
+- Keep the existing global Other database schema and Stage 05 validation, persistence and backup behavior.
+- Add a separate development-only interaction layer for ADD / EDIT / DELETE from the Assembly Results experience, reusing the validated RC01 Stage 05 functions rather than duplicating database logic.
+- After a successful change, refresh/rebuild the Results data from the database and recalculate Other subtotal and Assembly Total.
+- Do not add destructive CLEAR to the Results Browser; retain the existing guarded RC01 CLEAR workflow.
+- Keep the current Stage 02 runtime-accepted file as the baseline and do not modify RC01 or Part Filter source.
