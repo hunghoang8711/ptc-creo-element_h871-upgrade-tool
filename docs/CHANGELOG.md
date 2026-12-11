@@ -143,3 +143,14 @@
 - Implemented aggregate CAD subtotal, Other subtotal, combined total and INCOMPLETE status.
 - Static source validation passed: balanced parentheses (depth 0), no negative depth, no unterminated strings, six unique helper functions.
 - No Modeling 18.1 runtime test has been performed for this development-only model yet. Native Results Browser implementation and selection workflow remain open.
+
+
+## 2026-12-11 – Assembly-wide Results Browser decision
+
+- User clarified the required workflow: select one Assembly and calculate the entire Assembly, not a selected subset of Part rows.
+- Results must include every Part occurrence (including repeated and hidden/not-drawn occurrences), grouped by exact Process–Material pair, with exclusion diagnostics and Assembly completeness status.
+- Confirmed Other / Manual Equipment remains a mandatory integrated feature: custom item name, quantity and unit mass, with ADD/LIST/EDIT/DELETE, persistence, backup, row totals and subtotal.
+- Assembly Total remains `CAD Mapped Mass + Other / Manual Mass`; unresolved CAD occurrences continue to produce `INCOMPLETE`.
+- Retain RC01's existing global Other database semantics for now; no Assembly-scoped migration is authorized.
+- The native Graphical Browser work is now an Assembly Results presentation enhancement. No Selected-Part subset selection or selected-row subtotal workflow is required.
+- Updated the feature plan. Existing RC01 Assembly Total behavior and all Part Filter source files remain protected.
