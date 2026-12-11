@@ -203,13 +203,7 @@
       :maxWidth 1250
       :maxHeight 820
       :okButtonLabel "Close"
-      :abortButtonLabel "Refresh"
-      :abortButtonAction '(h871-pmc-sbr-refresh)
-      :buttonMenu
-        '(( "refresh-results"
-            :label "Refresh Results"
-            :push (h871-pmc-sbr-refresh)))
-      :buttonMenuOffObjectOnly nil)
+      :abortButtonLabel "Close")
     (sd-display-error "H871 PMC: Could not create Assembly Results Browser.")
     (return-from h871-pmc-sbr-open-browser nil))
   (unless
@@ -247,12 +241,6 @@
       (sd-browser-exec-cmd
         *h871-pmc-sbr-browser-name* :change-table-root root t)))
   t)
-
-(defun h871-pmc-sbr-refresh ()
-  ;; Re-run the full selected Assembly scan; never calculate selected rows.
-  (when (and *h871-pmc-sbr-assembly*
-             (sd-inq-assembly-p *h871-pmc-sbr-assembly*))
-    (h871-pmc-sbr-run *h871-pmc-sbr-assembly*)))
 
 (defun h871-pmc-sbr-scan-assembly (assembly density-records)
   (let ((stack (list assembly))
@@ -303,7 +291,7 @@
                            (getf row :mass)
                              (/ (* (coerce volume 'double-float)
                                    (coerce density 'double-float))
-                                1000000000.0d0)))))
+                                1000000000.0d0))))))
               (push row cad-rows)))
           ;; Traverse child objects for both Parts and Assemblies.
           (dolist (child (sd-inq-obj-children obj))
