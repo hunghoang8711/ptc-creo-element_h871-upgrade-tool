@@ -200,3 +200,19 @@ Retain the existing RC01 Other database schema, CRUD, persistence and backup sem
 - No row-selection workflow, selected-row subtotal, or selected-subset command is required.
 - Keep the Material Density view and guarded approval/audit behavior.
 - Validate the native Graphical Browser hierarchy and lifecycle in Modeling 18.1 before integrating it into the consolidated one-file production LISP.
+
+
+## 10. Development progress – Stage 02 Assembly Results Browser prototype
+
+- Updated Stage 01 result model to retain `:all-cad-rows` and `:unmapped-rows` in addition to Process–Material groups and totals. This ensures unmapped occurrences remain available for the Results view instead of being lost when groups are built.
+- Added development-only `H871_PMC_ASSEMBLY_RESULTS_STAGE_02_BROWSER.lsp`.
+- Test command: `H871_PMC_ASSEMBLY_RESULTS_BROWSER_TEST`.
+- Prototype flow: select one Assembly → scan all Part occurrences → reuse RC01 density and Other database readers → build Stage 01 result model → open one visible native Graphical Browser.
+- Browser uses the ver-02 Graphical Browser / Browser Tree / BrowserNode client-data and display-callback pattern.
+- To avoid assuming Modeling 18.1 nested table hierarchy behavior, the prototype uses one flat native table with explicit `GROUP`, `PART`, `SUBTOTAL`, `OTHER`, `SUMMARY`, `TOTAL` and `DIAGNOSTIC` row types. Part occurrence rows are contiguous under their Process–Material group heading.
+- Displays all Process–Material mapped occurrences, unmapped occurrences, per-pair subtotals, Other manual rows and subtotal, CAD subtotal, Other subtotal, Assembly Total, and INCOMPLETE/COMPLETE diagnostics.
+- The prototype stores the actual Part occurrence reference in each Part BrowserNode client-data record. It does not use row text as Part identity.
+- Other uses the unchanged RC01 global database. ADD/EDIT/DELETE/LIST/CLEAR remain the validated RC01 commands; after changing Other rows, close and rerun the Results Browser to reload the latest database.
+- Static source checks: Stage 01 = balanced parentheses/string scan, 6 unique functions; Stage 02 = balanced parentheses/string scan, 16 unique functions; no negative nesting, unterminated strings or duplicate function definitions.
+- No Creo Modeling 18.1 runtime test has been performed for Stage 02. Browser creation, table callbacks, refresh/close lifecycle, column rendering, and totals must be tested by the user before treating the UI as accepted.
+- RC01 `H871_PART_MASS_CALCULATOR` and Part Filter source files remain unchanged. This prototype is isolated to the feature branch and is not a production release.
