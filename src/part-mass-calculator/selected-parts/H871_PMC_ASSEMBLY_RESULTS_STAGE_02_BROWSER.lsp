@@ -444,8 +444,8 @@
     (setf display-rows (h871-pmc-sbr-build-display-rows model)
           types (mapcar (lambda (row) (getf row :row-type)) display-rows))
     (h871-pmc-sbr-test-assert
-      (= (count "GROUP" types :test #'equal) 3)
-      "Display must include two CAD groups and one Other group")
+      (= (count "GROUP" types :test #'equal) 4)
+      "Display must include two CAD groups, one unmapped group and one Other group")
     (h871-pmc-sbr-test-assert
       (= (count "PART" types :test #'equal) 4)
       "Display must include all four mapped and unmapped Part occurrences")
