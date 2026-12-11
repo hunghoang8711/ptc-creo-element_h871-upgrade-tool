@@ -148,7 +148,7 @@
               (getf *h871-pmc-sbr-model* :combined-total-kg)
               (if (getf *h871-pmc-sbr-model* :incomplete)
                   "INCOMPLETE" "COMPLETE")))
-        (values *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*)))))
+        (values *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*))))))
 
 (sd-defdialog 'h871_pmc_assembly_results_refresh
   :dialog-title "H871 PMC - Refresh Assembly Results"
