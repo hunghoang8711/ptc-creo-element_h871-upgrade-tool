@@ -47,8 +47,8 @@
   value)
 
 (defun h871-pmc-sp-group-cad-rows (cad-rows)
-  ;; Keep first-seen group order and occurrence order within each group.
-  ;; RC01 collects rows by PUSH, so reverse once to restore traversal order.
+  ;; Build groups in first-seen order, then construct each final group as a
+  ;; fresh property list. Do not depend on mutating a temporary group plist.
   (let ((groups nil))
     (dolist (row (reverse cad-rows))
       (when (h871-pmc-sp-mapped-row-p row)
@@ -63,25 +63,30 @@
                 (list (list :process-label process
                             :material-label material
                             :rows (list row)))))))))
-    (dolist (group groups)
-      (let* ((rows (getf group :rows))
-             (ok (h871-pmc-sp-status-count rows :ok))
-             (missing (h871-pmc-sp-status-count rows :density-missing))
-             (failed (h871-pmc-sp-status-count rows :volume-failed))
-             (subtotal 0.0d0))
-        (dolist (row rows)
-          (when (eq (getf row :status) :ok)
-            (incf subtotal
-              (coerce
-                (h871-pmc-sp-required-number
-                  (getf row :mass) :mass (getf row :path))
-                'double-float))))
-        (setf (getf group :row-count) (length rows)
-              (getf group :calculated-count) ok
-              (getf group :density-missing-count) missing
-              (getf group :volume-failed-count) failed
-              (getf group :subtotal-kg) subtotal)))
-    groups))
+    (mapcar
+      (lambda (source-group)
+        (let* ((rows (getf source-group :rows))
+               (ok (h871-pmc-sp-status-count rows :ok))
+               (missing (h871-pmc-sp-status-count rows :density-missing))
+               (failed (h871-pmc-sp-status-count rows :volume-failed))
+               (subtotal 0.0d0))
+          (dolist (row rows)
+            (when (eq (getf row :status) :ok)
+              (incf subtotal
+                (coerce
+                  (h871-pmc-sp-required-number
+                    (getf row :mass) :mass (getf row :path))
+                  'double-float))))
+          ;; Explicitly construct every field consumed by Stage 02.
+          (list :process-label (getf source-group :process-label)
+                :material-label (getf source-group :material-label)
+                :rows rows
+                :row-count (length rows)
+                :calculated-count ok
+                :density-missing-count missing
+                :volume-failed-count failed
+                :subtotal-kg subtotal)))
+      groups)))
 
 (defun h871-pmc-sp-other-subtotal (other-rows)
   (let ((subtotal 0.0d0))
