@@ -165,7 +165,7 @@
 - The prototype presents flat grouped rows (Process–Material group heading, each Part occurrence, group subtotal), unmapped occurrences, Other manual rows and subtotal, CAD subtotal, Other subtotal, Assembly Total and completeness diagnostics.
 - The actual Part occurrence reference is retained in BrowserNode client data. Repeated occurrences are not deduplicated.
 - Other remains connected to the existing RC01 global database and CRUD commands; after a database edit, rerun the Results Browser to reload the current values.
-- Static checks passed: Stage 01 has 6 unique functions and balanced parentheses/strings; Stage 02 has 16 unique functions and balanced parentheses/strings; no duplicate function definitions or negative delimiter depth.
+- Static checks passed: Stage 01 has 6 unique functions and balanced parentheses/strings; Stage 02 has 19 unique functions and balanced parentheses/strings; no duplicate function definitions or negative delimiter depth.
 - Modeling 18.1 runtime validation remains pending. This is a development prototype only; no claim is made that the Browser APIs or table rendering have passed runtime testing.
 - RC01 Assembly Total source and all Part Filter source files remain unchanged.
 
