@@ -444,7 +444,7 @@
       (= (count "GROUP" types :test #'equal) 3)
       "Display must include two CAD groups and one Other group")
     (h871-pmc-sbr-test-assert
-      (= (count "PART" types :test #'equal) 3)
+      (= (count "PART" types :test #'equal) 4)
       "Display must include all four mapped and unmapped Part occurrences")
     (h871-pmc-sbr-test-assert
       (= (count "OTHER" types :test #'equal) 1)
