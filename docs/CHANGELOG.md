@@ -230,3 +230,14 @@
 - Confirmed the flat native Graphical Browser displays occurrence rows, repeated names as separate rows, mapped groups and subtotals, UNMAPPED/EXCLUDED, Other, summary and diagnostics.
 - Stage 02 is now runtime-verified as a development prototype, not a production release. RC01 and Part Filter sources remain unchanged.
 - Next increment: add a separate Results-experience Other ADD/EDIT/DELETE interaction layer that calls the validated RC01 Stage 05 functions, then refreshes/recalculates the Results. Keep CLEAR in the existing guarded RC01 workflow.
+
+
+## 2026-12-11 – Stage 03 Other actions menu prototype
+
+- Added development-only `src/part-mass-calculator/selected-parts/H871_PMC_ASSEMBLY_RESULTS_STAGE_03_OTHER_MENU.lsp`.
+- Added a native Graphical Browser top menu for Other / Manual Mass with ADD, EDIT, DELETE, LIST and Refresh Results actions.
+- Reuses existing RC01 Stage 05 dialogs and CRUD functions; no duplicate database logic or schema changes.
+- Refresh explicitly reselects the Assembly, reloads the saved Other database, rescans the Assembly and rebuilds totals. No undocumented Browser refresh API is assumed.
+- CLEAR is not exposed; the guarded RC01 CLEAR workflow remains unchanged.
+- Static LISP delimiter/string validation passed after correcting one unmatched closing parenthesis.
+- Modeling 18.1 runtime verification is pending. Stage 02 remains runtime-accepted; Stage 03 is development-only until Browser menu command invocation and refresh behavior are tested.
