@@ -55,7 +55,7 @@
               (append groups
                 (list (list :process-label process
                             :material-label material
-                            :rows (list row))))))))
+                            :rows (list row)))))))))
     (dolist (group groups)
       (let* ((rows (getf group :rows))
              (ok (h871-pmc-sp-status-count rows :ok))
