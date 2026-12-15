@@ -423,3 +423,31 @@ Database path reported by Modeling: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp
 Test row expected in database: Item `TEST_STAGE03`, quantity 1, unit mass 0.123 kg, note `Stage03 runtime test` (as entered by user). Verify with LIST next.
 
 **Pending:** LIST confirms row, Refresh recomputes Other subtotal and Assembly total to 98.760296 kg while CAD subtotal remains 98.637296 kg; then EDIT and DELETE test row, verify persistence, and return to baseline 98.637296 kg. Do not mark complete until these checks pass.
+
+
+### Stage 03 ADD → LIST → Refresh integration runtime PASS – 2026-12-15
+
+User confirmed the Stage 03 ADD test row appears in the refreshed Assembly Results Browser and contributes to the Assembly total.
+
+Observed row:
+- ID 1, item `TEST_STAGE03` (displayed as `#1 TEST_STAGE03 (Qty 1)`)
+- Quantity 1
+- Unit mass 0.123000 kg
+- Row total 0.123000 kg
+- Note: `Stage03 runtime test`
+
+LIST output:
+- Other rows: 1
+- Other subtotal: 0.123000 kg
+- Report: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_REPORT.txt`
+
+Refreshed Assembly Results:
+- CAD Mapped Mass: 98.637296 kg
+- Other / Manual Mass: 0.123000 kg
+- Assembly Total: 98.760296 kg
+- Status: INCOMPLETE
+- Existing CAD baseline remains unchanged (365 Part occurrences; 22 mapped; 343 unmapped; density missing 0; volume failures 0).
+
+**Runtime PASS:** ADD → LIST → database persistence/readback → Refresh → Other subtotal integration → Assembly total recomputation.
+
+Next test: EDIT the existing ID 1 row (do not ADD a second row) and verify changed Other subtotal and Assembly total. Then DELETE ID 1 and verify Other subtotal returns to 0 and Assembly total returns to 98.637296 kg. Stage 03 is not fully accepted until EDIT/DELETE and final baseline restoration are confirmed.
