@@ -1589,18 +1589,8 @@
         (format nil "~D calculated / ~D total"
           (getf group :calculated-count) (getf group :row-count))
         nil nil)))
-  ;; Unmapped occurrences are never hidden or silently discarded.
-  (let ((unmapped (getf model :unmapped-rows)))
-    (when unmapped
-      (h871-pmc-sbr-add-row
-        "GROUP" "UNMAPPED / EXCLUDED" "UNMAPPED"
-        nil nil nil
-        (format nil "~D occurrence(s)" (length unmapped)) nil nil)
-      (dolist (row unmapped)
-        (h871-pmc-sbr-add-row
-          "PART" (getf row :name) "UNMAPPED"
-          nil nil nil "UNMAPPED"
-          (getf row :path) (getf row :part)))))
+  ;; Hide unmapped detail rows only; assembly-wide counts and status remain
+  ;; in the result model and diagnostics.
   ;; Other/manual equipment rows from the unchanged RC01 database.
   (h871-pmc-sbr-add-row
     "GROUP" "OTHER / MANUAL EQUIPMENT" "OTHER"
@@ -1930,11 +1920,11 @@
     (setf display-rows (h871-pmc-sbr-build-display-rows model)
           types (mapcar (lambda (row) (getf row :row-type)) display-rows))
     (h871-pmc-sbr-test-assert
-      (= (count "GROUP" types :test #'equal) 4)
-      "Display must include two CAD groups, one unmapped group and one Other group")
+      (= (count "GROUP" types :test #'equal) 3)
+      "Display must include two mapped CAD groups and one Other group")
     (h871-pmc-sbr-test-assert
-      (= (count "PART" types :test #'equal) 4)
-      "Display must include all four mapped and unmapped Part occurrences")
+      (= (count "PART" types :test #'equal) 3)
+      "Display must include only mapped Part occurrences")
     (h871-pmc-sbr-test-assert
       (= (count "OTHER" types :test #'equal) 1)
       "Display must include the Other manual equipment row")
@@ -1942,9 +1932,12 @@
       (= (count "TOTAL" types :test #'equal) 1)
       "Display must include one Assembly Total row")
     (h871-pmc-sbr-test-assert
-      (find "TEST_UNMAPPED" display-rows
-            :key (lambda (row) (getf row :name)) :test #'equal)
-      "Display must retain the unmapped Part occurrence")
+      (= (getf model :unmapped-count) 1)
+      "Unmapped occurrence must remain in assembly-wide diagnostics")
+    (h871-pmc-sbr-test-assert
+      (not (find "TEST_UNMAPPED" display-rows
+                 :key (lambda (row) (getf row :name)) :test #'equal))
+      "Unmapped Part occurrence must be hidden from the Result Browser")
     (format t
       "~%H871 PMC Stage 02 SELFTEST: PASS~%CAD subtotal: ~,9F kg~%Other subtotal: ~,9F kg~%Assembly total: ~,9F kg~%Status: INCOMPLETE (expected)~%"
       cad-subtotal other-subtotal combined)
