@@ -291,6 +291,9 @@
         (loop for line = (read-line stream nil nil)
               while line do
           (incf line-number)
+          (when (and (> (length line) 0)
+                     (char= (char line (- (length line) 1)) #\\Return))
+            (setf line (subseq line 0 (- (length line) 1))))
           (when (= line-number 1)
             (when (and (> (length line) 0)
                        (= (char-code (char line 0)) 65279))
@@ -372,6 +375,21 @@
 (defun h871-db-reload ()
   (h871-db-check t))
 
+(defun h871-db-status ()
+  (sd-display-message
+    (format nil
+      "H871 Central Database in-memory status~%Status: ~A~%Database version: ~A~%CSV: ~A~%Processes: ~D~%Materials: ~D~%Generated combinations: ~D"
+      *h871-db-last-status*
+      (or *h871-db-version* "NOT LOADED")
+      (if *h871-db-loaded-path*
+          (namestring *h871-db-loaded-path*)
+        "No valid database has been loaded")
+      (length *h871-db-process-records*)
+      (length *h871-db-material-records*)
+      (length *h871-db-generated-combinations*)))
+  (values *h871-db-last-status*
+          (length *h871-db-generated-combinations*)))
+
 (defun h871-db-processes ()
   (remove-if-not (lambda (item) (getf item :active))
     *h871-db-process-records*))
@@ -419,6 +437,13 @@
   :variables nil
   :ok-action '(progn
                 (h871-db-reload)
+                (sd-return-from-ok-action)))
+
+(sd-defdialog 'h871_db_status
+  :dialog-title "H871 Central Database - In-Memory Status"
+  :variables nil
+  :ok-action '(progn
+                (h871-db-status)
                 (sd-return-from-ok-action)))
 
 ;;; ============================================================================
