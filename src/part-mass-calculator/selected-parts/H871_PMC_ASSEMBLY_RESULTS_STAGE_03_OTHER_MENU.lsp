@@ -48,6 +48,25 @@
       :maxHeight 820
       :okButtonLabel "Close"
       :abortButtonLabel "Close"
+      ;; Mirror the proven Part Filter ver-02 native Browser menu setup.
+      ;; Provide both button/context menu and top-level menu access.
+      :buttonMenu
+        '(( "other-add"
+            :label "Add Other Item"
+            :push (h871_pmc_other_add))
+          ( "other-edit"
+            :label "Edit Other Item"
+            :push (h871_pmc_other_edit))
+          ( "other-delete"
+            :label "Delete Other Item"
+            :push (h871_pmc_other_delete))
+          ( "other-list"
+            :label "List Other Items"
+            :push (h871_pmc_other_list))
+          ( "refresh-results"
+            :label "Refresh Results"
+            :push (h871_pmc_assembly_results_refresh)))
+      :buttonMenuOffObjectOnly nil
       :topMenu
         '(( "other-actions"
             :label "Other / Manual Mass"
