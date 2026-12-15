@@ -249,3 +249,11 @@
 - Root cause identified in Stage 03 source: missing close parenthesis in the Browser constructor's top-menu form caused the runner definition to be nested within the Browser constructor rather than loaded as a top-level function.
 - Corrected Browser constructor and runner form delimiters. Static validation confirms balanced source and top-level runner definition.
 - Reload corrected Stage 03 only and retest the Refresh command. Runtime acceptance remains pending.
+
+
+## 2026-12-15 – Stage 03 refresh runner workaround
+
+- User confirmed Stage 03 runner symbol is undefined at runtime despite loading the file.
+- Changed the Refresh dialog OK action to call the proven Stage 02 `h871-pmc-sbr-run` directly, removing dependency on the undefined Stage 03 runner for the refresh command.
+- This deliberately restores the known-good Stage 02 Browser behavior first; it does not claim the Stage 03 Other menu is operational.
+- Static delimiter/string validation passed. Runtime retest pending.
