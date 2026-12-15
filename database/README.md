@@ -2,8 +2,8 @@
 
 **Status:** Phase 02 – master-data model updated; Engine draft in development  
 **Target consumer:** PTC Creo Elements/Direct Modeling 18.1  
-**Database version:** 1.0.0  
-**Schema version:** 1.0  
+**Database version:** 1.1.0  
+**Schema version:** 1.1  
 **Master file:** `H871_CENTRAL_DATABASE.csv`
 
 ## Purpose
@@ -67,12 +67,12 @@ A generated pair means that the classification codes are recognized. It does **n
 | UPDATED_DATE / UPDATED_BY | Data release metadata |
 | NOTES | Record-specific qualification |
 
-Blank fields are intentional and must not be interpreted as zero. The CSV is UTF-8 with comma delimiters and quoted fields where required.
+Blank fields are intentional and must not be interpreted as zero. The CSV is UTF-8 (ASCII-compatible text for schema v1.1), comma-delimited, with quoted fields where required. Save without embedded line breaks inside quoted fields; retain the header and 16-column order.
 
 ## Data integrity rules
 
-1. RECORD_ID must be unique.
-2. Process codes and Material codes must each be unique within their record type.
+1. The CSV header and every data row must contain exactly 16 columns.
+2. RECORD_ID must be unique.
 3. PROCESS_CODE and MATERIAL_CODE must each be unique within their record type.
 4. Every active Process is paired with every active Material at runtime; do not add MAPPING rows.
 5. Every Material must have a name, status, source and active flag.
@@ -100,6 +100,15 @@ Blank fields are intentional and must not be interpreted as zero. The CSV is UTF
 5. Do not reuse a retired code for a different meaning without an explicit migration decision.
 6. Run the future `H871_DB_CHECK` validator before using the revised database.
 7. Keep the previous approved CSV as a rollback copy.
+
+## Engine Phase 02 draft
+
+The standalone Lisp draft is `src/central-database/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp`. It defaults to `H871_CENTRAL_DATABASE.csv` in the user's Home directory, matching the existing PMC data-file convention. Copy/download the master CSV to that location before running the commands, or set `*h871-db-csv-path*` to another local path before loading the engine.
+
+- `H871_DB_CHECK` reads and validates the file and writes `H871_CENTRAL_DATABASE_CHECK.txt`; it does not replace the current in-memory cache.
+- `H871_DB_RELOAD` validates the entire file and replaces the in-memory cache only on complete success.
+- An invalid file is rejected as a whole; an existing valid cache is preserved.
+- This draft is not yet accepted for production. Runtime validation in Creo Elements/Direct Modeling 18.1 is still required, especially CSV character encoding and the command/dialog integration.
 
 ## Acceptance boundary
 
