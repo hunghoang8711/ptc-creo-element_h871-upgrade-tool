@@ -559,3 +559,16 @@ Confirmed from user runtime output:
 **Runtime PASS:** RC02 standalone load in a fresh PTC window; original RC01 Stage 06 calculation command; integrated Assembly Results Refresh command.
 
 **Still pending before RC02 release acceptance:** verify right-click Other menu in this RC02-only session, then invoke ADD/LIST/EDIT/DELETE from that menu and verify refresh recalculation. Density Audit/Approval and standalone Other dialogs should also be smoke-tested in RC02 if they are part of the release checklist. Production RC01 on `main` remains unchanged.
+
+
+### RC02 standalone integrated functionality runtime acceptance – 2026-12-15
+
+User confirmed that all integrated RC02 functions continue to work as they did when loading the individual Stage files. Combined with the prior clean-window test, this confirms:
+- RC02 loaded by itself in a new PTC Modeling window.
+- Original `H871_PART_MASS_CALCULATOR` / Stage 06 calculation works and returns CAD 98.637296 kg (22 occurrences), Other 0 kg (0 rows), Assembly total 98.637296 kg, density missing 0, unmapped 343, volume failures 0, INCOMPLETE.
+- `H871_PMC_ASSEMBLY_RESULTS_REFRESH` works.
+- User confirms integrated functions behave normally as in individual Stage loading, including the Stage 03 Other menu and operations previously runtime-tested individually.
+
+**RC02 integrated runtime acceptance: PASS based on user confirmation.**
+
+Release preparation policy: do not overwrite the known-good RC01 file on `main` immediately. First prepare a separate release candidate / backup and compare the exact source checksum, preserve RC01 as rollback. Only after explicit final confirmation should RC02 be promoted to the production path. Current RC02 candidate remains on the development branch until release packaging is complete.
