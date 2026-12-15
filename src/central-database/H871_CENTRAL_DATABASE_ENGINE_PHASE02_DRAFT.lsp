@@ -248,6 +248,10 @@
       (push "No valid PROCESS records found." errors))
     (unless materials
       (push "No valid MATERIAL records found." errors))
+    (unless (some (lambda (item) (getf item :active)) processes)
+      (push "At least one active PROCESS record is required." errors))
+    (unless (some (lambda (item) (getf item :active)) materials)
+      (push "At least one active MATERIAL record is required." errors))
     (values (null errors)
             (nreverse processes)
             (nreverse materials)
@@ -376,6 +380,14 @@
   (remove-if-not (lambda (item) (getf item :active))
     *h871-db-material-records*))
 
+(defun h871-db-find-process (process-code)
+  (find process-code *h871-db-process-records*
+    :key (lambda (item) (getf item :code)) :test #'equal))
+
+(defun h871-db-find-material (material-code)
+  (find material-code *h871-db-material-records*
+    :key (lambda (item) (getf item :code)) :test #'equal))
+
 (defun h871-db-combinations ()
   *h871-db-generated-combinations*)
 
@@ -387,9 +399,7 @@
     *h871-db-generated-combinations*))
 
 (defun h871-db-approved-density (material-code)
-  (let ((material
-          (find material-code *h871-db-material-records*
-            :key (lambda (item) (getf item :code)) :test #'equal)))
+  (let ((material (h871-db-find-material material-code)))
     (when (and material
                (getf material :active)
                (equal (getf material :density-status) "APPROVED")
