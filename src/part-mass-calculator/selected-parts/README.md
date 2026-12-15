@@ -376,3 +376,15 @@ User runtime check confirmed `(fboundp 'oli::h871-pmc-sbr-open-browser)` is true
 Compared Stage 03 against the working Part Filter ver-02 native Browser setup. Stage 03 now defines both `:buttonMenu` and `:topMenu`, and explicitly sets `:buttonMenuOffObjectOnly nil`, mirroring the proven native Browser configuration. Both menu surfaces expose ADD, EDIT, DELETE, LIST and Refresh; CLEAR remains excluded.
 
 Static validation passed: balanced parentheses, no negative nesting, no unterminated strings. Runtime test pending. This is a menu-visibility experiment only; Stage 02 scan/calculation code and the accepted Assembly baseline are unchanged.
+
+
+### Stage 03 menu behavior – PTC Integration Kit documentation verified (2026-12-15)
+
+PTC's official Creo Elements/Direct Modeling Integration Kit Graphical Browser documentation states that `:buttonMenu`, `:modeMenu`, and `:topMenu` (when supplied) are mapped to right-click popup menu entries for compatibility reasons. The `:buttonMenu` appears directly above the `:topMenu` in that popup. Therefore, these options do not imply a persistent visible menu bar in the Browser title/header area.
+
+For Stage 03 verification, the user must right-click inside the Assembly Results Graphical Browser to inspect the popup. The current Stage 03 source defines both `:buttonMenu` and `:topMenu`; it also sets `:buttonMenuOffObjectOnly nil`. The expected popup actions are ADD, EDIT, DELETE, LIST and Refresh. CLEAR is intentionally excluded.
+
+Source: PTC Creo Elements/Direct Modeling Integration Kit – Graphical Browsers:
+https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/reference/gbrowser.html
+
+Modeling 18.1 runtime validation of the popup contents/actions is still pending. No LISP code or accepted Stage 02 calculation logic was changed for this clarification.
