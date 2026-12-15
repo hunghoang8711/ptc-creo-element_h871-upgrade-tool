@@ -327,3 +327,14 @@ The displayed subtotals sum to the displayed CAD Mapped Mass. The Browser visibl
 - Stage 03 has a separate runner and Browser constructor; it does not temporarily replace Stage 02 function bindings.
 - Static source validation after correction: balanced parentheses (depth 0), no negative nesting, no unterminated strings, 2 unique function definitions.
 - **Runtime status: NOT TESTED in Modeling 18.1.** In particular, verify that Browser `:topMenu` entries can launch the existing RC01 dialog commands, and that the refresh dialog rebuilds the Browser successfully. Stage 02 remains the accepted runtime baseline; do not treat Stage 03 as accepted until user testing.
+
+
+### Stage 03 load-time scope defect – corrected (2026-12-15)
+
+The first Stage 03 prototype had an unmatched form boundary in the Browser constructor's `:topMenu` / `sd-create-graphical-browser` form. The Stage 03 runner was therefore nested inside the preceding function body instead of being defined at top level. The refresh dialog could open, but its OK action failed with `OLI::H871-PMC-SBR-STAGE03-RUN is undefined`.
+
+Corrected the closing delimiters so both `h871-pmc-sbr-stage03-open-browser` and `h871-pmc-sbr-stage03-run` are independent top-level function definitions. Rebalanced the runner's closing delimiters accordingly.
+
+Static validation after correction: whole file delimiter depth 0; minimum nesting depth 0; no unterminated strings; runner begins at top-level and closes at top-level.
+
+**Runtime status:** corrected source has not yet been reloaded or tested in Modeling 18.1. Reload Stage 03 only, then retry `H871_PMC_ASSEMBLY_RESULTS_REFRESH`. Do not reload RC01 or Stage 02.
