@@ -410,3 +410,16 @@ Inspection of the validated RC01 source shows that ADD rejects blank item, non-p
 Stage 03 menu actions previously used direct function-form `:push (h871_pmc_other_add)` to invoke an `sd-defdialog` command inside the Browser popup callback. To avoid opening a nested interactive dialog synchronously from the Browser callback, the menu actions were changed to string commands (e.g. `:push "H871_PMC_OTHER_ADD"`), which are submitted through the Modeling command buffer. The same applies to EDIT, DELETE, LIST and Refresh.
 
 Static validation passed: balanced parentheses, no negative nesting, no unterminated strings. Runtime status of the queued-command approach is pending. Do not modify RC01 validation or Stage 02 calculation logic.
+
+
+### Stage 03 ADD runtime acceptance – 2026-12-15
+
+User confirmed successful ADD through the Stage 03 Browser popup using the queued-command invocation:
+`Other row added. ID 1; total 0.123000 kg.`
+Database path reported by Modeling: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
+
+**Runtime PASS:** Stage 03 → Browser popup → Add Other Item → RC01 Stage 05 dialog → validation → persistent database write returned success and assigned ID 1.
+
+Test row expected in database: Item `TEST_STAGE03`, quantity 1, unit mass 0.123 kg, note `Stage03 runtime test` (as entered by user). Verify with LIST next.
+
+**Pending:** LIST confirms row, Refresh recomputes Other subtotal and Assembly total to 98.760296 kg while CAD subtotal remains 98.637296 kg; then EDIT and DELETE test row, verify persistence, and return to baseline 98.637296 kg. Do not mark complete until these checks pass.
