@@ -281,7 +281,7 @@
       (return-from h871-db-read-file
         (values nil nil nil nil nil
           (list (format nil "Database file not found: ~A"
-                  (namestring *h871-db-csv-path*)))))
+                  (namestring *h871-db-csv-path*))))))
     (handler-case
       (with-open-file (stream *h871-db-csv-path* :direction :input)
         (loop for line = (read-line stream nil nil)
@@ -303,7 +303,7 @@
                     (push (format nil "Line ~D has ~D columns; expected 16."
                             line-number (length fields)) errors))
                   (when (= (length fields) 16)
-                    (push fields records)))))))
+                    (push fields records))))))))
       (error (condition)
         (push (format nil "File read error: ~A" condition) errors)))
     (if errors
@@ -383,7 +383,7 @@
   (find-if
     (lambda (item)
       (and (equal process-code (getf item :process-code))
-           (equal material-code (getf item :material-code)))
+           (equal material-code (getf item :material-code))))
     *h871-db-generated-combinations*))
 
 (defun h871-db-approved-density (material-code)
