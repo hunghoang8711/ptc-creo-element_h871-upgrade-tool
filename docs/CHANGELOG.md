@@ -241,3 +241,11 @@
 - CLEAR is not exposed; the guarded RC01 CLEAR workflow remains unchanged.
 - Static LISP delimiter/string validation passed after correcting one unmatched closing parenthesis.
 - Modeling 18.1 runtime verification is pending. Stage 02 remains runtime-accepted; Stage 03 is development-only until Browser menu command invocation and refresh behavior are tested.
+
+
+## 2026-12-15 – Stage 03 undefined runner defect fixed
+
+- User reported `OLI::H871-PMC-SBR-STAGE03-RUN is undefined` after selecting Assembly and pressing OK.
+- Root cause identified in Stage 03 source: missing close parenthesis in the Browser constructor's top-menu form caused the runner definition to be nested within the Browser constructor rather than loaded as a top-level function.
+- Corrected Browser constructor and runner form delimiters. Static validation confirms balanced source and top-level runner definition.
+- Reload corrected Stage 03 only and retest the Refresh command. Runtime acceptance remains pending.
