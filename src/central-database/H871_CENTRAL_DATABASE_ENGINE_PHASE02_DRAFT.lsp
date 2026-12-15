@@ -298,11 +298,12 @@
               (if (= line-number 1)
                   (unless (equal fields *h871-db-expected-header*)
                     (push "CSV header does not exactly match schema v1.0." errors))
-                (unless (= (length fields) 16)
-                  (push (format nil "Line ~D has ~D columns; expected 16."
-                          line-number (length fields)) errors))
-                (when (= (length fields) 16)
-                  (push fields records))))))
+                (progn
+                  (unless (= (length fields) 16)
+                    (push (format nil "Line ~D has ~D columns; expected 16."
+                            line-number (length fields)) errors))
+                  (when (= (length fields) 16)
+                    (push fields records)))))))
       (error (condition)
         (push (format nil "File read error: ~A" condition) errors)))
     (if errors
@@ -392,9 +393,9 @@
     (when (and material
                (getf material :active)
                (equal (getf material :density-status) "APPROVED")
-               (numberp (getf material :density-kg-m3))
-               (> (getf material :density-kg-m3) 0))
-      (getf material :density-kg-m3))))
+               (numberp (getf material :density))
+               (> (getf material :density) 0))
+      (getf material :density))))
 
 (sd-defdialog 'h871_db_check
   :dialog-title "H871 Central Database - Check CSV"
