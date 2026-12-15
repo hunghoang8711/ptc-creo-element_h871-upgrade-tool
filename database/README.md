@@ -67,7 +67,7 @@ A generated pair means that the classification codes are recognized. It does **n
 | UPDATED_DATE / UPDATED_BY | Data release metadata |
 | NOTES | Record-specific qualification |
 
-Blank fields are intentional and must not be interpreted as zero. The CSV is UTF-8 (ASCII-compatible text for schema v1.1), comma-delimited, with quoted fields where required. Save without embedded line breaks inside quoted fields; retain the header and 16-column order.
+Blank fields are intentional and must not be interpreted as zero. The CSV is UTF-8 without BOM (ASCII-compatible text for schema v1.1), comma-delimited, with quoted fields where required. Save without embedded line breaks inside quoted fields; retain the header and 16-column order.
 
 ## Data integrity rules
 
@@ -107,6 +107,7 @@ The standalone Lisp draft is `src/central-database/H871_CENTRAL_DATABASE_ENGINE_
 
 - `H871_DB_CHECK` reads and validates the file and writes `H871_CENTRAL_DATABASE_CHECK.txt`; it does not replace the current in-memory cache.
 - `H871_DB_RELOAD` validates the entire file and replaces the in-memory cache only on complete success.
+- `H871_DB_STATUS` displays the current in-memory cache status and counts.
 - An invalid file is rejected as a whole; an existing valid cache is preserved.
 - This draft is not yet accepted for production. Runtime validation in Creo Elements/Direct Modeling 18.1 is still required, especially CSV character encoding and the command/dialog integration.
 
