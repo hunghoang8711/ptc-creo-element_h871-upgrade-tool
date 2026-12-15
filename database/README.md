@@ -1,6 +1,6 @@
 # H871 Central Engineering Database
 
-**Status:** Phase 01 – initial master-data baseline  
+**Status:** Phase 02 – master-data model updated; Engine draft in development  
 **Target consumer:** PTC Creo Elements/Direct Modeling 18.1  
 **Database version:** 1.0.0  
 **Schema version:** 1.0  
@@ -8,9 +8,9 @@
 
 ## Purpose
 
-This CSV is the proposed single source of truth for shared H871 engineering conventions. It consolidates Process codes, Material codes, Process–Material pairs and physical material density approval metadata.
+This CSV is the single source of truth for shared H871 engineering conventions. It stores independent Process and Material catalogs plus physical material density approval metadata. The Database Engine generates Process–Material combinations dynamically; combination rows are not stored.
 
-This Phase 01 delivery defines and seeds the data only. It does not modify Part Filter or Part Mass Calculator source files and does not yet include the CSV reader/Database Engine.
+Phase 01 established the data baseline. Phase 02 now defines the generated-combination model and develops an independent CSV reader/Database Engine. Existing Part Filter and Part Mass Calculator release files remain untouched.
 
 ## Current baseline
 
@@ -41,20 +41,19 @@ Names are intentionally preserved as the existing tool labels. No expansion of K
 
 The four numeric densities and their references are carried forward from the approved targets in the official PMC V1.0 source. The five unresolved materials deliberately remain blank/PENDING. Do not substitute assumed values.
 
-### Mapping records
+### Generated Process–Material combinations
 
-All 4 × 9 = 36 combinations are explicitly represented. This preserves the current code behavior: the tools expose/recognize Process and Material values independently and accept an exact pair. For example:
+All active Process records are automatically combined with all active Material records by the Database Engine. No MAPPING rows are stored in the CSV.
 
-- `1-304` = `CNC-SUS304`
-- `2-400` = `KH-SS400`
+For the current baseline, 4 active Processes × 9 active Materials = 36 generated combinations. Adding a new active Material requires one MATERIAL row only; the Engine will generate four new combinations automatically. Likewise, adding a Process generates one combination for every active Material.
 
-The existence of a Mapping row means the code pair is recognized. It does **not** mean that a physical density is approved. Mass Calculator must still require an active material record with an approved, positive numeric density.
+A generated pair means that the classification codes are recognized. It does **not** mean that physical density is approved. Mass Calculator must still require an active Material record with an approved, positive numeric density.
 
 ## CSV schema
 
 | Column | Meaning |
 |---|---|
-| RECORD_TYPE | PROCESS, MATERIAL or MAPPING |
+| RECORD_TYPE | PROCESS or MATERIAL |
 | RECORD_ID | Unique record key |
 | PROCESS_CODE / PROCESS_NAME | Process identifier and label |
 | MATERIAL_CODE / MATERIAL_NAME | Material identifier and label |
@@ -74,14 +73,14 @@ Blank fields are intentional and must not be interpreted as zero. The CSV is UTF
 
 1. RECORD_ID must be unique.
 2. Process codes and Material codes must each be unique within their record type.
-3. Every Mapping must reference an existing Process and Material.
-4. A Mapping pair must be unique.
+3. PROCESS_CODE and MATERIAL_CODE must each be unique within their record type.
+4. Every active Process is paired with every active Material at runtime; do not add MAPPING rows.
 5. Every Material must have a name, status, source and active flag.
 6. APPROVED density requires a positive numeric DENSITY_KG_M3 and a traceable source/reference.
 7. PENDING density must remain blank; it must never be used for automatic mass calculation.
-8. Inactive records must not be offered as selectable/valid mappings.
+8. Inactive records are excluded from generated combinations and selectable catalogs.
 9. Database/schema versions must be consistent throughout the file.
-10. A malformed or invalid database must be rejected as a whole by the future Engine; consumers must not silently fall back to hardcoded values.
+10. A malformed or invalid database must be rejected as a whole by the Engine; consumers must not silently fall back to hardcoded values.
 
 ## Important engineering separation
 
@@ -104,6 +103,6 @@ Blank fields are intentional and must not be interpreted as zero. The CSV is UTF
 
 ## Acceptance boundary
 
-Phase 01 data baseline is prepared from the current GitHub source and recorded project decisions. It is **not yet validated in Creo Modeling 18.1**, because the CSV reader and independent validation command belong to Phase 02.
+Phase 01 data baseline is prepared from the current GitHub source and recorded project decisions. It is **not yet validated in Creo Modeling 18.1**. The independent Engine draft and runtime validation are part of Phase 02.
 
-Before Phase 02 integration, the user should confirm that all 36 Process–Material combinations are intended to remain valid and that the four carried-forward density approvals are still the intended master values.
+User confirmed on 2026-12-15 that every active Process is to be combined with every active Material by default. The four carried-forward density approvals remain the current baseline pending any future material-reference review.
