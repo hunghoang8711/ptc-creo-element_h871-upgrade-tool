@@ -1567,33 +1567,45 @@
               :volume volume :density density :mass mass
               :status status :path path :part part)))))
 
+(defun h871-pmc-sbr-add-separator ()
+  ;; A native string-column row used as a visual divider between sections.
+  (h871-pmc-sbr-add-row
+    "--------" "--------------------------------"
+    "--------------------" nil nil nil
+    "------------------------" nil nil))
+
 (defun h871-pmc-sbr-build-display-rows (model)
   (setf *h871-pmc-sbr-display-rows* nil)
-  ;; Exact mapped Process-Material groups, including failed/missing rows.
-  (dolist (group (getf model :groups))
-    (let* ((process (getf group :process-label))
-           (material (getf group :material-label))
-           (pair (format nil "~A - ~A" process material)))
-      (h871-pmc-sbr-add-row
-        "GROUP" pair pair nil nil nil
-        (format nil "~D occurrence(s)" (getf group :row-count)) nil nil)
-      (dolist (row (getf group :rows))
+  ;; Each mapped Process-Material group is visually separated. Uppercase
+  ;; labels improve hierarchy where native font styling is unavailable.
+  (let ((first-group t))
+    (dolist (group (getf model :groups))
+      (unless first-group
+        (h871-pmc-sbr-add-separator))
+      (setf first-group nil)
+      (let* ((process (getf group :process-label))
+             (material (getf group :material-label))
+             (pair (format nil "~A - ~A" process material)))
         (h871-pmc-sbr-add-row
-          "PART" (getf row :name) pair
-          (getf row :volume) (getf row :density) (getf row :mass)
-          (getf row :status-label) (getf row :path) (getf row :part)))
-      (h871-pmc-sbr-add-row
-        "SUBTOTAL"
-        (format nil "Subtotal - ~A" pair) pair
-        nil nil (getf group :subtotal-kg)
-        (format nil "~D calculated / ~D total"
-          (getf group :calculated-count) (getf group :row-count))
-        nil nil)))
-  ;; Hide unmapped detail rows only; assembly-wide counts and status remain
-  ;; in the result model and diagnostics.
-  ;; Other/manual equipment rows from the unchanged RC01 database.
+          "GROUP" (format nil ">>>  ~A" pair) pair nil nil nil
+          (format nil "~D occurrence(s)" (getf group :row-count)) nil nil)
+        (dolist (row (getf group :rows))
+          (h871-pmc-sbr-add-row
+            "PART" (getf row :name) pair
+            (getf row :volume) (getf row :density) (getf row :mass)
+            (getf row :status-label) (getf row :path) (getf row :part)))
+        (h871-pmc-sbr-add-row
+          "SUBTOTAL"
+          (format nil "SUBTOTAL - ~A" pair) pair
+          nil nil (getf group :subtotal-kg)
+          (format nil "~D calculated / ~D total"
+            (getf group :calculated-count) (getf group :row-count))
+          nil nil))))
+  ;; Unmapped Part details remain hidden; their counts remain in diagnostics.
+  (h871-pmc-sbr-add-separator)
+  ;; Other/manual equipment section.
   (h871-pmc-sbr-add-row
-    "GROUP" "OTHER / MANUAL EQUIPMENT" "OTHER"
+    "GROUP" ">>>  OTHER / MANUAL EQUIPMENT" "OTHER"
     nil nil nil
     (format nil "~D row(s)" (length (getf model :other-rows))) nil nil)
   (dolist (row (getf model :other-rows))
@@ -1608,21 +1620,22 @@
             (getf row :unit-mass-kg) :unit-mass-kg (getf row :id)))
       (getf row :note) nil nil))
   (h871-pmc-sbr-add-row
-    "SUBTOTAL" "Other subtotal" "OTHER" nil nil
+    "SUBTOTAL" "SUBTOTAL - OTHER / MANUAL" "OTHER" nil nil
     (getf model :other-subtotal-kg) "MANUAL MASS" nil nil)
-  ;; Final Assembly summary.
+  ;; Separate the final Assembly summary from the detail sections.
+  (h871-pmc-sbr-add-separator)
   (h871-pmc-sbr-add-row
-    "SUMMARY" "CAD Mapped Mass" "ASSEMBLY"
+    "SUMMARY" "CAD MAPPED MASS" "ASSEMBLY"
     nil nil (getf model :cad-subtotal-kg) "CAD SUBTOTAL" nil nil)
   (h871-pmc-sbr-add-row
-    "SUMMARY" "Other / Manual Mass" "ASSEMBLY"
+    "SUMMARY" "OTHER / MANUAL MASS" "ASSEMBLY"
     nil nil (getf model :other-subtotal-kg) "OTHER SUBTOTAL" nil nil)
   (h871-pmc-sbr-add-row
-    "TOTAL" "ASSEMBLY TOTAL" "ASSEMBLY"
+    "TOTAL" "=== ASSEMBLY TOTAL ===" "ASSEMBLY"
     nil nil (getf model :combined-total-kg)
     (if (getf model :incomplete) "INCOMPLETE" "COMPLETE") nil nil)
   (h871-pmc-sbr-add-row
-    "DIAGNOSTIC" "Occurrence diagnostics" "ASSEMBLY"
+    "DIAGNOSTIC" "OCCURRENCE DIAGNOSTICS" "ASSEMBLY"
     nil nil nil
     (format nil
       "Calculated ~D | Unmapped ~D | Density missing ~D | Volume failed ~D | Visited ~D | Limit ~A"
@@ -1922,6 +1935,9 @@
     (h871-pmc-sbr-test-assert
       (= (count "GROUP" types :test #'equal) 3)
       "Display must include two mapped CAD groups and one Other group")
+    (h871-pmc-sbr-test-assert
+      (= (count "--------" types :test #'equal) 3)
+      "Display must separate CAD groups, Other section and Assembly summary")
     (h871-pmc-sbr-test-assert
       (= (count "PART" types :test #'equal) 3)
       "Display must include only mapped Part occurrences")
