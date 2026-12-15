@@ -356,3 +356,13 @@
 - The only duplicate function definition is intentional: Stage 03 overrides Stage 02 `h871-pmc-sbr-open-browser` to add the accepted menu.
 - Static checks: 27 defun forms; expected single override only; parentheses balanced; no negative nesting; no unterminated strings.
 - Single-file bundle runtime test is pending. Load RC01, then the bundle only; do not additionally load individual Stage 01/02/03 files. Confirm Refresh, menu, baseline totals and empty Other DB.
+
+
+## 2026-12-15 – Two-file integration PASS and RC02 candidate
+
+- User confirmed RC01 + the consolidated Stage 01–03 development bundle work normally in Creo Modeling 18.1 and all tested functions operate.
+- Created `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC02_CANDIDATE.lsp` on the development branch, merging RC01 with the validated Assembly Results bundle into a single candidate file.
+- Production RC01 on `main` remains unchanged.
+- Source collision audit: no overlap between RC01 and bundle defun names, variables, or dialog names. The bundle's one internal duplicate `h871-pmc-sbr-open-browser` is the intentional Stage 03 override of Stage 02.
+- RC02 candidate static checks: 81 defun forms / 80 unique names; 14 dialog definitions with no duplicates; balanced parentheses; no negative nesting; no unterminated strings.
+- RC02 has not yet been runtime-tested. Next gate: load only RC02 in a clean Modeling session and test both the original RC01 workflow and the integrated Assembly Results / Other functions. Do not replace RC01 until this passes.
