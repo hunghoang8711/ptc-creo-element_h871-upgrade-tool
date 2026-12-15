@@ -366,3 +366,13 @@
 - Source collision audit: no overlap between RC01 and bundle defun names, variables, or dialog names. The bundle's one internal duplicate `h871-pmc-sbr-open-browser` is the intentional Stage 03 override of Stage 02.
 - RC02 candidate static checks: 81 defun forms / 80 unique names; 14 dialog definitions with no duplicates; balanced parentheses; no negative nesting; no unterminated strings.
 - RC02 has not yet been runtime-tested. Next gate: load only RC02 in a clean Modeling session and test both the original RC01 workflow and the integrated Assembly Results / Other functions. Do not replace RC01 until this passes.
+
+
+## 2026-12-15 – RC02 standalone runtime PASS (Stage 06 + Results Refresh)
+
+- User confirmed RC02 Candidate was loaded by itself in a new PTC Modeling window/session.
+- `H871_PART_MASS_CALCULATOR` completed Stage 06 successfully: CAD mapped 98.637296 kg (22 occurrences), Other 0.000000 kg (0 rows), total 98.637296 kg, density missing 0, unmapped 343, volume failures 0, INCOMPLETE.
+- Stage 06 report: `C:/Users/TKG0106/H871_PART_MASS_CALCULATOR_STAGE_06_ASSEMBLY_TOTAL.txt`.
+- `H871_PMC_ASSEMBLY_RESULTS_REFRESH` also operated normally in that same RC02-only fresh window.
+- Marked RC02 standalone load, original Stage 06 command and integrated Results Refresh as runtime PASS.
+- Remaining release checks: Other popup menu and CRUD from RC02-only session; optionally smoke-test density audit/approval and standalone Other dialogs. Main-branch RC01 unchanged.
