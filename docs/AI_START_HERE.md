@@ -213,3 +213,17 @@ The initial density values preserve the four approved PMC V1.0 references (A6061
 
 Before Phase 02, confirm that all 36 Process–Material pairs are intended to remain valid and that the four carried-forward density approvals are still the intended master values.
 
+
+
+## 11. H871 Central Database – Phase 02 (2026-12-15)
+
+- User-approved rule: every active Process is dynamically combined with every active Material; no stored MAPPING rows are required.
+- Schema/data baseline is 1.1.0 / 1.1: 4 Process records, 9 Material records, 36 generated combinations, 4 Approved densities and 5 Pending densities.
+- Master CSV: `database/H871_CENTRAL_DATABASE.csv`.
+- Engine draft: `src/central-database/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp`.
+- Runtime test plan: `database/PHASE02_RUNTIME_TEST_PLAN.md`.
+- Engine defaults to a local CSV in the user's Home directory; it does not fetch from GitHub or require a network connection.
+- Commands in the draft: `H871_DB_CHECK` (validate/report without cache replacement) and `H871_DB_RELOAD` (replace cache only after full validation).
+- A test-only added Copper material should raise generated combinations from 36 to 40 without adding four mapping rows.
+- Engine draft has not been runtime-validated in Modeling 18.1. Do not integrate it into the validated Part Filter or PMC release sources yet.
+- Development branch: `feature/central-database-engine-phase02`; keep separate from `main` until runtime acceptance.
