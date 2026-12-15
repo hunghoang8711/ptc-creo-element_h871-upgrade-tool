@@ -316,3 +316,13 @@
 - Database path: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
 - This validates the queued command invocation, ADD dialog, RC01 validation and database write path in the test environment.
 - Next: run LIST to confirm the saved row, then Refresh and verify Other = 0.123000 kg and Assembly Total = 98.760296 kg. Continue EDIT/DELETE and verify return to the baseline 98.637296 kg.
+
+
+## 2026-12-15 – Stage 03 ADD / LIST / Refresh integration runtime PASS
+
+- User confirmed the refreshed Assembly Results Browser displays Other row ID 1, `TEST_STAGE03`, Qty 1, unit mass 0.123000 kg, row total 0.123000 kg, note `Stage03 runtime test`.
+- LIST reported 1 row and subtotal 0.123000 kg, with report at `C:/Users/TKG0106/H871_PMC_OTHER_MASS_REPORT.txt`.
+- Refreshed results show CAD 98.637296 kg + Other 0.123000 kg = Assembly Total 98.760296 kg, status INCOMPLETE.
+- Existing CAD occurrence counts and CAD subtotal remain at the accepted baseline.
+- Marked ADD → LIST → DB readback → Refresh → Assembly total integration as runtime PASS.
+- Next: EDIT existing ID 1, then DELETE ID 1, verify persisted updates and restore baseline total 98.637296 kg.
