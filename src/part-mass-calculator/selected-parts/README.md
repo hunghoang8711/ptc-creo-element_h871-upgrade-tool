@@ -490,3 +490,28 @@ Do not claim the final zero-row/baseline restoration check as PASS yet: the user
 Then test safe cancellation of ADD using the dialog's Cancel control (not the window X), verify DB row count and subtotal remain unchanged, and confirm Modeling remains responsive. The prior X-close hang was observed only in the test environment; the queued-command menu invocation fixed successful ADD but cancel behavior still needs explicit validation.
 
 No RC01 or Stage 02 source changes are planned. Do not promote Stage 03 into the production RC01 release until clean-session persistence, baseline restoration, and cancel behavior pass.
+
+
+### Stage 03 clean-session acceptance and consolidated development bundle – 2026-12-15
+
+User confirmed the workflow continues to operate normally after the previous clean-session / reload and cancellation checks. Together with earlier live evidence, Stage 03 acceptance status is:
+- Native right-click menu: PASS
+- ADD / LIST / EDIT / DELETE: PASS
+- Refresh and Other subtotal / Assembly total recalculation: PASS
+- Persistence across Modeling restart: user confirmed normal operation
+- Cancel / UI responsiveness: user confirmed normal operation
+- Baseline CAD calculation unchanged: 98.637296 kg; 365 occurrences; 22 mapped; 343 unmapped; density missing 0; volume failures 0; INCOMPLETE.
+
+Created `H871_PMC_ASSEMBLY_RESULTS_DEV_BUNDLE.lsp` as a consolidated development add-on containing Stage 01, Stage 02, and Stage 03 in dependency order. RC01 remains a separate prerequisite and is not modified. The bundle intentionally contains two definitions of `h871-pmc-sbr-open-browser`: Stage 02 establishes the baseline Browser hook; Stage 03 redefines it to add the tested Other popup menu. This single intentional override was checked.
+
+Static validation: 27 defun forms; exactly one duplicate symbol and it is the intentional Stage 03 override of `h871-pmc-sbr-open-browser`; balanced parentheses, no negative nesting, no unterminated strings. The bundle has not yet been runtime-tested as a single file.
+
+Next test:
+1. Start a clean Modeling session.
+2. Load RC01 only.
+3. Load the consolidated development bundle once.
+4. Do not separately load Stage 01, Stage 02, or Stage 03 in that session.
+5. Run `H871_PMC_ASSEMBLY_RESULTS_REFRESH`, confirm menu and baseline totals.
+6. Run `H871_PMC_OTHER_LIST` and confirm Other database is empty after test-row deletion.
+
+Do not replace RC01 or promote the bundle to production until this single-file load test passes.
