@@ -2019,6 +2019,91 @@
             status))
       status)))
 
+;;; ---------------------------------------------------------------------------
+;;; CSV export for the current Assembly Results Browser
+;;; Exports the same visible rows and includes the full Assembly Path column.
+;;; Part Note is read live from the shared Part Filter instance UDA.
+;;; ---------------------------------------------------------------------------
+
+(defparameter *h871-pmc-sbr-csv-filename*
+  "H871_ASSEMBLY_MASS_RESULTS.csv")
+
+(defun h871-pmc-sbr-csv-path ()
+  (merge-pathnames
+    *h871-pmc-sbr-csv-filename*
+    (user-homedir-pathname)))
+
+(defun h871-pmc-sbr-csv-field (value)
+  (let* ((text-value
+           (cond
+             ((null value) "")
+             ((stringp value) value)
+             ((numberp value) (format nil "~A" value))
+             (t (format nil "~A" value))))
+         (quoted
+           (with-output-to-string (out)
+             (write-char #\" out)
+             (loop for ch across text-value do
+               (when (char= ch #\")
+                 (write-char #\" out))
+               (write-char ch out))
+             (write-char #\" out))))
+    quoted))
+
+(defun h871-pmc-sbr-csv-write-row (stream fields)
+  (loop for value in fields
+        for first = t then nil do
+    (unless first (write-char #\, stream))
+    (write-string (h871-pmc-sbr-csv-field value) stream))
+  (terpri stream))
+
+(defun h871-pmc-sbr-export-csv ()
+  (unless (and *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*)
+    (sd-display-error
+      "H871 PMC: No Assembly Results are available to export.")
+    (return-from h871-pmc-sbr-export-csv nil))
+  (let ((path (h871-pmc-sbr-csv-path))
+        (count 0))
+    (with-open-file
+      (stream path
+        :direction :output
+        :if-exists :supersede
+        :if-does-not-exist :create)
+      (h871-pmc-sbr-csv-write-row
+        stream
+        '("Type" "Part / Item" "Process - Material"
+          "Volume mm^3" "Density kg/m^3" "Mass kg"
+          "Status / Note" "Assembly Path"))
+      (dolist (row *h871-pmc-sbr-display-rows*)
+        (let* ((row-type (getf row :row-type))
+               (part (getf row :part))
+               (status (getf row :status))
+               (note (if (and (equal row-type "PART") part)
+                         (h871-pmc-sbr-read-part-note part)
+                       ""))
+               (status-note
+                 (if (> (length note) 0)
+                     (if status (format nil "~A | ~A" status note) note)
+                   status)))
+          (h871-pmc-sbr-csv-write-row
+            stream
+            (list
+              row-type
+              (getf row :name)
+              (getf row :pair)
+              (h871-pmc-sbr-format-number (getf row :volume))
+              (h871-pmc-sbr-format-number (getf row :density))
+              (h871-pmc-sbr-format-number (getf row :mass))
+              status-note
+              (getf row :path)))
+          (incf count)))
+      (force-output stream))
+    (sd-display-message
+      (format nil
+        "H871 PMC: CSV export complete.~%Rows: ~D~%File: ~A"
+        count (namestring path)))
+    (namestring path)))
+
 (defun h871-pmc-sbr-edit-selected-note ()
   (let ((parts nil))
     (dolist (node
@@ -2114,6 +2199,9 @@
           ( "edit-part-note"
             :label "Edit Part Note (select one Part)"
             :push "H871_PMC_SBR_EDIT_SELECTED_NOTE")
+          ( "export-csv"
+            :label "Export Results to CSV"
+            :push "H871_PMC_SBR_EXPORT_CSV")
           ( "refresh-results"
             :label "Refresh Results"
             :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH"))
@@ -2137,6 +2225,9 @@
                ( "edit-part-note"
                  :label "Edit Part Note (select one Part)"
                  :push "H871_PMC_SBR_EDIT_SELECTED_NOTE")
+               ( "export-csv"
+                 :label "Export Results to CSV"
+                 :push "H871_PMC_SBR_EXPORT_CSV")
                ( "refresh-results"
                  :label "Refresh Results (reselect Assembly)"
                  :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH")))))
@@ -2177,6 +2268,14 @@
       (sd-browser-exec-cmd
         *h871-pmc-sbr-browser-name* :change-table-root root t)))
   t)
+
+(sd-defdialog 'h871_pmc_sbr_export_csv
+  :dialog-title "H871 PMC - Export Results to CSV"
+  :variables nil
+  :ok-action
+    '(progn
+       (h871-pmc-sbr-export-csv)
+       (sd-return-from-ok-action)))
 
 (sd-defdialog 'h871_pmc_sbr_edit_selected_note
   :dialog-title "H871 PMC - Edit Selected Part Note"
