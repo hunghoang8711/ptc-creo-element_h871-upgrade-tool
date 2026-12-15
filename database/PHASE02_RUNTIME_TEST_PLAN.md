@@ -51,7 +51,7 @@ Use a separate test copy for each case:
 - Break the 16-column row structure.
 - Make DATABASE_VERSION inconsistent between rows.
 
-Expected: Status INVALID, a specific error in the report, and no replacement of the previously valid in-memory cache.
+Expected: Status INVALID, a specific error in the report, and no replacement of the previously valid in-memory cache. Run `H871_DB_STATUS`; it should show `INVALID - CACHE NOT REPLACED` while retaining the previously loaded 36 combinations.
 
 ## Test E – CSV quoting
 
