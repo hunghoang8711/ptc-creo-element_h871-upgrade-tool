@@ -2028,10 +2028,15 @@
 (defparameter *h871-pmc-sbr-csv-filename*
   "H871_ASSEMBLY_MASS_RESULTS.csv")
 
-(defun h871-pmc-sbr-csv-path ()
-  (merge-pathnames
-    *h871-pmc-sbr-csv-filename*
-    (user-homedir-pathname)))
+(defun h871-pmc-sbr-csv-path (&optional file-value)
+  (let ((selected (and file-value (first file-value))))
+    (if (and selected (> (length selected) 0))
+        (if (pathname-type selected)
+            selected
+          (concatenate 'string selected ".csv"))
+      (merge-pathnames
+        *h871-pmc-sbr-csv-filename*
+        (user-homedir-pathname)))))
 
 (defun h871-pmc-sbr-csv-field (value)
   (let* ((text-value
@@ -2057,12 +2062,12 @@
     (write-string (h871-pmc-sbr-csv-field value) stream))
   (terpri stream))
 
-(defun h871-pmc-sbr-export-csv ()
+(defun h871-pmc-sbr-export-csv (&optional file-value)
   (unless (and *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*)
     (sd-display-error
       "H871 PMC: No Assembly Results are available to export.")
     (return-from h871-pmc-sbr-export-csv nil))
-  (let ((path (h871-pmc-sbr-csv-path))
+  (let ((path (h871-pmc-sbr-csv-path file-value))
         (count 0))
     (with-open-file
       (stream path
@@ -2179,7 +2184,9 @@
       :maxHeight 820
       ;; Suppress the unused OK/Select-and-Execute footer button.
       ;; Keep the native Abort/Close button as the sole close control.
-      :okButtonLabel ""
+      :okButtonLabel "Export CSV"
+      ;; The former unused left-side OK button now launches the file picker.
+      :okButtonAction '(sd-put-buffer "H871_PMC_SBR_EXPORT_CSV")
       :abortButtonLabel "Close"
       ;; Mirror the proven Part Filter ver-02 native Browser menu setup.
       ;; Provide both button/context menu and top-level menu access.
@@ -2271,10 +2278,22 @@
 
 (sd-defdialog 'h871_pmc_sbr_export_csv
   :dialog-title "H871 PMC - Export Results to CSV"
-  :variables nil
+  :variables
+  '((FILE
+      :value-type :filename
+      :title "Save CSV File"
+      :direction :output
+      :if-exists :confirm-overwrite
+      :initialdirectory (namestring (user-homedir-pathname))
+      :initial-value (list
+        (namestring (merge-pathnames
+          *h871-pmc-sbr-csv-filename*
+          (user-homedir-pathname)))
+        :overwrite)))
+  :start-variable 'FILE
   :ok-action
     '(progn
-       (h871-pmc-sbr-export-csv)
+       (h871-pmc-sbr-export-csv FILE)
        (sd-return-from-ok-action)))
 
 (sd-defdialog 'h871_pmc_sbr_edit_selected_note
