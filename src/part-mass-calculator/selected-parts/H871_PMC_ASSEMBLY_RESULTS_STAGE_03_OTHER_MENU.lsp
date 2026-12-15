@@ -65,7 +65,7 @@
                  :push (h871_pmc_other_list))
                ( "refresh-results"
                  :label "Refresh Results (reselect Assembly)"
-                 :push (h871_pmc_assembly_results_refresh)))))
+                 :push (h871_pmc_assembly_results_refresh))))))
     (sd-display-error "H871 PMC: Could not create Assembly Results Browser.")
     (return-from h871-pmc-sbr-stage03-open-browser nil))
   (unless
