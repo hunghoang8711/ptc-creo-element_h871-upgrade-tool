@@ -338,3 +338,12 @@ Corrected the closing delimiters so both `h871-pmc-sbr-stage03-open-browser` and
 Static validation after correction: whole file delimiter depth 0; minimum nesting depth 0; no unterminated strings; runner begins at top-level and closes at top-level.
 
 **Runtime status:** corrected source has not yet been reloaded or tested in Modeling 18.1. Reload Stage 03 only, then retry `H871_PMC_ASSEMBLY_RESULTS_REFRESH`. Do not reload RC01 or Stage 02.
+
+
+### Stage 03 refresh runner workaround – 2026-12-15
+
+The user confirmed `(fboundp 'oli::h871-pmc-sbr-stage03-run)` returned NIL after loading Stage 03. The refresh dialog therefore no longer calls this Stage 03-specific runner. It now delegates directly to the already runtime-verified Stage 02 function `h871-pmc-sbr-run`, isolating the refresh command from the undefined function.
+
+This is a targeted stability workaround. It reopens the accepted Stage 02 Assembly Results Browser and does **not yet enable the Stage 03 Other menu**; the Stage 03 Browser constructor / menu integration remains unaccepted and must be addressed separately after the refresh command is stable.
+
+Static validation: balanced parentheses, no negative nesting, no unterminated strings. Runtime retest pending.
