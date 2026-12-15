@@ -347,3 +347,12 @@ The user confirmed `(fboundp 'oli::h871-pmc-sbr-stage03-run)` returned NIL after
 This is a targeted stability workaround. It reopens the accepted Stage 02 Assembly Results Browser and does **not yet enable the Stage 03 Other menu**; the Stage 03 Browser constructor / menu integration remains unaccepted and must be addressed separately after the refresh command is stable.
 
 Static validation: balanced parentheses, no negative nesting, no unterminated strings. Runtime retest pending.
+
+
+### Stage 03 menu integration revision – 2026-12-15
+
+After the user confirmed the Stage 03 Refresh dialog successfully reopened the Stage 02 Assembly Results Browser with the expected live totals, the menu integration was simplified.
+
+Stage 03 no longer defines a second Assembly calculation runner. It now redefines only the existing Stage 02 hook `h871-pmc-sbr-open-browser`, adding the native `Other / Manual Mass` top menu. The unchanged, runtime-verified Stage 02 runner `h871-pmc-sbr-run` still performs Assembly traversal, density/volume evaluation, model construction, and totals, then dynamically calls the overridden Browser-opening hook.
+
+Load order remains RC01 → Stage 01 → Stage 02 → Stage 03. The Stage 03 menu itself is not yet runtime-verified; test by loading Stage 03 and running `H871_PMC_ASSEMBLY_RESULTS_REFRESH`. Expected: the familiar result table plus the `Other / Manual Mass` top menu. The existing RC01 ADD/EDIT/DELETE/LIST dialogs are reused. CLEAR remains excluded.
