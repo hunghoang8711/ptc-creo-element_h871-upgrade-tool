@@ -336,3 +336,13 @@
 - Other subtotal 0.250000 kg; CAD subtotal 98.637296 kg; Assembly total 98.887296 kg; status INCOMPLETE.
 - Marked EDIT → database write → refreshed result readback → Assembly total recalculation as runtime PASS.
 - Next: DELETE only ID 1, verify LIST reports zero rows and Refresh restores baseline total 98.637296 kg.
+
+
+## 2026-12-15 – Stage 03 DELETE runtime PASS and clean-session gate
+
+- User confirmed DELETE works normally through the Stage 03 menu.
+- CRUD action status: ADD PASS; LIST PASS; EDIT PASS; DELETE PASS.
+- Final post-DELETE zero-row readback and restoration of Assembly total to 98.637296 kg have not yet been evidenced; do not mark that check complete.
+- Next gate: close/reopen Creo Modeling, load RC01 → Stage 01 → Stage 02 → Stage 03, run LIST and Refresh, verify Other = 0 and Assembly total = 98.637296 kg with unchanged CAD baseline.
+- Then test ADD dialog cancellation using its Cancel control (avoid title-bar X during this test) and verify no DB change and no PTC hang.
+- No RC01 or Stage 02 code changes. Stage 03 remains development-only until these final acceptance checks pass.
