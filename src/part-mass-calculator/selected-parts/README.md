@@ -451,3 +451,23 @@ Refreshed Assembly Results:
 **Runtime PASS:** ADD → LIST → database persistence/readback → Refresh → Other subtotal integration → Assembly total recomputation.
 
 Next test: EDIT the existing ID 1 row (do not ADD a second row) and verify changed Other subtotal and Assembly total. Then DELETE ID 1 and verify Other subtotal returns to 0 and Assembly total returns to 98.637296 kg. Stage 03 is not fully accepted until EDIT/DELETE and final baseline restoration are confirmed.
+
+
+### Stage 03 EDIT runtime acceptance – 2026-12-15
+
+User confirmed successful EDIT of existing Other row ID 1 through Stage 03 menu / RC01 dialog.
+
+Observed result:
+- `Other row 1 updated. Total 0.250000 kg.`
+- Database: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`
+- Browser shows one row: `#1 TEST_STAGE03 (Qty 1)`
+- Unit mass and row total: 0.250000 kg
+- Note: `Stage03 edit test`
+- Other subtotal: 0.250000 kg
+- CAD Mapped Mass: 98.637296 kg
+- Assembly Total: 98.887296 kg
+- Status: INCOMPLETE
+
+**Runtime PASS:** EDIT → DB write → Refresh/readback → Other subtotal and Assembly total recalculation. CAD baseline remains unchanged.
+
+Next and final CRUD acceptance step: DELETE existing row ID 1, run LIST and Refresh, verify Other rows = 0, Other subtotal = 0.000000 kg, Assembly total returns to 98.637296 kg, status remains INCOMPLETE. Do not clear the database using CLEAR; delete only test row ID 1.
