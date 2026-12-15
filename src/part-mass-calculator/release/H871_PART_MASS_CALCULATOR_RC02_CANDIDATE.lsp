@@ -2001,7 +2001,9 @@
       :minHeight 320
       :maxWidth 1250
       :maxHeight 820
-      :okButtonLabel "Close"
+      ;; Suppress the unused OK/Select-and-Execute footer button.
+      ;; Keep the native Abort/Close button as the sole close control.
+      :okButtonLabel ""
       :abortButtonLabel "Close"
       ;; Mirror the proven Part Filter ver-02 native Browser menu setup.
       ;; Provide both button/context menu and top-level menu access.
