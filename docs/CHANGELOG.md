@@ -299,3 +299,11 @@
 - Marked native Graphical Browser popup menu visibility and command entries as runtime PASS on Creo Elements/Direct Modeling 18.1.
 - ADD/EDIT/DELETE actions, persistence, and Assembly total recalculation remain pending runtime tests.
 - Baseline remains 365 occurrences; 22 mapped; 343 unmapped; CAD 98.637296 kg; Other 0 kg; total 98.637296 kg; INCOMPLETE.
+
+
+## 2026-12-15 – Stage 03 dialog invocation safety
+
+- User reported the RC01 ADD validation message `Invalid row: item required; quantity positive integer; unit mass >= 0.` when using ADD from the Browser popup. Closing the dialog with the window X then hung/reopened the PTC tab.
+- Reviewed RC01 Stage 05: the validation message is expected when item is blank, quantity is not a positive integer, unit mass is invalid/negative, or note is not a string. The validation logic itself remains unchanged.
+- Changed Stage 03 Browser menu `:push` actions from direct function calls to command-buffer strings for ADD, EDIT, DELETE, LIST and Refresh. This is intended to avoid launching nested interactive `sd-defdialog` commands synchronously inside the Browser popup callback.
+- Static source validation passed. Runtime validation of the command-buffer invocation and dialog cancel behavior is pending. RC01 and Stage 02 remain unchanged.
