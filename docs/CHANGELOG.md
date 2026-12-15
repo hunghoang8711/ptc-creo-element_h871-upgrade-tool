@@ -376,3 +376,11 @@
 - `H871_PMC_ASSEMBLY_RESULTS_REFRESH` also operated normally in that same RC02-only fresh window.
 - Marked RC02 standalone load, original Stage 06 command and integrated Results Refresh as runtime PASS.
 - Remaining release checks: Other popup menu and CRUD from RC02-only session; optionally smoke-test density audit/approval and standalone Other dialogs. Main-branch RC01 unchanged.
+
+
+## 2026-12-15 – RC02 integrated functionality runtime PASS
+
+- User confirmed all RC02 integrated functions continue to work as they did when the individual Stage files were loaded.
+- Together with the clean-window test, RC02 standalone load, original Stage 06 calculation, and Assembly Results Refresh have already passed.
+- Marked RC02 integrated functionality as runtime PASS based on user confirmation.
+- Preserve RC01 as rollback. Prepare release package separately; do not overwrite main-branch RC01 until the final release/rollback procedure is approved.
