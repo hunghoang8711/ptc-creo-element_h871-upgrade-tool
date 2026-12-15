@@ -291,3 +291,11 @@
 - This explains why the Browser screenshot has no persistent visible top menu bar. The next runtime check is right-clicking inside the Assembly Results Browser and inspecting the popup entries.
 - Stage 03 popup contents/actions remain pending Modeling 18.1 runtime validation. No code or Stage 02 baseline was changed in this documentation update.
 - Reference: https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/reference/gbrowser.html
+
+
+## 2026-12-15 – Stage 03 native menu runtime PASS
+
+- User confirmed that right-clicking inside the Assembly Results Graphical Browser displays the configured popup menu entries: Add Other Item, Edit Other Item, Delete Other Item, List Other Items, and Refresh Results.
+- Marked native Graphical Browser popup menu visibility and command entries as runtime PASS on Creo Elements/Direct Modeling 18.1.
+- ADD/EDIT/DELETE actions, persistence, and Assembly total recalculation remain pending runtime tests.
+- Baseline remains 365 occurrences; 22 mapped; 343 unmapped; CAD 98.637296 kg; Other 0 kg; total 98.637296 kg; INCOMPLETE.
