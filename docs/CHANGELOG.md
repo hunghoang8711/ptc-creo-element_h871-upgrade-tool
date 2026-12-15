@@ -141,3 +141,11 @@
 - Carried forward the four approved PMC V1.0 physical-density values; retained five unresolved materials as blank/PENDING.
 - No Part Filter or Mass Calculator release source was modified. CSV parser/Engine and Creo 18.1 runtime validation remain Phase 02 work.
 
+
+
+## 2026-12-15 – H871 Central Database Phase 02
+
+- Approved dynamic Process × Material generation; removed stored mapping rows.
+- Central CSV updated to database 1.1.0 / schema 1.1.
+- Added standalone Engine draft and Modeling 18.1 runtime test plan on `feature/central-database-engine-phase02`.
+- No production Part Filter or PMC release source modified; Engine runtime acceptance pending.
