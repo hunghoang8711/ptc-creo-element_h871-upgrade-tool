@@ -198,3 +198,18 @@ The consolidated H871 Part Mass Calculator RC01 now has user-confirmed Modeling 
 The CAD subtotal matches the previously independently recalculated 98.637295661 kg. The 343 unmapped occurrences correctly keep the Assembly status INCOMPLETE. The empty Other DB is expected after the disposable CLEAR test; do not assume the old kep-dien row exists.
 
 This supersedes the RC01 runtime-pending statements in Section 8. RC01 is no longer static-only, but is still an integration candidate rather than a fully accepted production release. Remaining checks include fresh-session/load-only isolation if not yet confirmed, all admin commands/dialogs and package transitions, representative A6061/SUS201/SUS304 Parts, and Assembly/Volume/database edge cases. See src/part-mass-calculator/release/RC01_TEST_PLAN.md.
+
+## 10. H871 Central Database – Phase 01 (2026-12-15)
+
+A new shared master-data baseline has been added under `database/`:
+
+- `database/H871_CENTRAL_DATABASE.csv` – single CSV master containing 4 Process records, 9 Material records and 36 explicit Process–Material mappings.
+- `database/README.md` – schema, current values, data-integrity rules and update procedure.
+- `database/CHANGELOG.md` – database-specific release history.
+
+The initial density values preserve the four approved PMC V1.0 references (A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m³). POM, Bakelit, MC, MIKA and PU remain blank/PENDING. No density has been inferred.
+
+**Important boundary:** Phase 01 is a data/schema baseline only. No Part Filter or PMC release source has been changed. Do not integrate consumers until Phase 02 has implemented and validated the CSV reader, schema checks and lookup API in Creo Elements/Direct Modeling 18.1. Preserve the existing release sources and their known-good runtime behavior.
+
+Before Phase 02, confirm that all 36 Process–Material pairs are intended to remain valid and that the four carried-forward density approvals are still the intended master values.
+
