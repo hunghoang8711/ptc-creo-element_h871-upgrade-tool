@@ -33,7 +33,7 @@
       :update-events oli:*SD-CHANGE-OBJECT-TREE-EVENT*
       :update-func 'h871-pmc-sbr-build-tree)
     (sd-display-error "H871 PMC: Could not create Assembly Results data tree.")
-    (return-from h871-pmc-sbr-stage03-open-browser nil))
+    (return-from h871-pmc-sbr-open-browser nil))
   (unless
     (sd-create-graphical-browser
       *h871-pmc-sbr-browser-name*
@@ -68,7 +68,7 @@
                  :label "Refresh Results (reselect Assembly)"
                  :push (h871_pmc_assembly_results_refresh))))))
     (sd-display-error "H871 PMC: Could not create Assembly Results Browser.")
-    (return-from h871-pmc-sbr-stage03-open-browser nil))
+    (return-from h871-pmc-sbr-open-browser nil))
   (unless
     (sd-browser-define-table
       *h871-pmc-sbr-browser-name*
@@ -92,7 +92,7 @@
           (:label "Assembly Path" :type :string-column
            :display-func h871-pmc-sbr-col-path :initial-width 40)))
     (sd-display-error "H871 PMC: Could not define Assembly Results table.")
-    (return-from h871-pmc-sbr-stage03-open-browser nil))
+    (return-from h871-pmc-sbr-open-browser nil))
   (sd-browser-set-active-table
     *h871-pmc-sbr-browser-name*
     :table-name *h871-pmc-sbr-table-name*)
