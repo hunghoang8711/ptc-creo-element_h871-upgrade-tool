@@ -515,3 +515,26 @@ Next test:
 6. Run `H871_PMC_OTHER_LIST` and confirm Other database is empty after test-row deletion.
 
 Do not replace RC01 or promote the bundle to production until this single-file load test passes.
+
+
+### RC02 single-file integration candidate created – 2026-12-15
+
+User confirmed the two-file workflow (RC01 + consolidated Stage 01–03 development bundle) runs normally and all tested functions work in Creo Elements/Direct Modeling 18.1. Marked the two-file integration runtime PASS.
+
+Next integration step completed in source: created `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_RC02_CANDIDATE.lsp` on the development branch by combining the validated RC01 source with the runtime-tested development bundle. The original RC01 production file on `main` remains unchanged.
+
+Source review before merge found:
+- RC01: 54 unique defuns, 16 variables, 11 dialog definitions.
+- Development bundle: 27 defun forms, 26 unique defuns (one intentional duplicate `h871-pmc-sbr-open-browser` for Stage 03 to override Stage 02), 6 variables, 3 dialogs.
+- No overlap between RC01 and bundle defun names, variables, or dialog names.
+- Merged candidate: 81 defun forms / 80 unique names, one intentional Browser-hook override, 14 dialog definitions, no duplicate dialog names.
+- Static syntax checks: balanced parentheses (depth 0), no negative nesting, no unterminated strings.
+
+**RC02 is only a candidate; it has NOT been runtime-tested.** Next test in an isolated clean Modeling session:
+1. Close the current Modeling session.
+2. Load only `H871_PART_MASS_CALCULATOR_RC02_CANDIDATE.lsp` (do not separately load RC01 or Stage 01/02/03).
+3. Run the standard RC01 command `H871_PART_MASS_CALCULATOR` and verify its original workflow.
+4. Run `H871_PMC_ASSEMBLY_RESULTS_REFRESH`, verify Browser/menu, mapped subtotal 98.637296 kg, Other 0 kg, Assembly total 98.637296 kg, 365 occurrences, 343 unmapped, INCOMPLETE.
+5. Verify Other ADD/LIST/EDIT/DELETE and refresh behavior.
+6. Confirm all RC01 density audit/approval and Other database commands remain available.
+Only after full runtime acceptance may RC02 replace the production RC01 release.
