@@ -224,3 +224,67 @@ The UI will reuse the native Graphical Browser / Browser Tree approach researche
 Planned Results: one visible Results window/page with Process–Material group sections, Part occurrence rows (Volume, physical Density, Mass, status and path), group subtotals, Other/manual equipment and combined total. A separate Material Density view will show all nine material records and approval state.
 
 **Current status:** plan and source audit saved on `feature/pmc-selected-parts-results`; no Selected Parts Results UI runtime claim yet. Confirm Part selection entry method and Other database scope before implementing those workflows.
+
+
+## 10. Official release V1.0 – consolidated single-file tool (2026-12-15)
+
+**Official source:** `release/H871_PART_MASS_CALCULATOR_V1_0.lsp`  
+**Primary command:** `H871_PART_MASS_CALCULATOR`  
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Release lineage:** RC02 Candidate, including the integrated Assembly Results Browser, Other manager, Part Note integration and CSV export.
+
+### User-facing command standard
+
+- The only primary launch command is `H871_PART_MASS_CALCULATOR`. Keep this exact full command because it matches the tool name and is already the user-confirmed standalone entry point.
+- Load the official V1.0 LISP once; do not load RC01 or individual Stage files alongside it.
+- Supporting commands remain namespaced under `H871_PMC_*` for database maintenance, diagnostics and Results Browser actions. They are secondary maintenance commands, not alternative launchers.
+- `H871_PMC_ASSEMBLY_RESULTS_BROWSER_TEST` and Stage self-test commands are test utilities, not normal production launch commands.
+
+### Release scope and integrated features
+
+- Single-file standalone load; RC01 is no longer a prerequisite.
+- Exact Process–Material mapping and approved physical-density database.
+- Full Assembly occurrence traversal, including repeated and hidden Part occurrences; no deduplication and no viewport drawlist filtering.
+- CAD mapped mass + manually entered Other mass = Assembly total.
+- Any unmapped occurrence, missing approved density, Volume failure or traversal safety stop results in `INCOMPLETE`.
+- Native Graphical Browser with Process–Material groups, occurrence rows, subtotals, Other section, Assembly summary and diagnostics.
+- Part Note read/write uses the shared `H871_PART_FILTER_NOTE` UDA on the Part Instance, filed in the Modeling file. This is interoperable with Part Filter ver-03-PARTNOTE.
+- CSV export includes visible result rows and the Assembly Path column; CSV fields are quoted/escaped.
+- The Results Browser's former unused left footer button is assigned to **Export CSV**; the file dialog requests a save location and confirms overwrite.
+
+### Validation evidence
+
+User-confirmed runtime PASS:
+- RC02 loaded alone in a new Modeling window; no RC01 prerequisite.
+- Main command `H871_PART_MASS_CALCULATOR` and Results Browser refresh.
+- Assembly Results Browser layout and assembly-wide diagnostics.
+- Other ADD/LIST/EDIT/DELETE/CLEAR, persistence and backup behavior.
+- Part Note synchronization between PMC and Part Filter.
+- CSV content export in the earlier default-path implementation.
+
+Known test result on the reference Assembly after an additional Part was mapped:
+- 23 mapped occurrences; 342 unmapped occurrences.
+- CAD mapped mass 101.970121 kg; Other 0 kg; Assembly total 101.970121 kg.
+- Density missing 0; Volume failures 0; status INCOMPLETE due to unmapped occurrences.
+
+**Evidence boundary:** the latest save-location picker and Export CSV footer-button wiring in the V1.0 source were statically checked, but the exact interactive file-picker workflow (choose another folder/name and overwrite confirmation) has not yet been confirmed by a user runtime test in Modeling 18.1. Do not mark that specific interaction as runtime PASS until tested. This does not invalidate the previously confirmed CSV writing behavior.
+
+### Engineering rules to preserve
+
+1. Never write physical density into CAD Density Instance/Base fields; they are mapping codes.
+2. Normalize Density API values by the configured ×1000 factor only for code comparison. Never multiply Volume.
+3. Volume is mm³; physical density is kg/m³; mass formula is `Volume_mm3 * density_kg_m3 / 1,000,000,000`.
+4. Count Part occurrences, not unique Part definitions. Include hidden Parts.
+5. Do not infer materials for standard components, imported STEP Parts or unmapped Parts. Use Other for manual mass when appropriate.
+6. Preserve INCOMPLETE status whenever any occurrence is excluded or calculation is unresolved.
+7. Keep POM, Bakelit, MC, MIKA and PU density values NIL until exact grade/form is approved.
+8. Preserve the RC01 production source as rollback and keep original Stage files as engineering references. Do not edit Part Filter ver-02/ver-03 baselines as part of PMC maintenance.
+
+### Installation / launch
+
+1. In a clean Modeling 18.1 session, LOAD only `H871_PART_MASS_CALCULATOR_V1_0.lsp`.
+2. Run `H871_PART_MASS_CALCULATOR`.
+3. Select the Assembly and review the Result Browser, status and diagnostics.
+4. Use the Browser's **Export CSV** button to choose the destination path. Confirm the file opens correctly in Excel/WPS and test overwrite behavior.
+
+For the official release source, see [H871_PART_MASS_CALCULATOR_V1_0.lsp](release/H871_PART_MASS_CALCULATOR_V1_0.lsp).
