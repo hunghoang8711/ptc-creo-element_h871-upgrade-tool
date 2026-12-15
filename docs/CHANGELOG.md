@@ -282,3 +282,12 @@
 - Compared against the working Part Filter ver-02 Graphical Browser configuration.
 - Added the same native `:buttonMenu` and `:buttonMenuOffObjectOnly nil` setup alongside the existing `:topMenu`. ADD, EDIT, DELETE, LIST and Refresh are available in both menu surfaces; CLEAR remains excluded.
 - Stage 03 source static validation passed. Runtime visibility and menu-action tests pending. No Stage 02 calculation or baseline changes.
+
+
+## 2026-12-15 – PTC Graphical Browser menu behavior verified
+
+- Consulted PTC official Integration Kit Graphical Browser documentation.
+- Confirmed `:buttonMenu`, `:modeMenu`, and `:topMenu` are mapped to right-click popup menu entries for compatibility; `:buttonMenu` appears directly above `:topMenu`.
+- This explains why the Browser screenshot has no persistent visible top menu bar. The next runtime check is right-clicking inside the Assembly Results Browser and inspecting the popup entries.
+- Stage 03 popup contents/actions remain pending Modeling 18.1 runtime validation. No code or Stage 02 baseline was changed in this documentation update.
+- Reference: https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/reference/gbrowser.html
