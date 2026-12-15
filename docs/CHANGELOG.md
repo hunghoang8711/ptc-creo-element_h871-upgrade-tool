@@ -265,3 +265,12 @@
 - Removed the separate Stage 03 calculation runner, which had been undefined in the user's runtime.
 - Stage 03 now overrides only `h871-pmc-sbr-open-browser` and adds the Other / Manual Mass native top menu. The Stage 02 runner and calculation pipeline are unchanged.
 - Static validation passed (balanced parentheses, no negative nesting, no unterminated strings). Stage 03 menu runtime test pending.
+
+
+## 2026-12-15 – Stage 03 Browser hook correction
+
+- Compared the Stage 03 native menu construction with the known-good Part Filter ver-02 Browser. The `:topMenu` / `:contents` / `:push` pattern matches the established native implementation.
+- Corrected three stale `return-from h871-pmc-sbr-stage03-open-browser` references to the renamed `h871-pmc-sbr-open-browser` block.
+- Stage 03 now contains one top-level function that extends the Stage 02 Browser-opening hook; it does not define a separate calculation runner.
+- Clarification: the earlier unmatched-parenthesis explanation for the undefined runner was not proven. Do not retain it as the confirmed root cause.
+- Static checks passed; Stage 03 menu runtime validation remains pending.
