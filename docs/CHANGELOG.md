@@ -274,3 +274,11 @@
 - Stage 03 now contains one top-level function that extends the Stage 02 Browser-opening hook; it does not define a separate calculation runner.
 - Clarification: the earlier unmatched-parenthesis explanation for the undefined runner was not proven. Do not retain it as the confirmed root cause.
 - Static checks passed; Stage 03 menu runtime validation remains pending.
+
+
+## 2026-12-15 – Stage 03 menu visibility follow-up
+
+- User confirmed Stage 03 Browser hook is defined at runtime, but screenshot showed the Browser without a visible Other menu.
+- Compared against the working Part Filter ver-02 Graphical Browser configuration.
+- Added the same native `:buttonMenu` and `:buttonMenuOffObjectOnly nil` setup alongside the existing `:topMenu`. ADD, EDIT, DELETE, LIST and Refresh are available in both menu surfaces; CLEAR remains excluded.
+- Stage 03 source static validation passed. Runtime visibility and menu-action tests pending. No Stage 02 calculation or baseline changes.
