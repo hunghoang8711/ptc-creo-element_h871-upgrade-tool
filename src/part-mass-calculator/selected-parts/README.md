@@ -367,3 +367,12 @@ The review also found and corrected three stale `return-from` block names left a
 Important correction to earlier notes: the previous hypothesis that an unmatched parenthesis caused the undefined Stage 03 runner was not established and should not be treated as the confirmed root cause. The runner was subsequently removed from the design. Current Stage 03 has one top-level function, `h871-pmc-sbr-open-browser`, which overrides the Stage 02 Browser hook only.
 
 Static checks on the latest Stage 03 source: parentheses balanced (depth 0), no negative nesting, no unterminated strings, one top-level `defun`, and all three `return-from` targets match the function name. Runtime menu validation remains pending.
+
+
+### Stage 03 menu visibility follow-up – 2026-12-15
+
+User runtime check confirmed `(fboundp 'oli::h871-pmc-sbr-open-browser)` is true after loading Stage 03, but the resulting Browser screenshot still showed no visible Other menu. This narrows the issue: the Stage 03 hook is defined, but menu visibility/invocation is not yet proven.
+
+Compared Stage 03 against the working Part Filter ver-02 native Browser setup. Stage 03 now defines both `:buttonMenu` and `:topMenu`, and explicitly sets `:buttonMenuOffObjectOnly nil`, mirroring the proven native Browser configuration. Both menu surfaces expose ADD, EDIT, DELETE, LIST and Refresh; CLEAR remains excluded.
+
+Static validation passed: balanced parentheses, no negative nesting, no unterminated strings. Runtime test pending. This is a menu-visibility experiment only; Stage 02 scan/calculation code and the accepted Assembly baseline are unchanged.
