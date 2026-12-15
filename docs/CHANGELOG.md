@@ -346,3 +346,13 @@
 - Next gate: close/reopen Creo Modeling, load RC01 → Stage 01 → Stage 02 → Stage 03, run LIST and Refresh, verify Other = 0 and Assembly total = 98.637296 kg with unchanged CAD baseline.
 - Then test ADD dialog cancellation using its Cancel control (avoid title-bar X during this test) and verify no DB change and no PTC hang.
 - No RC01 or Stage 02 code changes. Stage 03 remains development-only until these final acceptance checks pass.
+
+
+## 2026-12-15 – Stage 03 clean-session PASS and consolidated development bundle
+
+- User confirmed the workflow continues to operate normally after the clean-session / reload and cancellation checks.
+- Stage 03 acceptance: native popup menu, ADD/LIST/EDIT/DELETE, Refresh/recalculation, restart persistence and cancel/UI responsiveness confirmed by user.
+- Created `src/part-mass-calculator/selected-parts/H871_PMC_ASSEMBLY_RESULTS_DEV_BUNDLE.lsp`, combining Stage 01 → Stage 02 → Stage 03 into one add-on file. RC01 remains a separate prerequisite and was not modified.
+- The only duplicate function definition is intentional: Stage 03 overrides Stage 02 `h871-pmc-sbr-open-browser` to add the accepted menu.
+- Static checks: 27 defun forms; expected single override only; parentheses balanced; no negative nesting; no unterminated strings.
+- Single-file bundle runtime test is pending. Load RC01, then the bundle only; do not additionally load individual Stage 01/02/03 files. Confirm Refresh, menu, baseline totals and empty Other DB.
