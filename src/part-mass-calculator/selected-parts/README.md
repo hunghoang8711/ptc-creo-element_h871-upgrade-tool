@@ -356,3 +356,14 @@ After the user confirmed the Stage 03 Refresh dialog successfully reopened the S
 Stage 03 no longer defines a second Assembly calculation runner. It now redefines only the existing Stage 02 hook `h871-pmc-sbr-open-browser`, adding the native `Other / Manual Mass` top menu. The unchanged, runtime-verified Stage 02 runner `h871-pmc-sbr-run` still performs Assembly traversal, density/volume evaluation, model construction, and totals, then dynamically calls the overridden Browser-opening hook.
 
 Load order remains RC01 → Stage 01 → Stage 02 → Stage 03. The Stage 03 menu itself is not yet runtime-verified; test by loading Stage 03 and running `H871_PMC_ASSEMBLY_RESULTS_REFRESH`. Expected: the familiar result table plus the `Other / Manual Mass` top menu. The existing RC01 ADD/EDIT/DELETE/LIST dialogs are reused. CLEAR remains excluded.
+
+
+### Stage 03 integration correction – 2026-12-15
+
+A source review against the known-good Part Filter ver-02 Browser implementation confirmed that the native `:topMenu` / `:contents` / `:push` structure used by Stage 03 follows the established Modeling 18.1 pattern.
+
+The review also found and corrected three stale `return-from` block names left after Stage 03's Browser-opening function was renamed to `h871-pmc-sbr-open-browser`. All three now target the actual function block. This affects error/early-exit paths; the normal success path was not changed.
+
+Important correction to earlier notes: the previous hypothesis that an unmatched parenthesis caused the undefined Stage 03 runner was not established and should not be treated as the confirmed root cause. The runner was subsequently removed from the design. Current Stage 03 has one top-level function, `h871-pmc-sbr-open-browser`, which overrides the Stage 02 Browser hook only.
+
+Static checks on the latest Stage 03 source: parentheses balanced (depth 0), no negative nesting, no unterminated strings, one top-level `defun`, and all three `return-from` targets match the function name. Runtime menu validation remains pending.
