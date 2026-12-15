@@ -257,3 +257,11 @@
 - Changed the Refresh dialog OK action to call the proven Stage 02 `h871-pmc-sbr-run` directly, removing dependency on the undefined Stage 03 runner for the refresh command.
 - This deliberately restores the known-good Stage 02 Browser behavior first; it does not claim the Stage 03 Other menu is operational.
 - Static delimiter/string validation passed. Runtime retest pending.
+
+
+## 2026-12-15 – Stage 03 menu integration revision
+
+- User confirmed Refresh now runs the accepted Stage 02 pipeline and reproduces the live Assembly results (365 Part occurrences, 22 mapped, 343 unmapped, CAD total 98.637296 kg, Other 0 kg, Assembly total 98.637296 kg, INCOMPLETE).
+- Removed the separate Stage 03 calculation runner, which had been undefined in the user's runtime.
+- Stage 03 now overrides only `h871-pmc-sbr-open-browser` and adds the Other / Manual Mass native top menu. The Stage 02 runner and calculation pipeline are unchanged.
+- Static validation passed (balanced parentheses, no negative nesting, no unterminated strings). Stage 03 menu runtime test pending.
