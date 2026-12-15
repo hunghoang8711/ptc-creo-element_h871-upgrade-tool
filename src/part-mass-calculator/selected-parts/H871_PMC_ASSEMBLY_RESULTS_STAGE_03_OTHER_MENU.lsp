@@ -53,19 +53,19 @@
       :buttonMenu
         '(( "other-add"
             :label "Add Other Item"
-            :push (h871_pmc_other_add))
+            :push "H871_PMC_OTHER_ADD")
           ( "other-edit"
             :label "Edit Other Item"
-            :push (h871_pmc_other_edit))
+            :push "H871_PMC_OTHER_EDIT")
           ( "other-delete"
             :label "Delete Other Item"
-            :push (h871_pmc_other_delete))
+            :push "H871_PMC_OTHER_DELETE")
           ( "other-list"
             :label "List Other Items"
-            :push (h871_pmc_other_list))
+            :push "H871_PMC_OTHER_LIST")
           ( "refresh-results"
             :label "Refresh Results"
-            :push (h871_pmc_assembly_results_refresh)))
+            :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH"))
       :buttonMenuOffObjectOnly nil
       :topMenu
         '(( "other-actions"
@@ -73,19 +73,19 @@
             :contents
               (( "other-add"
                  :label "Add Other Item"
-                 :push (h871_pmc_other_add))
+                 :push "H871_PMC_OTHER_ADD")
                ( "other-edit"
                  :label "Edit Other Item"
-                 :push (h871_pmc_other_edit))
+                 :push "H871_PMC_OTHER_EDIT")
                ( "other-delete"
                  :label "Delete Other Item"
-                 :push (h871_pmc_other_delete))
+                 :push "H871_PMC_OTHER_DELETE")
                ( "other-list"
                  :label "List Other Items"
-                 :push (h871_pmc_other_list))
+                 :push "H871_PMC_OTHER_LIST")
                ( "refresh-results"
                  :label "Refresh Results (reselect Assembly)"
-                 :push (h871_pmc_assembly_results_refresh))))))
+                 :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH")))))
     (sd-display-error "H871 PMC: Could not create Assembly Results Browser.")
     (return-from h871-pmc-sbr-open-browser nil))
   (unless
