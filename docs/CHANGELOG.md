@@ -132,3 +132,12 @@
 - The CAD subtotal agrees with the prior independent recalculation. INCOMPLETE remains correct because 343 occurrences are unmapped.
 - Updated the Mass Calculator README, RC01 test plan, API Verification Register and AI handover with exact evidence and remaining acceptance limits.
 - RC01 is runtime-verified for these three workflows, not yet fully production accepted. Broader material, dialog/package and Assembly edge-case tests remain open.
+
+## 2026-12-15 – H871 Central Database Phase 01 baseline
+
+- Added `database/H871_CENTRAL_DATABASE.csv` as the initial shared engineering master-data file.
+- Added database schema/data governance documentation and database-specific changelog.
+- Seeded 4 Process records, 9 Material records and 36 explicit Process–Material pair records.
+- Carried forward the four approved PMC V1.0 physical-density values; retained five unresolved materials as blank/PENDING.
+- No Part Filter or Mass Calculator release source was modified. CSV parser/Engine and Creo 18.1 runtime validation remain Phase 02 work.
+
