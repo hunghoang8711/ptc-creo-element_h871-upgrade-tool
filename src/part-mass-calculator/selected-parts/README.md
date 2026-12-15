@@ -471,3 +471,22 @@ Observed result:
 **Runtime PASS:** EDIT → DB write → Refresh/readback → Other subtotal and Assembly total recalculation. CAD baseline remains unchanged.
 
 Next and final CRUD acceptance step: DELETE existing row ID 1, run LIST and Refresh, verify Other rows = 0, Other subtotal = 0.000000 kg, Assembly total returns to 98.637296 kg, status remains INCOMPLETE. Do not clear the database using CLEAR; delete only test row ID 1.
+
+
+### Stage 03 DELETE runtime acceptance and next verification – 2026-12-15
+
+User confirmed the DELETE feature works normally through the Stage 03 Other menu. This closes the CRUD action test set at the command/action level:
+- ADD: PASS (ID 1, 0.123 kg)
+- LIST: PASS (readback 1 row, subtotal 0.123 kg)
+- EDIT: PASS (ID 1 updated to 0.250 kg; refreshed Assembly total 98.887296 kg)
+- DELETE: PASS (user confirmed action works normally)
+
+Do not claim the final zero-row/baseline restoration check as PASS yet: the user has not supplied the post-DELETE LIST/Refresh output. The next acceptance step is a clean-session persistence test:
+1. Close the Assembly Results Browser and exit/reopen Creo Elements/Direct Modeling 18.1.
+2. Load RC01 → Stage 01 → Stage 02 → Stage 03 in that order.
+3. Run `H871_PMC_OTHER_LIST`; expect zero rows and subtotal 0.000000 kg after deletion.
+4. Run `H871_PMC_ASSEMBLY_RESULTS_REFRESH`; expect Other = 0.000000 kg and Assembly total = 98.637296 kg, with CAD baseline unchanged (365 occurrences, 22 mapped, 343 unmapped, density missing 0, volume failures 0, INCOMPLETE).
+
+Then test safe cancellation of ADD using the dialog's Cancel control (not the window X), verify DB row count and subtotal remain unchanged, and confirm Modeling remains responsive. The prior X-close hang was observed only in the test environment; the queued-command menu invocation fixed successful ADD but cancel behavior still needs explicit validation.
+
+No RC01 or Stage 02 source changes are planned. Do not promote Stage 03 into the production RC01 release until clean-session persistence, baseline restoration, and cancel behavior pass.
