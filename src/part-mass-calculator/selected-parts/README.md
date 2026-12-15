@@ -538,3 +538,24 @@ Source review before merge found:
 5. Verify Other ADD/LIST/EDIT/DELETE and refresh behavior.
 6. Confirm all RC01 density audit/approval and Other database commands remain available.
 Only after full runtime acceptance may RC02 replace the production RC01 release.
+
+
+### RC02 clean-window runtime test – core calculation and Results Refresh PASS – 2026-12-15
+
+User clarified that RC02 Candidate was loaded by itself in a new PTC Modeling window/session (not layered over a separately loaded RC01 or Stage 01/02/03 files).
+
+Confirmed from user runtime output:
+- Command `H871_PART_MASS_CALCULATOR` completed Stage 06 successfully.
+- CAD mapped mass: 98.637296 kg (22 occurrences)
+- Other mass: 0.000000 kg (0 rows)
+- Assembly total: 98.637296 kg
+- Density missing: 0
+- Unmapped: 343
+- Volume failures: 0
+- Status: INCOMPLETE
+- Report: `C:/Users/TKG0106/H871_PART_MASS_CALCULATOR_STAGE_06_ASSEMBLY_TOTAL.txt`
+- Command `H871_PMC_ASSEMBLY_RESULTS_REFRESH` also opened/ran normally in the same new-window RC02-only test.
+
+**Runtime PASS:** RC02 standalone load in a fresh PTC window; original RC01 Stage 06 calculation command; integrated Assembly Results Refresh command.
+
+**Still pending before RC02 release acceptance:** verify right-click Other menu in this RC02-only session, then invoke ADD/LIST/EDIT/DELETE from that menu and verify refresh recalculation. Density Audit/Approval and standalone Other dialogs should also be smoke-tested in RC02 if they are part of the release checklist. Production RC01 on `main` remains unchanged.
