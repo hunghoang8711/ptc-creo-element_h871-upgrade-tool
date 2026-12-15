@@ -150,17 +150,19 @@
                   "INCOMPLETE" "COMPLETE")))
         (values *h871-pmc-sbr-model* *h871-pmc-sbr-display-rows*)))))
 
+;;; Use the Stage 02 runner that has already passed live Assembly runtime tests.
+;;; This avoids a second Stage 03 calculation runner while isolating the menu work.
 (sd-defdialog 'h871_pmc_assembly_results_refresh
   :dialog-title "H871 PMC - Refresh Assembly Results"
   :variables
   '((ASSEMBLY
       :value-type :assembly
       :title "Select Assembly"
-      :prompt-text "Reselect the Assembly to reload Other data and recalculate all results."))
+      :prompt-text "Select the Assembly to rebuild the accepted Stage 02 results."))
   :start-variable 'ASSEMBLY
   :ok-action
   '(progn
-     (h871-pmc-sbr-stage03-run ASSEMBLY)
+     (h871-pmc-sbr-run ASSEMBLY)
      (sd-return-from-ok-action)))
 
 ;;; ============================================================================
