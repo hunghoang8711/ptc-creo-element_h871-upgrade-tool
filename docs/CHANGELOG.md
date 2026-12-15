@@ -326,3 +326,13 @@
 - Existing CAD occurrence counts and CAD subtotal remain at the accepted baseline.
 - Marked ADD → LIST → DB readback → Refresh → Assembly total integration as runtime PASS.
 - Next: EDIT existing ID 1, then DELETE ID 1, verify persisted updates and restore baseline total 98.637296 kg.
+
+
+## 2026-12-15 – Stage 03 EDIT runtime PASS
+
+- User successfully edited existing Other row ID 1 through Stage 03.
+- Modeling reported: `Other row 1 updated. Total 0.250000 kg.`
+- Browser confirms one row `TEST_STAGE03`, Qty 1, unit mass/row total 0.250000 kg, note `Stage03 edit test`.
+- Other subtotal 0.250000 kg; CAD subtotal 98.637296 kg; Assembly total 98.887296 kg; status INCOMPLETE.
+- Marked EDIT → database write → refreshed result readback → Assembly total recalculation as runtime PASS.
+- Next: DELETE only ID 1, verify LIST reports zero rows and Refresh restores baseline total 98.637296 kg.
