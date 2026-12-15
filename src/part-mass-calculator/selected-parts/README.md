@@ -388,3 +388,14 @@ Source: PTC Creo Elements/Direct Modeling Integration Kit – Graphical Browsers
 https://support.ptc.com/help/creo_elements_direct/r20.6.0.0/advanced_documentation/integration_kit/reference/gbrowser.html
 
 Modeling 18.1 runtime validation of the popup contents/actions is still pending. No LISP code or accepted Stage 02 calculation logic was changed for this clarification.
+
+
+### Stage 03 native menu runtime acceptance – 2026-12-15
+
+User tested the Stage 03 Assembly Results Browser in Creo Elements/Direct Modeling 18.1 and confirmed that right-clicking inside the results table displays the configured popup menu entries: Add Other Item, Edit Other Item, Delete Other Item, List Other Items, and Refresh Results.
+
+**Runtime PASS:** native Graphical Browser menu visibility and command entries.
+
+**Still pending:** execute ADD / EDIT / DELETE, verify saved Other DB persistence, refresh/recalculate Assembly totals, and confirm the final total returns to the accepted baseline after deleting the test row. Do not mark Stage 03 fully accepted until these data/action tests pass.
+
+Accepted baseline before Other test data: 365 Part occurrences; 22 mapped (18 CNC/SS400 + 4 CG/SS400); 343 unmapped; density missing 0; volume failures 0; CAD mass 98.637296 kg; Other mass 0.000000 kg; Assembly total 98.637296 kg; INCOMPLETE.
