@@ -1,0 +1,109 @@
+# H871 Central Engineering Database
+
+**Status:** Phase 01 – initial master-data baseline  
+**Target consumer:** PTC Creo Elements/Direct Modeling 18.1  
+**Database version:** 1.0.0  
+**Schema version:** 1.0  
+**Master file:** `H871_CENTRAL_DATABASE.csv`
+
+## Purpose
+
+This CSV is the proposed single source of truth for shared H871 engineering conventions. It consolidates Process codes, Material codes, Process–Material pairs and physical material density approval metadata.
+
+This Phase 01 delivery defines and seeds the data only. It does not modify Part Filter or Part Mass Calculator source files and does not yet include the CSV reader/Database Engine.
+
+## Current baseline
+
+### Process records
+
+| Code | Process |
+|---:|---|
+| 1 | CNC |
+| 2 | KH |
+| 3 | CG |
+| 4 | COVER |
+
+Names are intentionally preserved as the existing tool labels. No expansion of KH/CG/COVER is assumed.
+
+### Material records
+
+| Code | Material | Density (kg/m³) | Status |
+|---:|---|---:|---|
+| 6061 | A6061 | 2700 | APPROVED |
+| 201 | SUS201 | 7930 | APPROVED |
+| 304 | SUS304 | 7930 | APPROVED |
+| 400 | SS400 | 7850 | APPROVED |
+| 10 | POM | blank | PENDING |
+| 20 | Bakelit | blank | PENDING |
+| 30 | MC | blank | PENDING |
+| 40 | MIKA | blank | PENDING |
+| 50 | PU | blank | PENDING |
+
+The four numeric densities and their references are carried forward from the approved targets in the official PMC V1.0 source. The five unresolved materials deliberately remain blank/PENDING. Do not substitute assumed values.
+
+### Mapping records
+
+All 4 × 9 = 36 combinations are explicitly represented. This preserves the current code behavior: the tools expose/recognize Process and Material values independently and accept an exact pair. For example:
+
+- `1-304` = `CNC-SUS304`
+- `2-400` = `KH-SS400`
+
+The existence of a Mapping row means the code pair is recognized. It does **not** mean that a physical density is approved. Mass Calculator must still require an active material record with an approved, positive numeric density.
+
+## CSV schema
+
+| Column | Meaning |
+|---|---|
+| RECORD_TYPE | PROCESS, MATERIAL or MAPPING |
+| RECORD_ID | Unique record key |
+| PROCESS_CODE / PROCESS_NAME | Process identifier and label |
+| MATERIAL_CODE / MATERIAL_NAME | Material identifier and label |
+| DENSITY_KG_M3 | Physical density in kg/m³; blank means no approved numeric value |
+| DENSITY_STATUS | APPROVED or PENDING |
+| DENSITY_SOURCE | REFERENCE, USER or UNAPPROVED |
+| DENSITY_REFERENCE | Traceable evidence or pending reason |
+| ACTIVE | TRUE/FALSE |
+| DATABASE_VERSION | Master-data release |
+| SCHEMA_VERSION | CSV structure version |
+| UPDATED_DATE / UPDATED_BY | Data release metadata |
+| NOTES | Record-specific qualification |
+
+Blank fields are intentional and must not be interpreted as zero. The CSV is UTF-8 with comma delimiters and quoted fields where required.
+
+## Data integrity rules
+
+1. RECORD_ID must be unique.
+2. Process codes and Material codes must each be unique within their record type.
+3. Every Mapping must reference an existing Process and Material.
+4. A Mapping pair must be unique.
+5. Every Material must have a name, status, source and active flag.
+6. APPROVED density requires a positive numeric DENSITY_KG_M3 and a traceable source/reference.
+7. PENDING density must remain blank; it must never be used for automatic mass calculation.
+8. Inactive records must not be offered as selectable/valid mappings.
+9. Database/schema versions must be consistent throughout the file.
+10. A malformed or invalid database must be rejected as a whole by the future Engine; consumers must not silently fall back to hardcoded values.
+
+## Important engineering separation
+
+- Process/Material codes are CAD classification conventions.
+- CAD Density Instance/Base values are not physical density.
+- The existing CAD Density API normalization factor (1000.0) applies only to the CAD code values.
+- Physical density remains kg/m³.
+- Volume remains mm³.
+- Existing PMC mass calculation formula and incomplete-result rules remain unchanged.
+
+## Change procedure
+
+1. Make a copy of the CSV before editing.
+2. Add or update records without changing column names/order.
+3. Update DATABASE_VERSION and UPDATED_DATE for a released data change.
+4. Preserve record IDs where the logical record remains the same.
+5. Do not reuse a retired code for a different meaning without an explicit migration decision.
+6. Run the future `H871_DB_CHECK` validator before using the revised database.
+7. Keep the previous approved CSV as a rollback copy.
+
+## Acceptance boundary
+
+Phase 01 data baseline is prepared from the current GitHub source and recorded project decisions. It is **not yet validated in Creo Modeling 18.1**, because the CSV reader and independent validation command belong to Phase 02.
+
+Before Phase 02 integration, the user should confirm that all 36 Process–Material combinations are intended to remain valid and that the four carried-forward density approvals are still the intended master values.
