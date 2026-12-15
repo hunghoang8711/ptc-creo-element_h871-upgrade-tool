@@ -1974,6 +1974,97 @@
 ;;; STAGE 03 - SOURCE MERGED WITHOUT FUNCTIONAL CHANGES
 ;;; ============================================================================
 
+;;; ---------------------------------------------------------------------------
+;;; Per-Part Note integration
+;;; Shared with Part Filter VER-03-PARTNOTE.
+;;; Notes are instance-level UDA values filed inside the Creo Modeling file.
+;;; ---------------------------------------------------------------------------
+
+(defvar *h871-pmc-sbr-note-attribute-name* "H871_PART_FILTER_NOTE")
+(defvar *h871-pmc-sbr-note-edit-part* nil)
+
+(defun h871-pmc-sbr-read-part-note (part)
+  (or
+    (sd-inq-item-attribute
+      part *h871-pmc-sbr-note-attribute-name*
+      :note :attachment :instance)
+    ""))
+
+(defun h871-pmc-sbr-write-part-note (part note)
+  (let ((attached
+          (member
+            *h871-pmc-sbr-note-attribute-name*
+            (sd-inq-item-attributes part :attachment :instance)
+            :test #'string=)))
+    (if attached
+        (sd-mod-item-attribute
+          part *h871-pmc-sbr-note-attribute-name*
+          :attachment :instance :filing :sd-file
+          :values (list :note note))
+      (sd-attach-item-attribute
+        part *h871-pmc-sbr-note-attribute-name*
+        :attachment :instance :filing :sd-file
+        :values (list :note note)))
+    (equal note (h871-pmc-sbr-read-part-note part))))
+
+(defun h871-pmc-sbr-col-status (node browser-name)
+  (declare (ignore browser-name))
+  (let* ((data (h871-pmc-sbr-row-data node))
+         (status (getf data :status))
+         (part (getf data :part)))
+    (if (and (equal (getf data :row-type) "PART") part)
+        (let ((note (h871-pmc-sbr-read-part-note part)))
+          (if (> (length note) 0)
+              (if status (format nil "~A | ~A" status note) note)
+            status))
+      status)))
+
+(defun h871-pmc-sbr-edit-selected-note ()
+  (let ((parts nil))
+    (dolist (node
+              (sd-query-browser
+                *h871-pmc-sbr-browser-name* :get-selected-objects))
+      (let* ((data (h871-pmc-sbr-row-data node))
+             (part (getf data :part)))
+        (when (and (equal (getf data :row-type) "PART") part)
+          (push part parts))))
+    (setf parts (nreverse parts))
+    (cond
+      ((null parts)
+       (sd-display-message
+         "H871 PMC: Select one Part row before choosing Edit Part Note."))
+      ((cdr parts)
+       (sd-display-message
+         "H871 PMC: Edit Part Note supports one Part at a time. Select exactly one Part row."))
+      (t
+       (setf *h871-pmc-sbr-note-edit-part* (car parts))
+       ;; Queue the interactive editor after the native Browser callback returns.
+       (sd-put-buffer "h871_pmc_sbr_note_editor")))))
+
+(sd-defdialog 'h871_pmc_sbr_note_editor
+  :dialog-title "H871 PMC - EDIT PART NOTE"
+  :after-initialization
+    '(setq NOTE
+       (h871-pmc-sbr-read-part-note *h871-pmc-sbr-note-edit-part*))
+  :variables
+  '((NOTE
+      :value-type :string
+      :title "Part Note"
+      :initial-value ""))
+  :ok-action
+  '(progn
+     (if (and *h871-pmc-sbr-note-edit-part*
+              (h871-pmc-sbr-write-part-note
+                *h871-pmc-sbr-note-edit-part* NOTE))
+         (progn
+           (sd-display-message "H871 PMC: Part Note saved to the Modeling file.")
+           ;; Rebuild the existing result view using the same calculated model.
+           ;; No mass recalculation or CAD property changes are performed.
+           (when *h871-pmc-sbr-model*
+             (h871-pmc-sbr-build-display-rows *h871-pmc-sbr-model*)
+             (h871-pmc-sbr-open-browser)))
+       (sd-display-error "H871 PMC: Could not save the Part Note."))))
+
 (defun h871-pmc-sbr-open-browser ()
   ;; Recreate the same Stage 02 Browser, extending only its native menu.
   (ignore-errors
@@ -2020,6 +2111,9 @@
           ( "other-list"
             :label "List Other Items"
             :push "H871_PMC_OTHER_LIST")
+          ( "edit-part-note"
+            :label "Edit Part Note (select one Part)"
+            :push "H871_PMC_SBR_EDIT_SELECTED_NOTE")
           ( "refresh-results"
             :label "Refresh Results"
             :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH"))
@@ -2040,6 +2134,9 @@
                ( "other-list"
                  :label "List Other Items"
                  :push "H871_PMC_OTHER_LIST")
+               ( "edit-part-note"
+                 :label "Edit Part Note (select one Part)"
+                 :push "H871_PMC_SBR_EDIT_SELECTED_NOTE")
                ( "refresh-results"
                  :label "Refresh Results (reselect Assembly)"
                  :push "H871_PMC_ASSEMBLY_RESULTS_REFRESH")))))
@@ -2080,6 +2177,14 @@
       (sd-browser-exec-cmd
         *h871-pmc-sbr-browser-name* :change-table-root root t)))
   t)
+
+(sd-defdialog 'h871_pmc_sbr_edit_selected_note
+  :dialog-title "H871 PMC - Edit Selected Part Note"
+  :variables nil
+  :ok-action
+    '(progn
+       (h871-pmc-sbr-edit-selected-note)
+       (sd-return-from-ok-action)))
 
 ;;; The Stage 02 runner calls H871-PMC-SBR-OPEN-BROWSER dynamically.
 ;;; Loading this file after Stage 02 adds the menu while retaining Stage 02 scanning.
