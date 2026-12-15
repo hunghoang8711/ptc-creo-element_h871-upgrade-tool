@@ -307,3 +307,12 @@
 - Reviewed RC01 Stage 05: the validation message is expected when item is blank, quantity is not a positive integer, unit mass is invalid/negative, or note is not a string. The validation logic itself remains unchanged.
 - Changed Stage 03 Browser menu `:push` actions from direct function calls to command-buffer strings for ADD, EDIT, DELETE, LIST and Refresh. This is intended to avoid launching nested interactive `sd-defdialog` commands synchronously inside the Browser popup callback.
 - Static source validation passed. Runtime validation of the command-buffer invocation and dialog cancel behavior is pending. RC01 and Stage 02 remain unchanged.
+
+
+## 2026-12-15 – Stage 03 ADD runtime PASS
+
+- User successfully added an Other row from the Stage 03 Browser menu.
+- Modeling returned: `Other row added. ID 1; total 0.123000 kg.`
+- Database path: `C:/Users/TKG0106/H871_PMC_OTHER_MASS_DB.lsp`.
+- This validates the queued command invocation, ADD dialog, RC01 validation and database write path in the test environment.
+- Next: run LIST to confirm the saved row, then Refresh and verify Other = 0.123000 kg and Assembly Total = 98.760296 kg. Continue EDIT/DELETE and verify return to the baseline 98.637296 kg.
