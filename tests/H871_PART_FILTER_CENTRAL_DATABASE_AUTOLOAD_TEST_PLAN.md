@@ -4,62 +4,54 @@ Target: PTC Creo Elements/Direct Modeling 18.1
 Branch: `feature/part-filter-central-engine-autoload`  
 Candidate: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp`
 
-## Manual test setup – Engine auto-initializes CSV
+## Intended sd_customize setup and runtime behavior
 
-The agreed local folder layout is:
-
-```text
-C:/Users/TKG0106/Downloads/H871-TOOL/
-  01_CENTRAL-DATABASE/
-    H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp
-    H871_CENTRAL_DATABASE.csv
-  H871-PART-FILTER/
-    H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp
-```
-
-The updated Engine now resolves `H871_CENTRAL_DATABASE.csv` beside its own loaded Lisp file and attempts one validation/cache initialization automatically during LOAD.
-
-For the next runtime test, load only the Engine:
+For deployment, `sd_customize` loads both Lisp modules and configures the shared CSV path. It does not need to reload the CSV at startup.
 
 ```lisp
-(load "C:/Users/TKG0106/Downloads/H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
+;; H871-TOOL ROOT
+(defparameter cl-user::*h871-tool-root*
+  "C:/Users/TKG0106/Downloads/H871-TOOL/")
+
+;; 1. Load Central Database Engine (defines API and commands only)
+(load (concatenate 'string cl-user::*h871-tool-root*
+  "01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp"))
+
+;; 2. Configure the one shared CSV path
+(setf cl-user::*h871-db-csv-path*
+  (pathname (concatenate 'string cl-user::*h871-tool-root*
+    "01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv")))
+
+;; 3. Load Part Filter (does not reload the CSV during LOAD)
+(load (concatenate 'string cl-user::*h871-tool-root*
+  "H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp"))
 ```
 
-Then run:
+Runtime behavior:
+- Starting Modeling loads the Engine and Part Filter definitions through `sd_customize`; it does not read the CSV yet.
+- Each invocation of `H871_PART_FILTER_VER_03_DB` calls `H871_DB_RELOAD` once in the dialog precondition, validates the latest CSV, and replaces the cache only when valid.
+- If the CSV is missing/invalid, the Part Filter dialog is blocked.
+- Re-running Filter inside an already-open dialog does not trigger another database reload.
+- `H871_DB_CHECK`, `H871_DB_RELOAD`, and `H871_DB_STATUS` remain available for manual administration.
 
-```lisp
-(cl-user::h871-db-status)
-```
-
-Expected:
-- Status: `VALID`
-- CSV path: the CSV beside the loaded Engine in `01_CENTRAL-DATABASE`
-- Process / Material / generated combination counts match the current CSV.
-- No manual `setf *h871-db-csv-path*` or `H871_DB_RELOAD` is needed for normal startup.
-
-Only after this passes, load Part Filter:
-
-```lisp
-(load "C:/Users/TKG0106/Downloads/H871-TOOL/H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp")
-```
-
-Then open `H871_PART_FILTER_VER_03_DB`.
-
-Use `H871_DB_RELOAD` only after editing/replacing the CSV during the same Modeling session, or after correcting a missing/invalid CSV. Do not reload for each Part Filter run.
+For the immediate runtime test, the same sequence can be entered manually in the command line; no `sd_customize` edit is required yet.
 
 ## Acceptance tests
 
-### PF-INIT-01 – Automatic Engine initialization
-1. Load the Engine Lisp file once.
-2. Run `H871_DB_STATUS`.
+### PF-LIFE-01 – Engine and Part Filter module loading
+1. Load Engine Lisp.
+2. Set `*h871-db-csv-path*` to the shared CSV path.
+3. Load Part Filter Lisp.
+4. Run `H871_DB_STATUS` before invoking Part Filter; cache may still be `NOT LOADED`.
 
-Expected: automatic CSV initialization reports `VALID`, with counts matching the current CSV and the CSV path beside the Engine.
+Expected: both modules load without trying to read CSV during LOAD.
 
-### PF-INIT-02 – Manual Part Filter load
-1. After PF-MAN-01 passes, load the Part Filter candidate manually.
-2. Run `H871_PART_FILTER_VER_03_DB`.
+### PF-LIFE-02 – Reload on command invocation
+1. Invoke `H871_PART_FILTER_VER_03_DB`.
+2. Confirm the dialog precondition reloads the CSV and the dialog opens with current dynamic selectors.
+3. Change the CSV while Modeling remains open, then invoke Part Filter again.
 
-Expected: the dialog opens and its selectors are populated from the Engine cache.
+Expected: each new command invocation reads the latest CSV once; invalid CSV blocks the dialog and does not replace the last valid cache.
 
 ### PF-MAN-03 – Engine status
 Run `H871_DB_STATUS`.
@@ -121,4 +113,4 @@ Repeat the established Part Filter checks:
 
 ## Runtime status
 
-The revised Engine auto-initialization is statically checked but not yet tested in the user's Modeling 18.1 session. `sd_customize` auto-load remains deferred. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
+The revised lifecycle (module LOAD through sd_customize; CSV reload on Part Filter command invocation) is statically checked but not yet tested in the user's Modeling 18.1 session. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
