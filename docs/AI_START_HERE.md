@@ -5,7 +5,7 @@ This is the mandatory handover entry point for any new ChatGPT conversation or d
 **Repository:** `hunghoang8711/ptc-creo-element_h871-upgrade-tool`  
 **Canonical branch:** `main`  
 **Target CAD application:** PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)  
-**Last consolidated:** 2026-12-05
+**Last consolidated:** 2026-12-16
 
 ## 1. Mandatory start-up procedure
 
@@ -40,7 +40,7 @@ This is the mandatory handover entry point for any new ChatGPT conversation or d
 - Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03.lsp` unchanged.
 - Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE.lsp` as its own Part Note baseline.
 - Preserve `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` as the Part Note / All Pages baseline.
-- Keep `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp` as a separate Filter All derivative; do not silently merge it into the baseline.
+- Canonical Part Filter baseline (user-confirmed on 2026-12-16): `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`. This is the latest user-supplied Filter All source and supersedes the older PartNote/AllPages-only source as the active baseline. Preserve it unchanged; use a separate feature-branch draft for Central Database integration.
 - Keep the native Browser rebuild separate from the UICT/internal-tab implementation.
 - Rejected ver-04/ver-05/ver-06/ver-07 implementations are historical experiments; retain their reusable lessons in the experiment history, not as new canonical versions.
 
@@ -73,13 +73,14 @@ Material convention → Density Base:
 
 Historical API values can be 1000× the displayed Part Properties values. In the relevant Part Filter source, `*h871-pf-v03-density-api-multiplier*` defaults to 1000.0; use 1.0 only on a workstation where API values match the displayed values. This normalization applies to Density codes, not geometry Volume.
 
-### Current tested derivative
+### Current canonical baseline
 
-- Active Filter All derivative: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`.
+- Canonical Filter All source: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`.
+- User supplied this exact source as the latest standard on 2026-12-16. GitHub `main` contains a byte-for-byte matching source (blob SHA `03a4a3514e59a9f706719cc6f6dc280097e7ac10`).
 - User-confirmed in Modeling 18.1: Filter All works.
 - User-confirmed: Results reset/lifecycle correction works when filtering a new Assembly after closing Results; the prior `The previous Results tab control still exists` failure is resolved in the tested workflow.
 - The reset scans/reports the current Assembly, destroys the parent Results Dialog Shell and old per-page Logical Tables, then rebuilds pages for the current run.
-- Preserve the canonical `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp`; keep the Filter All derivative separate.
+- Keep the older `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` as a historical baseline; do not use it as the current starting point.
 - Select All Pages was user-confirmed previously. Do not infer that Clear All Pages, Apply All Pages, no-match behavior, or all selection/Apply/Part Note regression cases have also passed unless separately confirmed.
 - The native Browser rebuild remains a separate incomplete research path: only Part Name was reported visible despite four column definitions. Do not resume speculative lifecycle changes without targeted diagnostics.
 
@@ -213,3 +214,13 @@ The initial density values preserve the four approved PMC V1.0 references (A6061
 
 Before Phase 02, confirm that all 36 Process–Material pairs are intended to remain valid and that the four carried-forward density approvals are still the intended master values.
 
+
+
+### Central Database integration – Phase 03 (2026-12-16)
+
+- The Phase 02 Central Database Engine was user-tested in Modeling 18.1: `H871_DB_CHECK`, `H871_DB_RELOAD`, and `H871_DB_STATUS` returned VALID with 4 Processes, 9 Materials and 36 generated combinations.
+- A separate branch, `feature/part-filter-filter-all-central-db-phase03`, contains the integration draft based on the canonical Filter All source.
+- Candidate command: `H871_PART_FILTER_VER_03_DB`.
+- Candidate source: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`.
+- The branch includes the Phase 02 Engine and v1.1.0 CSV. It dynamically populates Process/Material ranges and obtains Filter All pairs from Engine-generated active combinations.
+- Static checks pass; Modeling 18.1 integration runtime tests are pending. Do not promote or overwrite the canonical source until the dedicated Phase 03 test plan passes.
