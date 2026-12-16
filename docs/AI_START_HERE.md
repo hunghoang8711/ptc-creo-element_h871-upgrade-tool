@@ -250,3 +250,16 @@ This section is the current authoritative status and supersedes earlier Phase 02
 5. Run the Part Filter command; its precondition validates/reloads and fails closed on invalid database state.
 
 Keep the Engine filename unchanged until the local Customize LOAD path is deliberately updated and tested.
+
+
+## H871 Part Mass Calculator V1.1 Central Database integration – 2026-12-16
+
+- V1.0 remains unchanged as rollback baseline.
+- V1.1 source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`.
+- V1.1 consumes Process, Material, generated combinations and density approval metadata from the shared Central Database Engine used by Part Filter.
+- Every Assembly calculation and Results Browser refresh silently reloads/validates the CSV. Missing Engine or invalid CSV blocks execution; no hardcoded/local density fallback.
+- Four approved metals remain 2700/7930/7930/7850 kg/m³; POM/Bakelit/MC/MIKA/PU remain PENDING.
+- Other/manual mass DB remains separate and unchanged.
+- Legacy PMC density DB is preserved but V1.1 no longer reads/writes it. Density setup points to Central CSV; local Stage 08 approval is disabled.
+- Runtime test plan: `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.
+- Source integration is not yet Modeling 18.1 runtime accepted. Do not replace deployed V1.0 until runtime tests pass.

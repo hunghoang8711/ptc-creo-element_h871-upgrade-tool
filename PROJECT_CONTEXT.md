@@ -283,3 +283,19 @@ This section supersedes older Central Database Phase 02/03 pending statements.
 - Deployment order: one root path in `sd_customize`; load Engine; configure `*h871-db-csv-path*`; load Part Filter consumer. Keep Engine filename PHASE02_DRAFT until local Customize is deliberately updated and tested.
 - Diagnostic Lisp and non-selected drafts are archived under `draft/`; written test plans remain in `tests/`.
 - Full procedure: `docs/CENTRAL_DATABASE_PART_FILTER_INTEGRATION.md`.
+
+
+---
+
+## H871 Part Mass Calculator – V1.1 Central Database integration (2026-12-16)
+
+V1.0 remains unchanged. New integration source:
+`src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`.
+
+V1.1 uses the shared Engine already used by Part Filter: active Process catalog, active Material catalog, generated Process × Material combinations, and physical density value/approval/source/reference metadata. Before each Assembly calculation / Results Browser refresh, V1.1 silently calls Engine RELOAD. It fails closed if the Engine is not loaded/configured or CSV validation is not VALID. It never falls back to the former hardcoded catalogs or legacy PMC density LISP DB.
+
+Density calculation requires an active Material with `DENSITY_STATUS=APPROVED`, positive numeric kg/m³ and USER/REFERENCE source. PENDING materials remain classified but contribute no automatic mass. The Other/manual mass DB remains independent and unchanged.
+
+Legacy `H871_PMC_MATERIAL_DENSITY_DB.lsp` is preserved on disk but is no longer read or written by V1.1. The old local density approval command is disabled; update the shared CSV under change control, then CHECK/RELOAD. V1.0 remains the rollback release.
+
+**Evidence boundary:** source integration and static checks only; Modeling 18.1 runtime acceptance is pending. Follow `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.

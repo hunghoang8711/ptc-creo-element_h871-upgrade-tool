@@ -303,3 +303,40 @@ Reference Assembly after an additional Part was mapped:
 4. Click **Export CSV**, choose the destination and verify the file in Excel/WPS; test overwrite confirmation.
 
 Official source: [H871_PART_MASS_CALCULATOR_V1_0.lsp](release/H871_PART_MASS_CALCULATOR_V1_0.lsp).
+
+
+---
+
+## 11. Official release V1.1 – shared Central Database integration
+
+**Release source:** `release/H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`  
+**Base:** Official V1.0, preserved unchanged  
+**Target:** Creo Elements/Direct Modeling 18.1  
+**Status:** Source integration prepared; Modeling 18.1 runtime acceptance required.
+
+### Architecture
+
+V1.1 uses the same Central Database Engine and CSV as Part Filter. It does not maintain its own Process or Material master catalog.
+
+- Process labels and active Process codes come from `h871-db-processes`.
+- Material labels, active Material codes, physical density, approval status, source and reference come from `h871-db-materials`.
+- A Part is mapped only when its normalized Density Instance AND Density Base pair exists in the Engine-generated active combinations.
+- Only records with `DENSITY_STATUS=APPROVED`, a positive numeric density, an active flag and a USER/REFERENCE source are eligible for mass calculation.
+- PENDING density remains a recognized classification Material but produces `DENSITY_MISSING` for mass calculation.
+- Every Assembly calculation and Results Browser refresh silently reloads/validates the CSV before reading catalogs. Invalid data cannot replace the last valid Engine cache; V1.1 fails closed when status is not VALID.
+- The user's Other/manual mass database is unchanged.
+
+### Deployment contract
+
+The current `sd_customize` configuration must load the shared Engine before V1.1 and set `*h871-db-csv-path*` to the same `01-CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv` used by Part Filter.
+
+1. LOAD the Central Database Engine (existing shared setup).
+2. Configure the shared CSV path.
+3. LOAD `H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`.
+4. Run `H871_PART_MASS_CALCULATOR`.
+
+No separate PMC physical-density DB is needed by V1.1. The old `H871_PMC_MATERIAL_DENSITY_DB.lsp`, if present, is preserved but is no longer read or written by V1.1. Density Setup directs users to the shared CSV. The old Stage 08 approval action is disabled to prevent edits to a disconnected legacy DB. Update approved density values in the shared CSV, validate with `H871_DB_CHECK`, then reload.
+
+### Runtime acceptance requirements
+
+See `release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`. Verify clean-session load order, auto-refresh, 4/9/36 catalogs, approved and pending densities, fail-closed behavior, Other CRUD/persistence, Part Note, Results Browser and CSV export. V1.0 remains the rollback release. Do not delete or overwrite existing local data files during deployment.

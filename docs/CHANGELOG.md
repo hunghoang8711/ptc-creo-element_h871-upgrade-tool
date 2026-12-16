@@ -152,3 +152,15 @@
 - Moved obsolete diagnostic/test Lisp and non-selected bootstrap/Central Database drafts into `draft/`; written test plans remain in `tests/`.
 - Added the Central Database / Part Filter integration handover and refreshed AI start, database and lessons documentation.
 - Merged feature history into `main` with a two-parent merge commit, retaining the main-only commit history.
+
+
+## 2026-12-16 – H871 Part Mass Calculator V1.1 Central Database integration
+
+- Created a separate V1.1 release derivative from official V1.0; V1.0 remains unchanged.
+- Active Process/Material lookup and exact generated pairs now come from the shared Central Database Engine.
+- Every Assembly calculation and Results Browser refresh silently reloads and validates the shared CSV.
+- Physical density is used only when CSV status is APPROVED, value is positive, record is active and source is USER/REFERENCE.
+- PENDING materials remain classifiable but are excluded from automatic mass calculation.
+- Legacy PMC density DB is preserved but disconnected from V1.1; local density approval write command is disabled to prevent divergence.
+- Other/manual mass database and V1.0 UI/report/Part Note/CSV Export source sections are retained.
+- Added the V1.1 Modeling 18.1 runtime acceptance plan. Runtime acceptance remains pending.
