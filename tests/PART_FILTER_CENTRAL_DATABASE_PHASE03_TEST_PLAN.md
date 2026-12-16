@@ -153,6 +153,8 @@ Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Ma
    `(setf *h871-db-csv-path* (merge-pathnames *h871-db-csv-filename* (user-homedir-pathname)))`
    Then run `H871_DB_RELOAD`; expected official state: VALID, 4 Processes, 9 Materials, 36 combinations.
 
+**Observed runtime result – PARTIAL PASS (2026-12-16):** User ran `H871_DB_RELOAD` against the deliberately invalid CSV. Engine reported `Status: INVALID`, 4 parsed Processes, 10 parsed Materials, and 0 generated combinations for the invalid attempt. `H871_DB_STATUS` then reported `INVALID - CACHE NOT REPLACED`, Database Version 1.1.0, last valid CSV path `C:/Users/TKG0106/H871_CENTRAL_DATABASE_TEST.csv`, and retained in-memory counts of 4 Processes, 10 Materials, 40 combinations. This confirms invalid reload does not replace the previous valid cache. Still required: run the Part Filter command while status is invalid and confirm it is blocked; then reload the valid Copper test CSV and confirm recovery.
+
 **Acceptance:** PF-06 passes only if the invalid reload changes the status to INVALID, preserves the previous valid cache contents, blocks Part Filter, and a subsequent valid reload restores normal operation.
 
 ### PF-07 – Results and selection regression
