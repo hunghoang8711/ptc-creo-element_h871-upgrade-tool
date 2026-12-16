@@ -286,33 +286,33 @@
         (values nil nil nil nil nil
           (list (format nil "Database file not found: ~A"
                   (namestring *h871-db-csv-path*))))))
-    (handler-case
-      (with-open-file (stream *h871-db-csv-path* :direction :input)
-        (loop for line = (read-line stream nil nil)
-              while line do
-          (incf line-number)
+    ;; Creo Modeling 18.1 compatibility: avoid HANDLER-CASE, which is
+    ;; unavailable in this runtime. File existence is checked above; native
+    ;; file I/O errors are allowed to surface with the runtime's own message.
+    (with-open-file (stream *h871-db-csv-path* :direction :input)
+      (loop for line = (read-line stream nil nil)
+            while line do
+        (incf line-number)
+        (when (and (> (length line) 0)
+                   (char= (char line (- (length line) 1)) (code-char 13)))
+          (setf line (subseq line 0 (- (length line) 1))))
+        (when (= line-number 1)
           (when (and (> (length line) 0)
-                     (char= (char line (- (length line) 1)) (code-char 13)))
-            (setf line (subseq line 0 (- (length line) 1))))
-          (when (= line-number 1)
-            (when (and (> (length line) 0)
-                       (= (char-code (char line 0)) 65279))
-              (setf line (subseq line 1))))
-          (multiple-value-bind (fields parse-error)
-              (h871-db-csv-parse-line line)
-            (if parse-error
-                (push (format nil "Line ~D: ~A" line-number parse-error) errors)
-              (if (= line-number 1)
-                  (unless (equal fields *h871-db-expected-header*)
-                    (push "CSV header does not exactly match schema v1.0." errors))
-                (progn
-                  (unless (= (length fields) 16)
-                    (push (format nil "Line ~D has ~D columns; expected 16."
-                            line-number (length fields)) errors))
-                  (when (= (length fields) 16)
-                    (push fields records))))))))
-      (error (condition)
-        (push (format nil "File read error: ~A" condition) errors)))
+                     (= (char-code (char line 0)) 65279))
+            (setf line (subseq line 1))))
+        (multiple-value-bind (fields parse-error)
+            (h871-db-csv-parse-line line)
+          (if parse-error
+              (push (format nil "Line ~D: ~A" line-number parse-error) errors)
+            (if (= line-number 1)
+                (unless (equal fields *h871-db-expected-header*)
+                  (push "CSV header does not exactly match schema v1.0." errors))
+              (progn
+                (unless (= (length fields) 16)
+                  (push (format nil "Line ~D has ~D columns; expected 16."
+                          line-number (length fields)) errors))
+                (when (= (length fields) 16)
+                  (push fields records)))))))
     (if errors
         (values nil nil nil nil nil (nreverse errors))
       (h871-db-validate-records (nreverse records)))))
