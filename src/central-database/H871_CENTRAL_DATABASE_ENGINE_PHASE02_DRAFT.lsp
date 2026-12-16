@@ -292,7 +292,7 @@
               while line do
           (incf line-number)
           (when (and (> (length line) 0)
-                     (char= (char line (- (length line) 1)) #\\Return))
+                     (char= (char line (- (length line) 1)) #\Return))
             (setf line (subseq line 0 (- (length line) 1))))
           (when (= line-number 1)
             (when (and (> (length line) 0)
