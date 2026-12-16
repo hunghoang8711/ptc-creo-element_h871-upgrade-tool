@@ -25,7 +25,8 @@ This package exposes the existing H871 Part Filter Lisp dialog as a native user-
 ## Files
 
 - `H871_AVAILABLE_COMMANDS_SNIPPET.cmd` – Available Command syntax reference. This is **not** a Lisp file; do not use Lisp `(load ...)` on it.
-- `tools/Generate-H871Icon.ps1` – creates the 32×32 BMP icon in the personal Modeling customization directory.
+- `tools/Generate-H871Icon.ps1` – creates the 32×32 Part Filter BMP icon in the personal Modeling customization directory.
+- `tools/Generate-H871MassCalculatorIcon.ps1` – creates the 32×32 Mass Calculator BMP icon (`H871/part_mass_calculator`).
 - `INSTALL_AND_TEST.md` – detailed step-by-step installation, Customize command registration, Ribbon placement and runtime verification guide.
 
 ## Important runtime boundary
