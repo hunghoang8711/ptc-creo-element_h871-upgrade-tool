@@ -340,3 +340,41 @@ No separate PMC physical-density DB is needed by V1.1. The old `H871_PMC_MATERIA
 ### Runtime acceptance requirements
 
 See `release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`. Verify clean-session load order, auto-refresh, 4/9/36 catalogs, approved and pending densities, fail-closed behavior, Other CRUD/persistence, Part Note, Results Browser and CSV export. V1.0 remains the rollback release. Do not delete or overwrite existing local data files during deployment.
+
+
+---
+
+## 12. Official release V1.2 – local H871-TOOL data storage
+
+**Release source:** `release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp`  
+**Base:** V1.1 Central Database integration; V1.0 and V1.1 remain unchanged rollback sources.  
+**Target:** Creo Elements/Direct Modeling 18.1  
+**Status:** Source prepared; runtime path and persistence acceptance pending.
+
+### Storage layout
+
+V1.2 captures the directory of the loaded calculator LISP file and stores default data relative to that installation folder. It does not silently fall back to the Windows user Home directory.
+
+- Beside the calculator LISP: Stage 04/06 reports, density audit/diagnostic reports and default CSV export.
+- `OTHER MASS DATA/`: `H871_PMC_OTHER_MASS_DB.lsp`, Other report and pre-CLEAR backups.
+- The Other data directory is created automatically when first needed.
+- If the LISP load directory cannot be determined, the tool stops with an explicit error rather than writing to an unexpected location.
+- User-selected custom CSV destinations remain supported; the save dialog now starts in the calculator folder.
+
+### Deployment
+
+1. Keep V1.1 and existing data files as rollback; do not load V1.1 and V1.2 together.
+2. Place V1.2 in the deployed Mass Calculator folder under H871-TOOL.
+3. LOAD V1.2 from that installed location (not from a temporary Downloads folder).
+4. Run `H871_PART_MASS_CALCULATOR`; verify Stage 06 report is beside the LISP.
+5. Run `H871_PMC_OTHER_SETUP`; verify the folder `OTHER MASS DATA` is created beside the LISP and the database is created inside it.
+6. Add a disposable Other row, LIST it, reload the LISP and LIST again to confirm persistence.
+7. Open Results Browser and export CSV without choosing a custom location; verify the default CSV is beside the LISP. Also test custom save location.
+
+### Migration safety
+
+V1.2 does not delete, move or overwrite the former Home-directory files. Existing Other database content must be copied manually into the new `OTHER MASS DATA/H871_PMC_OTHER_MASS_DB.lsp` only after backup and path verification. Do not run setup over an existing file. The user's current Other DB was recreated empty after the earlier deletion; V1.2 does not restore the lost row automatically.
+
+### Acceptance boundary
+
+Static source checks do not prove Windows path creation or Creo Modeling 18.1 runtime behavior. User confirmation is required for directory creation, ADD/LIST/EDIT/DELETE/CLEAR, persistence, Stage 06 report path, Results Browser CSV default path and custom CSV save path.
