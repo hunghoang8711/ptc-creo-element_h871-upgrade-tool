@@ -161,6 +161,10 @@ Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Ma
 
 ### PF-07 – Results and selection regression
 
+**Observed runtime result – PARTIAL PASS / APPLY DEFECT (2026-12-16):** User confirms PF-07 items 1–5 work normally: one Results window/tabs, correct tab content, Part Note, page-local Select All/Clear Selection, and cross-page Select All/Clear All Pages. Apply on a selected row, Double-click, and Apply All Pages all fail with `H871: Select one or more Part rows before Apply.`; no Part is selected in the Modeling environment. This indicates the current Apply path is not successfully extracting the selected Part objects from the Display Table selection result. Do not mark PF-07 complete or promote the candidate. Collect the runtime trace before changing the selection API parsing or native Apply bridge.
+
+
+
 Verify:
 
 - One Results window with internal tabs.
