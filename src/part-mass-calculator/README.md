@@ -344,7 +344,7 @@ See `release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`. Verify clean-session load orde
 
 ---
 
-## 12. Official release V1.2 – local H871-TOOL data storage
+## 12. Superseded V1.2 local-storage experiment (not the selected release)
 
 **Release source:** `release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp`  
 **Base:** V1.1 Central Database integration; V1.0 and V1.1 remain unchanged rollback sources.  
