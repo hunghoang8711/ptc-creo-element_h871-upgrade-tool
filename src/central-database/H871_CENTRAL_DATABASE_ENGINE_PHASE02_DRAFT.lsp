@@ -354,16 +354,22 @@
       (format stream "~%No CAD model properties were read or modified.~%"))
     report-path))
 
-(defun h871-db-check (&optional (replace-cache nil))
-  (multiple-value-bind (valid processes materials version schema errors)
+(defun h871-db-check
+    (&optional (replace-cache nil) (show-message t))
+  (multiple-value-bind
+      (valid processes materials version schema errors)
       (h871-db-read-file)
     (let* ((combinations
-             (if valid (h871-db-build-combinations processes materials) nil))
+             (if valid
+                 (h871-db-build-combinations processes materials)
+               nil))
            (status (if valid "VALID" "INVALID"))
-           (report (h871-db-write-report status errors
-                     processes materials combinations version schema)))
-      ;; Cache replacement is transactional: globals change only after the
-      ;; complete file has passed all validation checks.
+           (report
+             (h871-db-write-report
+               status errors processes materials
+               combinations version schema)))
+
+      ;; Transactional cache replacement
       (when (and valid replace-cache)
         (setf *h871-db-process-records* processes
               *h871-db-material-records* materials
@@ -372,18 +378,33 @@
               *h871-db-schema-version* schema
               *h871-db-loaded-path* *h871-db-csv-path*
               *h871-db-last-status* "VALID"))
-      (unless valid
-        (setf *h871-db-last-status* "INVALID - CACHE NOT REPLACED"))
-      (sd-display-message
-        (format nil
-          "H871 Central Database check complete.~%Status: ~A~%Processes: ~D~%Materials: ~D~%Generated combinations: ~D~%Report: ~A"
-          status (length processes) (length materials)
-          (length combinations) (namestring report)))
-      (values valid (length processes) (length materials)
-              (length combinations) report errors))))
 
-(defun h871-db-reload ()
-  (h871-db-check t))
+      (unless valid
+        (setf *h871-db-last-status*
+              "INVALID - CACHE NOT REPLACED"))
+
+      ;; Optional diagnostic message
+      (when show-message
+        (sd-display-message
+          (format nil
+            "H871 Central Database check complete.~%Status: ~A~%Processes: ~D~%Materials: ~D~%Generated combinations: ~D~%Report: ~A"
+            status
+            (length processes)
+            (length materials)
+            (length combinations)
+            (namestring report))))
+
+      (values valid
+              (length processes)
+              (length materials)
+              (length combinations)
+              report
+              errors))))
+
+(defun h871-db-reload (&optional (show-message nil))
+  ;; Default: silent reload
+  ;; Pass T to display diagnostic message
+  (h871-db-check t show-message))
 
 (defun h871-db-status ()
   (sd-display-message
