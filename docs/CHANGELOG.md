@@ -174,3 +174,14 @@
 - The Other data directory is created on demand. The new source contains no `user-homedir-pathname` references and does not silently fall back to the Windows user Home directory.
 - V1.2 does not migrate, delete or overwrite legacy Home-directory files. Runtime path and persistence tests are pending in Modeling 18.1.
 - Test plan: `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md`.
+
+## 2026-12-16 – Mass Calculator V1.2 self-initializing optional Other database
+
+- Added `H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`, based on V1.1; V1.0 and V1.1 remain unchanged.
+- Missing `H871_PMC_OTHER_MASS_DB.lsp` is now created as a valid empty database on first read. Stage 06 and Results Browser refresh share this read path and should continue with Other = 0 kg / 0 rows.
+- A one-time notice explains the automatic empty initialization and that deleted manual rows cannot be recovered.
+- Existing valid data is read without modification. An existing structurally invalid DB is not replaced.
+- Existing Windows user Home directory storage is retained. The earlier V1.2 local-data-storage derivative is not the selected release for this behavior.
+- Central Database Engine/CSV remains mandatory and fail-closed; CAD density and mass calculation logic are unchanged.
+- Added runtime test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
+- Static source verification completed; Modeling 18.1 runtime acceptance pending.
