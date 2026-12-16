@@ -161,7 +161,7 @@ Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Ma
 
 ### PF-07 – Results and selection regression
 
-**Observed runtime result – PARTIAL PASS / APPLY DEFECT (2026-12-16):** User confirms PF-07 items 1–5 work normally: one Results window/tabs, correct tab content, Part Note, page-local Select All/Clear Selection, and cross-page Select All/Clear All Pages. Apply on a selected row, Double-click, and Apply All Pages all fail with `H871: Select one or more Part rows before Apply.`; no Part is selected in the Modeling environment. This indicates the current Apply path is not successfully extracting the selected Part objects from the Display Table selection result. Do not mark PF-07 complete or promote the candidate. Collect the runtime trace before changing the selection API parsing or native Apply bridge.
+**Observed runtime result – PASS (2026-12-16):** User confirms PF-07 now works normally after the Apply command-name correction. The root cause was a mismatch between the registered Dialog Generator command `h871_pf_db_v03_apply_action` and the command string queued by the callbacks (`H871_PF_V03_APPLY_ACTION`), which omitted `DB`. Both automatic queue call sites were corrected to `H871_PF_DB_V03_APPLY_ACTION` in the Phase 03 draft Lisp (commit `3280bf83b808b7cd7eca34bca221d6dec78b267e`). The user verified that manually entering the correctly named command opens the Apply dialog and selects Parts normally. The subsequent runtime trace confirms `APPLY/USER-ACTION-ENTER`, one Part passed to `APPLY/NATIVE-BEGIN`, one BrowserNode built, `APPLY/SELECTED-COUNT = 1`, `APPLY/SELECT-AND-EXECUTE-STATUS = :SUCCESS`, and `APPLY/USER-ACTION-RESULT = T`. After the source correction, the user confirmed automatic Apply works normally. PASS coverage includes single-row Apply, Double-click Apply, multiple selected Parts, Apply per page, and Apply All Pages. The previously passing Results window/tabs, Part Note, page-local Select All/Clear Selection, and cross-page Select All Pages/Clear All Pages remain confirmed PASS. PF-07 overall: PASS.
 
 
 
@@ -191,4 +191,4 @@ Static source validation is required before runtime:
 
 Static validation does not prove Creo Modeling 18.1 runtime compatibility. The exact `sd-set-range` behavior is documented in PTC Dialog Generator references for later releases, but must be confirmed in the user's Modeling 18.1 installation.
 
-Do not promote the candidate or overwrite the canonical Filter All source until PF-01 through PF-07 pass.
+Do not promote the candidate or overwrite the canonical Filter All source until PF-01 through PF-07 pass. PF-07 is now user-confirmed PASS; overall Phase 03 promotion remains gated by the status of all other test items and final review.
