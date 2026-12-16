@@ -265,7 +265,7 @@ Keep the Engine filename unchanged until the local Customize LOAD path is delibe
 - Source integration is not yet Modeling 18.1 runtime accepted. Do not replace deployed V1.0 until runtime tests pass.
 
 
-## Mass Calculator V1.2 – local storage
+## Superseded Mass Calculator V1.2 – local storage experiment (do not deploy for current acceptance)
 
 - Latest source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp`.
 - Data root is the folder containing the loaded calculator LISP file; deploy/load it from the final H871-TOOL Mass Calculator folder.
