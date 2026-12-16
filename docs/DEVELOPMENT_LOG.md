@@ -460,3 +460,13 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Captures the loaded LISP directory using `*load-truename*` during LOAD. Missing load location fails explicitly; no Home-directory fallback.
 - Main reports and default CSV path to the calculator folder. Other DB, Other report and CLEAR backup path to `OTHER MASS DATA/`.
 - Added V1.2 runtime test plan. Static review completed; Windows directory creation and Modeling 18.1 runtime acceptance remain pending.
+
+## 2026-12-16 – PMC V1.2 self-initializing Other database
+
+- Inspected V1.1 and V1.2 local-storage derivative. Confirmed both treated a missing Other DB as a fatal dependency in `h871-pmc-s05-read-db`; Stage 06 and Results Refresh both abort on that returned error.
+- Created a new V1.2 release derivative from V1.1 at `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`.
+- The shared Other DB read function now creates a valid empty DB only when the file is absent, then loads and validates it. Existing data is not overwritten. Existing invalid row structures return an error and are not auto-reset.
+- Because Stage 06 and Results Browser refresh both call this function, both paths receive the same missing-file recovery.
+- Kept the established Windows user Home directory storage. No default data-path relocation is included in this release.
+- V1.0/V1.1 and the earlier local-storage experiment are preserved.
+- Added `V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`. Static source verification completed; runtime acceptance remains pending.
