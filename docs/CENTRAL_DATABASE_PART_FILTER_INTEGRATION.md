@@ -68,3 +68,17 @@ The shared Central Database Engine also supplies the Mass Calculator V1.1 releas
 - V1.0 is preserved as rollback. See the V1.1 runtime test plan in the Mass Calculator release folder.
 
 V1.1 source integration is not runtime-accepted until the user completes the Modeling 18.1 test plan.
+
+
+## Mass Calculator consumer – V1.2 runtime confirmation (2026-12-16)
+
+This update supersedes the V1.1-only consumer note above for the selected V1.2 workflow.
+
+- Selected consumer: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`.
+- V1.2 is derived from the V1.1 shared Central Database integration and retains the same Engine/CSV dependency.
+- The user tested the Mass Calculator in Creo Elements/Direct Modeling 18.1 and confirmed that its data table updates according to the shared Central Database CSV. Evidence: E5 user-confirmed runtime PASS for table synchronization in the tested installation.
+- The user also confirmed V1.2 missing-Other-DB auto-initialization, Results Browser refresh, Other ADD/LIST, inclusion of the manual Other row in refreshed Results totals, and inclusion of Other mass in Stage 06.
+- The shared CSV remains the single source for Process, Material, generated active Process–Material combinations and approved physical-density metadata. PMC Other/manual mass remains a separate Home-directory database.
+- V1.0 and V1.1 source files remain unchanged rollback releases. The V1.2 local-storage experiment is not selected.
+
+**Remaining boundary:** Controlled CSV mutation/reload regression, invalid/missing CSV fail-closed tests, representative material coverage and Assembly edge cases are still open. Use a disposable CSV copy for refresh tests; do not edit the production master just to test synchronization.
