@@ -141,3 +141,14 @@
 - Carried forward the four approved PMC V1.0 physical-density values; retained five unresolved materials as blank/PENDING.
 - No Part Filter or Mass Calculator release source was modified. CSV parser/Engine and Creo 18.1 runtime validation remain Phase 02 work.
 
+
+## 2026-12-16 – Central Database / Part Filter integration release
+
+- Selected the feature-branch 9-material CSV as the repository master: v1.1.0/schema 1.1; 4 Processes, 9 Materials, 36 generated combinations.
+- User-confirmed Engine runtime in Modeling 18.1: CHECK, RELOAD and STATUS VALID with 4/9/36 counts.
+- Recorded silent-by-default reload and transactional cache replacement behavior.
+- Promoted the user-tested Part Filter integration source to `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`.
+- Preserved the non-DB Filter All baseline and versioned Part Filter sources unchanged.
+- Moved obsolete diagnostic/test Lisp and non-selected bootstrap/Central Database drafts into `draft/`; written test plans remain in `tests/`.
+- Added the Central Database / Part Filter integration handover and refreshed AI start, database and lessons documentation.
+- Merged feature history into `main` with a two-parent merge commit, retaining the main-only commit history.

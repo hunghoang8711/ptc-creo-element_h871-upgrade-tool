@@ -263,3 +263,23 @@ The source Stage files remain unchanged. Static integration scan: balanced paren
 ### Current immediate test
 
 Load RC01 alone, then run `H871_PART_MASS_CALCULATOR` on the previously tested Assembly. Verify the report and totals. Since the disposable CLEAR test left the Other DB empty, expect the Other subtotal to match its current saved DB (expected 0.0 kg unless rows have since been added). The known Assembly previously produced CAD subtotal 98.637295661 kg for 22 SS400 occurrences, 343 unmapped occurrences and INCOMPLETE status. Recheck rather than assume identical runtime output from the consolidated file.
+
+ 
+---
+
+# Authoritative Central Database / Part Filter state – 2026-12-16
+
+This section supersedes older Central Database Phase 02/03 pending statements.
+
+- Master CSV: `database/H871_CENTRAL_DATABASE.csv`, version 1.1.0 / schema 1.1.
+- Catalog: 4 active Processes × 9 active Materials = 36 generated combinations.
+- Process codes: CNC=1, KH=2, CG=3, COVER=4.
+- Material codes: A6061=6061, SUS201=201, SUS304=304, SS400=400, POM=10, Bakelit=20, MC=30, MIKA=40, PU=50.
+- Approved physical densities: A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m³. POM/Bakelit/MC/MIKA/PU remain blank/PENDING.
+- User confirmed Engine CHECK/RELOAD/STATUS are VALID in Modeling 18.1 with 4/9/36 counts.
+- User confirmed Central Database integration for Part Filter works in Modeling 18.1.
+- Release consumer: `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`.
+- Regression baseline: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`, unchanged.
+- Deployment order: one root path in `sd_customize`; load Engine; configure `*h871-db-csv-path*`; load Part Filter consumer. Keep Engine filename PHASE02_DRAFT until local Customize is deliberately updated and tested.
+- Diagnostic Lisp and non-selected drafts are archived under `draft/`; written test plans remain in `tests/`.
+- Full procedure: `docs/CENTRAL_DATABASE_PART_FILTER_INTEGRATION.md`.
