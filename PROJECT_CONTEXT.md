@@ -299,3 +299,8 @@ Density calculation requires an active Material with `DENSITY_STATUS=APPROVED`, 
 Legacy `H871_PMC_MATERIAL_DENSITY_DB.lsp` is preserved on disk but is no longer read or written by V1.1. The old local density approval command is disabled; update the shared CSV under change control, then CHECK/RELOAD. V1.0 remains the rollback release.
 
 **Evidence boundary:** source integration and static checks only; Modeling 18.1 runtime acceptance is pending. Follow `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.
+
+
+## Mass Calculator V1.2 local storage update
+
+V1.2 is a separate derivative of V1.1. It captures the directory of the loaded calculator LISP and routes default reports/CSV to that folder, while Other DB/report/pre-CLEAR backups go to `OTHER MASS DATA/`. It contains no Home-directory fallback. It does not migrate or delete former Home-directory data. Runtime acceptance pending; see `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md`. V1.0 and V1.1 remain rollback baselines.
