@@ -198,7 +198,7 @@ The Phase 03 candidate is developed separately from the canonical Filter All sou
 - Candidate: `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`
 - Command: `H871_PART_FILTER_VER_03_DB`
 - Branch: `feature/part-filter-filter-all-central-db-phase03`
-- Test plan: `docs/PART_FILTER_CENTRAL_DATABASE_PHASE03_TEST_PLAN.md`
+- Test plan: `tests/PART_FILTER_CENTRAL_DATABASE_PHASE03_TEST_PLAN.md`
 
 The candidate retains the canonical Filter All workflow and replaces only the Process/Material catalog source with the Central Database Engine. It also obtains the pair list from Engine-generated active combinations. The canonical source above remains unchanged and is the rollback baseline.
 
