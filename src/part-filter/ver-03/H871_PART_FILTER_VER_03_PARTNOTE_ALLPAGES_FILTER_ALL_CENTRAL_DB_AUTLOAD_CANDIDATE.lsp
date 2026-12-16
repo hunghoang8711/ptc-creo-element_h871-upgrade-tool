@@ -45,8 +45,9 @@
 ;; Engine package: CL-USER | Part Filter package: OLI
 ;; Catalog values and generated Process-Material combinations come only from
 ;; the validated Central Database cache. No hardcoded fallback is permitted.
-;; Initialization order: Engine LOAD -> configured CSV path -> H871_DB_RELOAD
-;; -> Part Filter LOAD. This file only consumes the validated Engine API.
+;; Initialization order: sd_customize LOADs Engine and this module and sets
+;; the shared CSV path. Each Part Filter command invocation reloads/validates
+;; the CSV before the dialog opens, then consumes the refreshed Engine cache.
 ;; ============================================================================
 (defun h871-pf-db-v03-db-ready-p ()
   (and
@@ -65,12 +66,22 @@
     (cl-user::h871-db-combinations)))
 
 (defun h871-pf-db-v03-db-precondition ()
-  (if (h871-pf-db-v03-db-ready-p)
-      :ok
+  ;; Refresh exactly once when the Part Filter command is invoked, not on
+  ;; every UI callback or every filter operation inside the open dialog.
+  ;; sd_customize must have loaded the Engine and configured the CSV path.
+  (if (not (fboundp 'cl-user::h871-db-reload))
+      (progn
+        (sd-display-error
+          "H871 Part Filter: Central Database Engine is not loaded. Part Filter was not started.")
+        :error)
     (progn
-      (sd-display-error
-        "H871 Part Filter: Central Database is not ready. Check that sd_customize loaded the Engine, configured the CSV path, and completed H871_DB_RELOAD with status VALID. Part Filter was not started.")
-      :error)))
+      (cl-user::h871-db-reload)
+      (if (h871-pf-db-v03-db-ready-p)
+          :ok
+        (progn
+          (sd-display-error
+            "H871 Part Filter: Central Database reload failed or CSV is invalid. Check the CSV path/data, then invoke Part Filter again.")
+          :error)))))
 
 (defun h871-pf-db-v03-process-codes ()
   (if (h871-pf-db-v03-db-ready-p)
@@ -1404,8 +1415,9 @@
        (sd-display-error "H871: Could not save the Part Note."))))
 
 ;; LOAD:
-;; First load Central Database Engine, set its CSV path and run H871_DB_RELOAD.
-;; Confirm H871_DB_STATUS is VALID, then load this Part Filter module.
+;; sd_customize loads the Central Database Engine, configures its CSV path,
+;; and loads this Part Filter module. No manual reload is needed at startup.
+;; Each invocation of H871_PART_FILTER_VER_03_DB reloads/validates the CSV once.
 ;; COMMAND:
 ;; H871_PART_FILTER_VER_03_DB
 ;;
