@@ -10,8 +10,9 @@
 ;; - Only populated pairs from the Assembly selected in the current run remain.
 ;;
 ;; Phase 03 Central Database integration candidate based on the user-supplied
-;; Filter All source. Central Database Engine is loaded by sd_customize before
-;; this module; this tool never loads or reloads the Engine itself.
+;; Filter All source. Central Database Engine and its CSV cache must be
+;; initialized before this module is loaded (manual LOAD during current tests);
+;; this tool never loads or reloads the Engine itself.
 ;; Filter All extension: adds ALL selectors for process/material and creates
 ;; result tabs only for mapped Density pairs that contain matching Parts.
 ;; The canonical Part Note / All Pages source remains unchanged.
@@ -44,8 +45,8 @@
 ;; Engine package: CL-USER | Part Filter package: OLI
 ;; Catalog values and generated Process-Material combinations come only from
 ;; the validated Central Database cache. No hardcoded fallback is permitted.
-;; Startup order: Engine LOAD -> configured CSV path -> H871_DB_RELOAD ->
-;; Part Filter LOAD. This file only consumes the already validated Engine API.
+;; Initialization order: Engine LOAD -> configured CSV path -> H871_DB_RELOAD
+;; -> Part Filter LOAD. This file only consumes the validated Engine API.
 ;; ============================================================================
 (defun h871-pf-db-v03-db-ready-p ()
   (and
@@ -1403,8 +1404,8 @@
        (sd-display-error "H871: Could not save the Part Note."))))
 
 ;; LOAD:
-;; Load Central Database Engine and run H871_DB_RELOAD from sd_customize first.
-;; Then load this Part Filter module.
+;; First load Central Database Engine, set its CSV path and run H871_DB_RELOAD.
+;; Confirm H871_DB_STATUS is VALID, then load this Part Filter module.
 ;; COMMAND:
 ;; H871_PART_FILTER_VER_03_DB
 ;;
@@ -1412,7 +1413,7 @@
 ;; 1. Search CNC + SUS304; expect a multi-column table in CNC-SUS304 tab.
 ;; 1a. Search ALL + SUS304; expect only populated process/SUS304 tabs.
 ;; 1b. Search CNC + ALL; expect only populated CNC/material tabs.
-;; 1c. Search ALL + ALL; expect only populated tabs from the 36 mapped pairs.
+;; 1c. Search ALL + ALL; expect only populated tabs from up to 40 generated pairs.
 ;; 2. Search KH + A6061; expect a second tab in the same Results window.
 ;; 3. Repeat CNC + SUS304; expect that page to refresh without duplication.
 ;; 4. Click individual rows and Ctrl/Shift-select multiple rows.
