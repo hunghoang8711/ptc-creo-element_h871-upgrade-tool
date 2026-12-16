@@ -280,19 +280,6 @@
       (h871-pf-db-v03-collect child matches requested-instance requested-base)))
   matches)
 
-(defun h871-pf-db-v03-process-label (process)
-  (or (let ((record (cl-user::h871-db-find-process process)))
-        (and record (getf record :name)))
-      (format nil "UNKNOWN-PROCESS-~A" process)))
-
-(defun h871-pf-db-v03-material-label (material)
-  (or (let ((record (cl-user::h871-db-find-material material)))
-        (and record (getf record :name)))
-      (format nil "UNKNOWN-MATERIAL-~A" material)))
-
-;; The label is presentation only. Search always uses numeric Density values:
-;; Density Instance = process code (e.g. 1), Density Base = material code (e.g. 304).
-;; Display convention is PROCESS-MATERIAL, e.g. CNC-SUS304.
 (defun h871-pf-db-v03-pair-label (instance base)
   (format nil "~A-~A"
     (h871-pf-db-v03-process-label instance)
@@ -303,18 +290,6 @@
 ;; -1 is reserved as the dialog sentinel for ALL; it is not a valid process
 ;; or material code in the established convention table.
 ;; ---------------------------------------------------------------------------
-
-(defun h871-pf-db-v03-process-codes ()
-  (if (h871-pf-db-v03-db-ready-p)
-      (mapcar (lambda (record) (getf record :code))
-        (cl-user::h871-db-processes))
-    nil))
-
-(defun h871-pf-db-v03-material-codes ()
-  (if (h871-pf-db-v03-db-ready-p)
-      (mapcar (lambda (record) (getf record :code))
-        (cl-user::h871-db-materials))
-    nil))
 
 (defun h871-pf-db-v03-filter-values (selected all-values)
   (if (and (numberp selected) (= selected -1))
