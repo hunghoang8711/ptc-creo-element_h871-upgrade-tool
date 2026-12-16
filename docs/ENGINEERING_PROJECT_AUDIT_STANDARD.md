@@ -135,3 +135,15 @@ Before closing a task, verify:
 - [ ] Known issues and regression tests are updated.
 - [ ] Old contradictory handover instructions are marked historical or superseded.
 - [ ] The next action is one concrete, testable step.
+
+
+## 7.1 Current PMC V1.2 shared-database evidence update – 2026-12-16
+
+This dated update supersedes only the relevant V1.2 runtime-pending statements in older acceptance snapshots.
+
+- Selected source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`; source blob SHA `154a1871d7488c17bdf45f192e54ef04cecad437`.
+- User-confirmed in Creo Elements/Direct Modeling 18.1: Mass Calculator table updates according to the shared Central Database CSV. Evidence E5 for table synchronization in the tested installation.
+- Also user-confirmed: missing optional Other DB auto-initialization; Results Browser refresh; Other ADD/LIST; manual Other item inclusion in refreshed Results Browser totals; Stage 06 inclusion of Other mass.
+- Data ownership: shared Engine/CSV owns Process, Material, generated active combinations and approved physical-density metadata. PMC Other/manual mass remains separate.
+- This does not establish every CSV edit, invalid/missing CSV failure path, all approved material calculations, or all Assembly edge cases. Keep the overall PMC product acceptance open until these tests are completed or explicitly scoped out.
+- Next: controlled valid catalog-change test on a disposable CSV copy, Engine CHECK/RELOAD, PMC table refresh and duplicate/stale-entry check.
