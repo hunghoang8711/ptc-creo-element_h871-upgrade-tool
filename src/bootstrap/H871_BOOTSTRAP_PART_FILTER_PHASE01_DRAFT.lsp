@@ -31,13 +31,13 @@
 ;;; so deployment changes do not require searching through loader functions.
 
 (defparameter *h871-bootstrap-engine-file*
-  "D:/H871-TOOLS/central-database/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
+  "C:/Users/TKG0106/Downloads/H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
 
 (defparameter *h871-bootstrap-csv-file*
-  "D:/H871-TOOLS/central-database/H871_CENTRAL_DATABASE.csv")
+  "C:/Users/TKG0106/Downloads/H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv")
 
 (defparameter *h871-bootstrap-part-filter-file*
-  "D:/H871-TOOLS/part-filter/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp")
+  "C:/Users/TKG0106/Downloads/H871-TOOL/H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp")
 
 ;;; ============================================================================
 ;;; 2. BOOTSTRAP INTERNALS
