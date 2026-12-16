@@ -22,29 +22,35 @@ The Engine source defines the API and commands but does **not** automatically re
 Add this sequence to `sd_customize` (the root folder is defined once):
 
 ```lisp
-;; H871-TOOL ROOT
-(defparameter *h871-tool-root*
+;; H871-TOOL ROOT (define once; update only this path on another workstation)
+(defparameter cl-user::*h871-tool-root*
   "C:/Users/TKG0106/Downloads/H871-TOOL/")
 
 ;; 1. Load shared Central Database Engine
-(load (concatenate 'string *h871-tool-root*
+(load (concatenate 'string cl-user::*h871-tool-root*
   "01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp"))
 
 ;; 2. Configure shared CSV path
 (setf cl-user::*h871-db-csv-path*
-  (pathname (concatenate 'string *h871-tool-root*
+  (pathname (concatenate 'string cl-user::*h871-tool-root*
     "01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv")))
 
 ;; 3. Validate CSV and initialize in-memory cache
 (cl-user::h871-db-reload)
 
-;; 4. Load DB-dependent Part Filter after successful Engine initialization
-(load (concatenate 'string *h871-tool-root*
-  "H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp"))
+;; 4. Load Part Filter only when the Engine has accepted the CSV
+(if (and (boundp 'cl-user::*h871-db-last-status*)
+         (equal cl-user::*h871-db-last-status* "VALID"))
+    (load (concatenate 'string cl-user::*h871-tool-root*
+      "H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp"))
+  (oli:sd-display-error
+    "H871 startup stopped: Central Database is not VALID. Part Filter was not loaded."))
 ```
 
 Important:
 - This is the agreed folder structure and recorded current Downloads path. If the actual `H871-TOOL` folder on the active workstation is elsewhere, change only `*h871-tool-root*`.
+- The root variable is explicitly stored in `CL-USER` so it is visible regardless of the package active when `sd_customize` evaluates the block.
+- Part Filter is loaded only when the Engine reports exactly `VALID`; invalid/missing CSV prevents the dependent module from loading.
 - Confirm the Lisp runtime accepts the path construction and `pathname` expression in Modeling 18.1 before treating this snippet as production configuration.
 - The Engine must be loaded once. Part Filter consumes its API and must not load/reload the Engine itself.
 - Independent tools (Export STEP, Export Volume, Rename) can be loaded after this sequence; they do not depend on the Engine.
