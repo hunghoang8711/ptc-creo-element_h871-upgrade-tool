@@ -398,3 +398,41 @@ V1.2 preserves the established Windows user Home directory storage locations. It
 - `H871_PMC_OTHER_SETUP` remains available, but is no longer required before calculation or Results Refresh.
 
 The earlier `V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` is a separate local-storage experiment and is **not** the V1.2 release selected here. Do not deploy it for this test. Follow `release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
+
+
+---
+
+## 14. V1.2 runtime update – shared Central Database table synchronization (2026-12-16)
+
+This section supersedes the V1.2 runtime-pending statement in Section 13 for the specific tested workflows below.
+
+**Selected release:** `release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`  
+**Source blob at time of verification:** `154a1871d7488c17bdf45f192e54ef04cecad437`  
+**Target:** PTC Creo Elements/Direct Modeling 18.1
+
+### User-confirmed runtime evidence
+
+The user tested the Mass Calculator and confirmed that its data table updates according to the shared Central Database CSV. This is E5 user-confirmed runtime evidence for shared-table synchronization in the tested installation.
+
+The following V1.2 workflows were also previously confirmed by the user:
+- Missing optional Other DB auto-initializes empty; Results Browser refresh proceeds.
+- Other item ADD/LIST returns the expected item and subtotal.
+- Results Browser refresh includes the manual Other item and updates the subtotal/Assembly total.
+- Stage 06 includes the manual Other mass correctly.
+
+### Shared data ownership
+
+- Shared Central Database CSV + Engine: Process catalog, Material catalog, generated active Process–Material combinations, physical density and approval metadata.
+- PMC V1.2 reads/reloads the shared database; it does not maintain a separate Process/Material master catalog.
+- Other/manual mass remains a separate persistent Home-directory database and is added to the Assembly total independently.
+- V1.0 and V1.1 remain unchanged rollback sources. The superseded V1.2 local-storage experiment is not the selected release.
+
+### Acceptance boundary
+
+**Accepted for the tested scope:** shared CSV-backed Mass Calculator table synchronization and the four V1.2 workflow checks listed above.
+
+**Still not established by this update:** every CSV mutation scenario, invalid/missing Central CSV handling in the current session, representative runtime coverage for A6061/SUS201/SUS304, and all Assembly/database/Volume edge cases. Do not mark the entire Mass Calculator product fully accepted.
+
+### Next test
+
+Use a disposable copy of the Central CSV for a controlled valid catalog change, run Engine CHECK/RELOAD, then refresh the PMC table and verify the changed catalog appears exactly once. Preserve the production CSV and existing user data.
