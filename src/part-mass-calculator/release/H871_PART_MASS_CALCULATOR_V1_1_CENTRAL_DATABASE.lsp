@@ -360,7 +360,7 @@
       (format stream "H871 PART MASS CALCULATOR - STAGE 04~%")
       (format stream "Target: Creo Elements/Direct Modeling 18.1~%")
       (format stream "Assembly: ~A~%" (h871-pmc-s04-path assembly))
-      (format stream "Density database: ~A~%" (namestring database-path))
+      (format stream "Central Database CSV: ~A~%" (namestring database-path))
       (format stream "Volume unit: mm^3~%Physical density unit: kg/m^3~%Mass unit: kg~%")
       (format stream "Formula: Volume_mm3 * Density_kg_m3 / 1000000000~%")
       (format stream "Traversal visited objects: ~D~%" visited)
@@ -402,7 +402,7 @@
       (h871-pmc-s04-load-density-db)
     (when db-error
       (sd-display-error
-        (format nil "H871 PMC: Cannot load density database.~%~A" db-error))
+        (format nil "H871 PMC: Cannot reload shared Central Database CSV.~%~A" db-error))
       (return-from h871-pmc-s04-run nil))
     (let ((stack (list assembly))
           (visited 0)
@@ -832,7 +832,7 @@
         (format s "H871 PART MASS CALCULATOR - STAGE 06 / ASSEMBLY TOTAL~%")
         (format s "Target: Creo Elements/Direct Modeling 18.1~%")
         (format s "Assembly: ~A~%" (h871-pmc-s04-path assembly))
-        (format s "Density database: ~A~%" (namestring density-db-path))
+        (format s "Central Database CSV: ~A~%" (namestring density-db-path))
         (format s "Other database: ~A~%" (namestring other-db-path))
         (format s "Volume: mm^3 | Physical density: kg/m^3 | Mass: kg~%")
         (format s "Formula: Volume_mm3 * Density_kg_m3 / 1000000000~%")
@@ -884,7 +884,7 @@
       (h871-pmc-s04-load-density-db)
     (when density-error
       (sd-display-error
-        (format nil "H871 PMC Stage 06: Cannot load density database.~%~A"
+        (format nil "H871 PMC Stage 06: Cannot reload shared Central Database CSV.~%~A"
           density-error))
       (return-from h871-pmc-s06-run nil))
     (multiple-value-bind (other-rows other-db-path other-error)
