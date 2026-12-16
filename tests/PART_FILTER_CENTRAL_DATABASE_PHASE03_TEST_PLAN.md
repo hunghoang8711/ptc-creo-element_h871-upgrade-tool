@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Branch:** `feature/part-filter-filter-all-central-db-phase03`  
-**Status:** Phase 03 candidate loaded successfully in Modeling 18.1; user reports its functions operate similarly to the canonical Filter All baseline. Dynamic Copper catalog-extension test is the next validation.
+**Status:** Phase 03 candidate loaded successfully in Modeling 18.1. User confirms the functions operate similarly to the canonical Filter All baseline. Dynamic Copper catalog-extension and CAD filtering test PASS (screenshot evidence, 2026-12-16). Remaining negative-database and full regression acceptance checks are still pending.
 
 ## Baseline and release protection
 
@@ -73,10 +73,12 @@ Do not load the candidate over the canonical file. Do not load the older UICT ve
 
 ### PF-02 – Dynamic dropdowns
 
-With the official v1.1.0 CSV loaded and Engine status VALID:
+With the official v1.1.0 CSV loaded and Engine status VALID (official-catalog baseline):
 
 - Process: ALL, CNC, KH, CG, COVER.
 - Material: ALL, A6061, SUS201, SUS304, SS400, POM, Bakelit, MC, MIKA, PU.
+
+Dynamic extension subtest: Copper was additionally observed in the Material dropdown from the local test CSV; see PF-05.
 - Displayed numeric Process/Material codes must correspond to the selected labels.
 - No catalog names/codes should be hardcoded in the candidate dialog.
 
@@ -126,7 +128,10 @@ Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Ma
 - Expected: Copper appears automatically in the Material dropdown without changing the Part Filter Lisp.
 - Engine-generated combinations should include Copper with each of the four active Processes (4 additional combinations, total 40).
 - Run Filter All. Copper tabs/parts appear only if Assembly Parts carry Density Base = 100 and matching Process Density Instance values; otherwise no Copper result tab is expected.
-- Restore the official CSV path and reload; verify 9 Materials and 36 combinations.
+
+**Observed runtime result – PASS (2026-12-16):** User screenshot confirms Copper appears in the Material dropdown and the Results window contains a `CNC-Copper` tab. That tab contains one Part with Density Instance = 1 and Density Base = 100. The Part was created with the Copper mapping and successfully returned by Filter All. This proves dynamic Material catalog loading and actual CAD Part matching for Copper without editing the Part Filter Lisp.
+
+- Restore the official CSV path and reload; verify 9 Materials and 36 combinations (restore step remains to be confirmed if not yet performed).
 
 ### PF-06 – Invalid database / cache preservation
 
