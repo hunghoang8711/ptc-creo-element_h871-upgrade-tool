@@ -26,7 +26,6 @@
 ;;; 1. PATH CONFIGURATION - EDIT THESE VALUES WHEN FILE LOCATIONS CHANGE
 ;;; ============================================================================
 ;;; Use absolute Windows paths. Forward slashes are recommended.
-;;; Example root: "D:/H871-TOOLS/"
 ;;;
 ;;; The three paths are deliberately declared here, at the top of this file,
 ;;; so deployment changes do not require searching through loader functions.
@@ -66,7 +65,7 @@
 (defun h871-bootstrap-part-filter-ready-p ()
   (and
     (fboundp 'h871-pf-db-v03-run-filter)
-    (fboundp 'h871-part-filter-ver-03-db)))
+    (fboundp 'h871_part_filter_ver_03_db)))
 
 (defun h871-bootstrap-load-engine ()
   ;; Load the shared Engine only when its API is not already present.
