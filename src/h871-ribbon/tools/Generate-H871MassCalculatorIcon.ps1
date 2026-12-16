@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath $CustomizationDirectory -PathType Container)) {
 
 Add-Type -AssemblyName System.Drawing
 
-$iconDirectory = Join-Path $CustomizationDirectory "bitmaps\\bmp\\commands\\H871"
+$iconDirectory = Join-Path $CustomizationDirectory "bitmaps\bmp\commands\H871"
 New-Item -ItemType Directory -Path $iconDirectory -Force | Out-Null
 
 # Keep the resource name aligned with the H871 Available Command icon path:
