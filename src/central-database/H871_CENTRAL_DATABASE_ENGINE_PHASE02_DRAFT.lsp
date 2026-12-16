@@ -286,8 +286,8 @@
         (values nil nil nil nil nil
           (list (format nil "Database file not found: ~A"
                   (namestring *h871-db-csv-path*))))))
-    ;; Creo Modeling 18.1 compatibility: avoid HANDLER-CASE, which is
-    ;; unavailable in this runtime. File existence is checked above; native
+    ;; Creo Modeling 18.1 compatibility: avoid unsupported exception macros.
+    ;; File existence is checked above; native
     ;; file I/O errors are allowed to surface with the runtime's own message.
     (with-open-file (stream *h871-db-csv-path* :direction :input)
       (loop for line = (read-line stream nil nil)
