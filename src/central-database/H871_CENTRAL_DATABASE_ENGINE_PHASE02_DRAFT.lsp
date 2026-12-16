@@ -6,8 +6,9 @@
 ;;; it has passed the user's Modeling 18.1 runtime tests.
 ;;;
 ;;; Data file:
-;;;   H871_CENTRAL_DATABASE.csv in the user's Home directory by default.
-;;;   Override *h871-db-csv-path* before H871_DB_CHECK / H871_DB_RELOAD.
+;;;   H871_CENTRAL_DATABASE.csv beside this Engine file by default.
+;;;   The Engine attempts one automatic CSV initialization at the end of LOAD.
+;;;   Override *h871-db-csv-path* before manually running H871_DB_CHECK / RELOAD.
 ;;;
 ;;; Commands:
 ;;;   H871_DB_CHECK  - read, parse, validate and report; does not replace cache
@@ -32,8 +33,18 @@
 (use-package :oli)
 
 (defparameter *h871-db-csv-filename* "H871_CENTRAL_DATABASE.csv")
+
+;; Resolve the CSV beside the Engine source. During LOAD, *load-truename*
+;; identifies the actual Engine file path; this avoids a workstation-specific
+;; absolute path and keeps the Engine/CSV pair portable as one folder.
+(defparameter *h871-db-engine-directory*
+  (when *load-truename*
+    (make-pathname :name nil :type nil :defaults *load-truename*)))
+
 (defparameter *h871-db-csv-path*
-  (merge-pathnames *h871-db-csv-filename* (user-homedir-pathname)))
+  (if *h871-db-engine-directory*
+      (merge-pathnames *h871-db-csv-filename* *h871-db-engine-directory*)
+    (merge-pathnames *h871-db-csv-filename* (user-homedir-pathname))))
 
 (defvar *h871-db-process-records* nil)
 (defvar *h871-db-material-records* nil)
@@ -446,6 +457,29 @@
                 (h871-db-status)
                 (sd-return-from-ok-action)))
 
+
+
+;; ============================================================================
+;; AUTOMATIC INITIALIZATION
+;; ============================================================================
+;; Loading this Engine also initializes its CSV cache once. A successful
+;; initialization sets status VALID. A missing/invalid CSV leaves the Engine
+;; unavailable to dependent tools; the user can correct the CSV and run
+;; H871_DB_RELOAD without reloading this source file.
+(defun h871-db-auto-initialize ()
+  (if (probe-file *h871-db-csv-path*)
+      (h871-db-reload)
+    (progn
+      (setf *h871-db-last-status* "NOT LOADED - CSV NOT FOUND")
+      (sd-display-error
+        (format nil
+          "H871 Central Database: CSV file not found.~%Expected path: ~A~%Place H871_CENTRAL_DATABASE.csv beside the Engine file, or set *h871-db-csv-path* and run H871_DB_RELOAD."
+          (namestring *h871-db-csv-path*)))
+      nil)))
+
+;; Run once when this Lisp source is loaded.
+(h871-db-auto-initialize)
+
 ;;; ============================================================================
-;;; END H871 CENTRAL DATABASE ENGINE - PHASE 02 DRAFT
+;;; END H871 CENTRAL DATABASE ENGINE - PHASE 03 AUTO-INITIALIZE
 ;;; ============================================================================
