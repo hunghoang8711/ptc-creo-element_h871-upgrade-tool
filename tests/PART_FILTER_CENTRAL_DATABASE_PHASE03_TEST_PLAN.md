@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Branch:** `feature/part-filter-filter-all-central-db-phase03`  
-**Status:** Source draft created; Modeling 18.1 integration runtime tests pending.
+**Status:** Phase 03 candidate loaded successfully in Modeling 18.1; user reports its functions operate similarly to the canonical Filter All baseline. Dynamic Copper catalog-extension test is the next validation.
 
 ## Baseline and release protection
 
@@ -48,12 +48,17 @@ Rules:
 
 Use a new Creo Modeling 18.1 session for the first test.
 
-1. Copy `database/H871_CENTRAL_DATABASE.csv` to `C:/Users/TKG0106/H871_CENTRAL_DATABASE.csv`.
+1. Keep the official CSV at `C:/Users/TKG0106/H871_CENTRAL_DATABASE.csv` unchanged.
 2. Load `H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp`.
-3. Run `H871_DB_RELOAD`.
-4. Run `H871_DB_STATUS`; verify VALID, 4 Processes, 9 Materials, 36 combinations.
-5. Load `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`.
-6. Run `H871_PART_FILTER_VER_03_DB`.
+3. For the existing Copper test copy, switch the Engine path in the Creo command line:
+   `(setf *h871-db-csv-path* "C:/Users/TKG0106/H871_CENTRAL_DATABASE_TEST.csv")`
+4. Run `H871_DB_RELOAD`; expected: VALID, 4 Processes, 10 Materials, 40 generated combinations.
+5. Run `H871_DB_STATUS` and confirm the same counts.
+6. Load `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`.
+7. Run `H871_PART_FILTER_VER_03_DB` and verify Copper appears in the Material dropdown.
+8. After testing, restore the official path:
+   `(setf *h871-db-csv-path* (merge-pathnames *h871-db-csv-filename* (user-homedir-pathname)))`
+9. Run `H871_DB_RELOAD`; expected official state: VALID, 4 Processes, 9 Materials, 36 combinations.
 
 Do not load the candidate over the canonical file. Do not load the older UICT ver-03 file and the candidate together in the first test session.
 
@@ -101,15 +106,27 @@ Expected:
 
 ### PF-05 – Dynamic catalog extension
 
-Use a test copy of the CSV only.
+Use the already-created local test copy `C:/Users/TKG0106/H871_CENTRAL_DATABASE_TEST.csv`; do not add Copper to the official production CSV just for this test.
 
-- Add a new active Process or Material record with unique code and ID.
-- Reload Engine.
-- Reopen the Part Filter dialog.
-- Expected: new record appears automatically in the relevant dropdown.
-- For a new Material, Engine-generated combinations should include it with every active Process.
-- Confirm Filter All includes the new combinations. No CAD matches are expected unless corresponding Density Instance/Base values exist in the Assembly.
-- Restore the official CSV path and reload.
+Existing Copper test record:
+
+- `RECORD_TYPE=MATERIAL`
+- `RECORD_ID=MAT-100`
+- `MATERIAL_CODE=100`
+- `MATERIAL_NAME=Copper`
+- `DENSITY_STATUS=PENDING`
+- `DENSITY_SOURCE=UNAPPROVED`
+- `DENSITY_KG_M3` blank
+- `ACTIVE=TRUE`
+
+Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Materials, 40 generated combinations. The earlier duplicate-code negative test changed Copper's code to `6061`; Engine correctly returned `INVALID - CACHE NOT REPLACED` and retained the prior 40-combination cache. The test CSV was subsequently restored with Copper code 100.
+
+- Set `*h871-db-csv-path*` to the test-copy path and run `H871_DB_RELOAD`.
+- Reopen the Part Filter dialog (close the old dialog first if it remains open).
+- Expected: Copper appears automatically in the Material dropdown without changing the Part Filter Lisp.
+- Engine-generated combinations should include Copper with each of the four active Processes (4 additional combinations, total 40).
+- Run Filter All. Copper tabs/parts appear only if Assembly Parts carry Density Base = 100 and matching Process Density Instance values; otherwise no Copper result tab is expected.
+- Restore the official CSV path and reload; verify 9 Materials and 36 combinations.
 
 ### PF-06 – Invalid database / cache preservation
 
