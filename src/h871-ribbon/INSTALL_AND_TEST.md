@@ -20,7 +20,8 @@ This is direct user runtime confirmation, not merely a source or documentation c
 ## 2. Files in this package
 
 - `H871_AVAILABLE_COMMANDS_SNIPPET.cmd` – Integration Kit Available Command reference. It is **not** a normal Lisp file; never use Lisp `(load ...)` on it.
-- `tools/Generate-H871Icon.ps1` – generates a 32×32 BMP icon.
+- `tools/Generate-H871Icon.ps1` – generates the 32×32 Part Filter BMP icon.
+- `tools/Generate-H871MassCalculatorIcon.ps1` – generates the 32×32 Mass Calculator BMP icon.
 - `INSTALL_AND_TEST.md` – this installation and verification guide.
 
 ## 3. Prepare safely
