@@ -131,3 +131,17 @@ The integration draft does not modify this master database's business rules:
 - If Engine status is not VALID, the integration draft must refuse to open/run. No hardcoded catalog fallback is permitted.
 
 The integration draft remains separate from the canonical Part Filter release until Modeling 18.1 runtime acceptance is complete.
+
+## Runtime-accepted baseline – 2026-12-16
+
+This update supersedes the earlier Phase 02/Phase 03 pending statements above.
+
+The authoritative CSV is the 9-material file committed in this repository: v1.1.0/schema 1.1; 4 active Processes, 9 active Materials and 36 generated combinations. It contains 4 PROCESS + 9 MATERIAL records, no explicit MAPPING rows. Four metal densities are approved (A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m³); POM, Bakelit, MC, MIKA and PU remain blank/PENDING.
+
+The user confirmed CHECK, RELOAD and STATUS in Modeling 18.1 report VALID with counts 4/9/36. Reload defaults to silent operation; explicit status message is available with `(cl-user::h871-db-reload t)`. Invalid data is rejected as a whole and does not replace the last valid cache.
+
+The user confirmed the Central Database Part Filter integration works. Release source: `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`. The consumer uses Engine catalogs and generated combinations; it preserves exact Density Instance AND Density Base matching. Pending density does not prevent Part Filter classification.
+
+Deployment order: load Engine first, configure `*h871-db-csv-path*` from the existing single `sd_customize` root, then load Part Filter. Keep the historical Engine filename until local Customize is deliberately updated.
+
+CSV caution: no blank physical lines/comma-only rows; exactly 16 fields per row; PROCESS/MATERIAL rows only; quoted commas supported, embedded newlines unsupported. Run CHECK before RELOAD.

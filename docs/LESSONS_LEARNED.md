@@ -40,3 +40,19 @@
 **Hardening:** Replace the validator's multiple-value return and caller's `multiple-value-bind` with one property-list result. Persist a diagnostic text report containing each target's name, current density, source, reference-present flag, active flag, and validation errors whenever validation fails.
 
 **Safety:** Validation must finish before backup/write begins. A failed validation must not modify the database. Static syntax scan is not runtime acceptance; user confirmation in Modeling is still required.
+
+## LL-030 – Keep the Central Database CSV physically clean (2026-12-16)
+
+The Modeling 18.1 reader validates every physical row. A trailing blank or comma-only row can produce blank RECORD_ID, invalid ACTIVE and unsupported RECORD_TYPE errors. Remove blank physical lines; verify the header and every record contain exactly 16 columns; run CHECK before RELOAD.
+
+## LL-031 – Preserve the last valid Central Database cache transactionally (2026-12-16)
+
+Parse and validate the complete candidate CSV before replacing the live in-memory catalog. On any error, retain the previous valid cache and report `INVALID - CACHE NOT REPLACED`. Reload is silent by default to avoid startup popups; use the explicit message argument for diagnostics.
+
+## LL-032 – Separate classification availability from physical-density approval (2026-12-16)
+
+Active Process × active Material combinations drive Part Filter classification. A PENDING material remains filterable by CAD Density codes; it is not eligible for automatic mass calculation until it has a positive approved physical density. Never infer a density to make a mapping available.
+
+## LL-033 – Load the shared Engine before dependent tools (2026-12-16)
+
+The user's Modeling 18.1 setup uses one H871-TOOL root path in `sd_customize`. Load the Engine first, configure its CSV path from that root, then load the consumer. Consumer preconditions must validate/reload and fail closed; do not fall back to hardcoded catalogs. Retain the current Engine filename until the local LOAD path is updated and tested.
