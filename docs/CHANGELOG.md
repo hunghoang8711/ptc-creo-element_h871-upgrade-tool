@@ -164,3 +164,13 @@
 - Legacy PMC density DB is preserved but disconnected from V1.1; local density approval write command is disabled to prevent divergence.
 - Other/manual mass database and V1.0 UI/report/Part Note/CSV Export source sections are retained.
 - Added the V1.1 Modeling 18.1 runtime acceptance plan. Runtime acceptance remains pending.
+
+
+## 2026-12-16 – Mass Calculator V1.2 local data storage
+
+- Added `H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` as a separate derivative of V1.1; V1.0 and V1.1 remain unchanged.
+- Default Stage reports, audit/diagnostic reports and CSV export now resolve beside the loaded calculator LISP file under H871-TOOL.
+- Other database, Other report and pre-CLEAR backups resolve under `OTHER MASS DATA/` beside the calculator LISP.
+- The Other data directory is created on demand. The new source contains no `user-homedir-pathname` references and does not silently fall back to the Windows user Home directory.
+- V1.2 does not migrate, delete or overwrite legacy Home-directory files. Runtime path and persistence tests are pending in Modeling 18.1.
+- Test plan: `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md`.
