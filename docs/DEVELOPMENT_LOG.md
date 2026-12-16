@@ -470,3 +470,15 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Kept the established Windows user Home directory storage. No default data-path relocation is included in this release.
 - V1.0/V1.1 and the earlier local-storage experiment are preserved.
 - Added `V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`. Static source verification completed; runtime acceptance remains pending.
+
+
+## 2026-12-16 – PMC V1.2 shared Central Database table synchronization confirmed
+
+- User tested the selected `H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp` in Creo Elements/Direct Modeling 18.1 and confirmed that the Mass Calculator table updates according to the shared Central Database CSV.
+- Recorded as E5 user-confirmed runtime PASS for table synchronization in the tested installation.
+- This is the runtime confirmation that PMC V1.2 is consuming the same shared Process/Material master data as Part Filter; no separate PMC Process/Material master catalog should be introduced.
+- Previously confirmed V1.2 workflows remain: missing Other DB auto-initialization, Results Browser refresh, Other ADD/LIST, Other row inclusion in Results Browser totals, and Other mass inclusion in Stage 06.
+- Other/manual mass remains a separate Home-directory data store; it is not part of the Central CSV.
+- V1.0/V1.1 rollback sources and Part Filter baselines remain unchanged.
+- Remaining validation: controlled valid CSV change on a disposable copy, invalid/missing CSV fail-closed regression, representative approved-material coverage, and Assembly/database/Volume edge cases.
+- No LISP source change was required for this user-reported acceptance result; this commit updates documentation/evidence only.
