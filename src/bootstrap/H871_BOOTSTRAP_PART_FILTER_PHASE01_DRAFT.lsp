@@ -121,9 +121,14 @@
   (unless (h871-bootstrap-load-part-filter)
     (return-from h871-bootstrap-start nil))
 
-  ;; Step 4 - open the tested Phase 03 Part Filter dialog.
+  ;; Step 4 - queue the interactive Part Filter dialog.
+  ;; The dialog requires the user to select an Assembly. Do not execute it
+  ;; through sd-call-cmds here: that executes without the interactive input
+  ;; context and causes "Select Assembly is not specified".
+  ;; sd-put-buffer queues the native Modeling command after this Bootstrap
+  ;; action returns, allowing the dialog to request its Assembly interactively.
   (sd-display-message "H871 Bootstrap: database VALID. Opening Part Filter...")
-  (sd-call-cmds (h871_part_filter_ver_03_db))
+  (sd-put-buffer "H871_PART_FILTER_VER_03_DB")
   t)
 
 ;;; ============================================================================
