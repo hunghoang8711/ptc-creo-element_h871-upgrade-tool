@@ -52,3 +52,26 @@ A missing optional Other / Manual Mass database must not block Assembly calculat
 ## Acceptance record
 
 Record Modeling 18.1 version/build, test Assembly, report paths, Other DB path, observed CAD/Other/total values, and screenshots or logs. Source/static checks are not runtime acceptance. Do not mark V1.2 accepted until the user confirms the tests.
+
+
+## Runtime acceptance update – 2026-12-16
+
+**User-confirmed Modeling 18.1 observation (E5):**
+- The user loaded/tested the selected V1.2 self-initializing release.
+- The Mass Calculator data table was confirmed to update in accordance with the shared Central Database CSV.
+- This is direct runtime confirmation that the PMC table is consuming the shared database state in the tested session.
+
+**Previously user-confirmed V1.2 workflow checks:**
+- Missing optional Other DB was initialized as an empty valid database and the Results Browser refresh continued.
+- A manual Other item could be added and listed with the expected quantity/mass/subtotal.
+- Results Browser refresh included the manual Other item and updated subtotal/Assembly total.
+- Stage 06 included the manual Other mass correctly.
+
+**Architecture confirmed by source and prior runtime checks:**
+- V1.2 is based on V1.1 shared Central Database integration.
+- Process, Material, active Process–Material combinations and approved physical-density metadata are supplied by the shared Central Database Engine/CSV.
+- Other/manual mass remains a separate Home-directory database; it is not stored in the Central CSV.
+
+**Evidence boundary:** The table synchronization and the workflows listed above are user-confirmed for the tested V1.2 installation. This does not independently verify every CSV edit scenario, malformed/missing Central CSV fail-closed behavior, every approved material, or every Assembly edge case. Continue the broader acceptance plan before declaring the entire PMC product fully accepted.
+
+**Next focused test:** change one non-destructive test copy of the Central CSV (or use a controlled known revision), run the Engine validation/reload sequence, refresh the PMC table, and verify that the displayed catalog reflects the new valid CSV without duplicate or stale entries. Do not modify the production master CSV merely to create a test.
