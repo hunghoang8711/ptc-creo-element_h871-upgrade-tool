@@ -114,11 +114,11 @@
 
 (defun h871-pf-v03-db-precondition ()
   (if (h871-pf-v03-db-ready-p)
-      t
+      :ok
     (progn
       (sd-display-error
         "H871 Part Filter: Central Database Engine is not loaded or its cache is not VALID. Load the Engine, run H871_DB_RELOAD, then start Part Filter.")
-      nil)))
+      :error)))
 
 (defun h871-pf-v03-db-process-range ()
   (mapcar
