@@ -302,7 +302,7 @@
   (h871-pf-db-v03-db-filter-pairs selected-process selected-material))
 
 ;; Traverse the assembly once and bucket Parts by the exact mapped density pair.
-;; This avoids rescanning the complete assembly once for each of up to 36 pairs.
+;; This avoids rescanning the complete assembly once for each Engine-generated active pair.
 (defun h871-pf-db-v03-collect-filter-pairs (obj grouped pairs)
   (incf *h871-pf-db-v03-collect-visited-count*)
   (when (= (mod *h871-pf-db-v03-collect-visited-count* 100) 0)
@@ -502,7 +502,7 @@
           "No Parts matched the selected Filter All range.~%Previous Results were cleared.~%Report: ~A"
           (namestring report)))
       (return-from h871-pf-db-v03-run-filter-all (values 0 report)))
-    ;; Process in the convention-table order, not the traversal/discovery order.
+    ;; Process in the Engine-generated combination order, not traversal order.
     (dolist (pair pairs)
       (let ((bucket (assoc pair grouped :test #'equal)))
         (when bucket
