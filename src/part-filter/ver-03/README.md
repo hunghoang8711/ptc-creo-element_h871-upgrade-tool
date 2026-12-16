@@ -1,4 +1,31 @@
-# Part Filter ver-03 – Single Results Window with Internal Tabs
+# Part Filter ver-03 – Canonical Filter All Baseline
+
+**Current canonical source (2026-12-16):** `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp`  
+**Status:** User-supplied source preserved on `main`; runtime acceptance remains governed by the user's actual Creo Elements/Direct Modeling 18.1 tests.
+
+## Current canonical baseline – Filter All extension
+
+The canonical baseline is the user-supplied Filter All source, not the older `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` or any Central Database integration draft.
+
+Key behavior:
+
+- Process selector supports `ALL` or one specific Process.
+- Material selector supports `ALL` or one specific Material.
+- Filter All traverses the selected Assembly once and buckets matching Parts by Density Instance + Density Base.
+- Only populated Process–Material pairs receive result tabs.
+- Every Filter All invocation replaces the complete prior Results set, including when the new search has no matches.
+- Existing Results UI, multi-column table, Part Note, Select All/Clear Selection, Select All Pages/Clear All Pages, Apply and Apply All Pages behavior is preserved from this source.
+
+## Source of truth and release protection
+
+- The exact user-supplied source is the baseline for future Part Filter development.
+- Do not modify this canonical file when developing Central Database integration.
+- Create integration candidates as separate files on a dedicated feature branch.
+- The Central Database version must preserve Filter All semantics and all existing result/selection/note behavior.
+- The older `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp` is retained as a historical baseline.
+- The Central Database integration is a separate draft and must not replace the canonical source until runtime tests pass in Modeling 18.1.
+
+---
 
 **Current revision: ver-03.1 – multi-column Display Table + explicit Apply.**  
 **Status: committed to `main`; Creo Elements/Direct Modeling 18.1 runtime validation pending.**
