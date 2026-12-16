@@ -124,6 +124,13 @@ Repeat the established Part Filter checks:
 - No hardcoded catalog fallback is permitted.
 - Canonical standalone Part Filter remains unchanged.
 
+## User-confirmed test progress
+
+- Manual Central Database Engine LOAD, CSV path configuration, reload, and status check: PASS (user-confirmed).
+- Manual Part Filter candidate LOAD and dynamic Process/Material selectors: PASS (user-confirmed; Copper and Plastic were intentionally added to the CSV).
+- Part Filter search/filter scenarios, including the ALL selectors: PASS (user-confirmed).
+- Selection controls, Apply hand-off, and Part Note persistence: pending explicit runtime test.
+
 ## Runtime status
 
 Not yet tested in the user's Modeling 18.1 session. Manual Engine/cache integration is the current test phase; `sd_customize` auto-load is deferred. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
