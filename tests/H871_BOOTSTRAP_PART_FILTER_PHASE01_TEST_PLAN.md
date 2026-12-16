@@ -42,7 +42,7 @@ Expected:
 - Part Filter module loads.
 - Part Filter dialog opens.
 
-### BL-02 – Repeated Ribbon invocation in the same session
+**Runtime result (2026-12-16): PASS.** User confirmed that in a fresh Modeling session the Bootstrap validated the Central Database (`VALID`; 4 Processes, 10 Materials, 40 generated combinations), opened the Part Filter dialog after the interactive-launch fix, and the Part Filter was usable normally. This confirms the BL-01 startup path on the user's workstation.\n\n### BL-02 – Repeated Ribbon invocation in the same session
 
 1. Close the Part Filter dialog.
 2. Run `H871_PART_FILTER` again.
