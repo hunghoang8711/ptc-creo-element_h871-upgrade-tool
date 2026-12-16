@@ -145,3 +145,10 @@ The user confirmed the Central Database Part Filter integration works. Release s
 Deployment order: load Engine first, configure `*h871-db-csv-path*` from the existing single `sd_customize` root, then load Part Filter. Keep the historical Engine filename until local Customize is deliberately updated.
 
 CSV caution: no blank physical lines/comma-only rows; exactly 16 fields per row; PROCESS/MATERIAL rows only; quoted commas supported, embedded newlines unsupported. Run CHECK before RELOAD.
+
+
+## Mass Calculator shared Engine consumer – 2026-12-16
+
+The Central Database is consumed by both Part Filter and Mass Calculator V1.1. Part Filter uses Process/Material codes and generated combinations. Mass Calculator additionally uses the Material record's physical density and approval metadata; only active APPROVED positive numeric values with USER/REFERENCE source are eligible for mass calculation. PENDING materials remain valid classification entries.
+
+Mass Calculator V1.1 refreshes the shared CSV before each Assembly calculation and Results Browser refresh. The user's existing sd_customize must load the Engine first and configure the shared CSV path. V1.0 remains the rollback release; see `src/part-mass-calculator/README.md`.

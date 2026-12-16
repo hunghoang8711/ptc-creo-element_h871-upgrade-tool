@@ -54,3 +54,17 @@ The Engine filename retains PHASE02_DRAFT for compatibility with the user's exis
 ## Evidence boundary
 
 User-confirmed Modeling 18.1 Engine CHECK/RELOAD/STATUS: VALID, 4 Processes, 9 Materials, 36 combinations. User confirmed the Central Database update for Part Filter works. This does not automatically certify unrelated untested UI edge cases; preserve the original Filter All source as the regression baseline.
+
+
+## Mass Calculator consumer – V1.1 integration
+
+The shared Central Database Engine also supplies the Mass Calculator V1.1 release:
+
+- Consumer: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`.
+- The consumer refreshes the shared CSV before every Assembly calculation and Results Browser refresh.
+- It uses Engine Process/Material catalogs and generated combinations, and reads physical density only when the CSV record is active, APPROVED, positive and traceable.
+- PENDING density is valid classification metadata but is excluded from automatic mass.
+- The legacy PMC density DB is preserved but no longer read/written by V1.1. Other/manual mass remains separate.
+- V1.0 is preserved as rollback. See the V1.1 runtime test plan in the Mass Calculator release folder.
+
+V1.1 source integration is not runtime-accepted until the user completes the Modeling 18.1 test plan.

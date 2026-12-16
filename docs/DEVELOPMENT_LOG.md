@@ -438,3 +438,17 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - The reset is invoked only after the current Assembly scan/report has completed; do not move destructive cleanup ahead of collection.
 - Verification classification: user-confirmed runtime success in Modeling 18.1. This supersedes the runtime-pending status recorded immediately after the source correction.
 - Preserve the canonical `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES.lsp`; continue development only in the separate `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL.lsp` derivative unless explicitly instructed otherwise.
+
+
+## 2026-12-16 – Mass Calculator V1.1 shared Central Database integration
+
+- Inspected official Mass Calculator V1.0 and preserved it unchanged as rollback.
+- Created V1.1 derivative at `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_1_CENTRAL_DATABASE.lsp`.
+- V1.1 calls the shared Engine's silent RELOAD before Assembly calculation and Results Browser refresh.
+- Process/Material names and active classification come from Engine APIs; exact pairs must exist in generated active combinations.
+- Approved physical density, status, source and reference come from Central CSV. Only APPROVED positive active densities with USER/REFERENCE provenance are used.
+- PENDING materials remain classified but yield DENSITY_MISSING and no automatic mass.
+- Legacy PMC density LISP DB is preserved but disconnected from V1.1; legacy setup/check dialogs are redirected to shared CSV and local Stage 08 write action is disabled.
+- Other/manual mass DB and existing calculation, Results Browser, Part Note and CSV Export source sections are preserved.
+- Static scan: balanced parentheses (0 unmatched), no unterminated strings. Target Modeling 18.1 runtime remains pending.
+- Runtime test plan: `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.
