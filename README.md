@@ -54,3 +54,6 @@ The Mass Calculator is developed separately under `src/part-mass-calculator/`. S
 
 
 - Stage 08 source: [Approve Common Metal Densities](src/part-mass-calculator/H871_PART_MASS_CALCULATOR_STAGE_08_APPROVE_COMMON_METAL_DENSITIES.lsp). Run in Modeling 18.1, then rerun Stage 07 audit; expected 4 active approved numeric densities and 5 pending NIL records.
+## Current release state – 2026-12-16
+
+The Central Database + Part Filter integration is the active, user-tested development line. The master CSV is v1.1.0/schema 1.1 with 4 Processes, 9 Materials and 36 generated combinations. The integrated consumer is `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`; the original Filter All source remains unchanged as a regression baseline. See [integration handover](docs/CENTRAL_DATABASE_PART_FILTER_INTEGRATION.md).

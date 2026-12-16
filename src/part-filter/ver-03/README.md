@@ -189,3 +189,17 @@ The user has explicitly reaffirmed that ver-03's one Results window with interna
 This README's earlier instruction to use UICT ver-03 as the active architecture is superseded. The UICT ver-03 path is associated with fatal exception `0xC00000FD`; its Apply bridge is not the final implementation. Preserve this folder as historical/forensic source only.
 
 The user-confirmed native selection baseline is Stage 0 at `src/part-filter/ver-03-rebuild/H871_PART_FILTER_VER_03_REBUILD.lsp`. The ver-04 single-Browser diagnostic separately demonstrated multi-page root switching and selection restoration. The final implementation must combine Stage 0's native row selection/Apply with ver-04's page-root algorithm in one visible standalone Results Browser. Do not use an intermediate-window workflow, UICT Display Table/hidden Browser bridge, Browser Bar docking, multiple Browser windows, or host-shell reparenting.
+
+
+## Phase 03 – Central Database integration candidate
+
+The Phase 03 candidate is developed separately from the canonical Filter All source:
+
+- Candidate: `H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`
+- Command: `H871_PART_FILTER_VER_03_DB`
+- Branch: `feature/part-filter-filter-all-central-db-phase03`
+- Test plan: `tests/PART_FILTER_CENTRAL_DATABASE_PHASE03_TEST_PLAN.md`
+
+The candidate retains the canonical Filter All workflow and replaces only the Process/Material catalog source with the Central Database Engine. It also obtains the pair list from Engine-generated active combinations. The canonical source above remains unchanged and is the rollback baseline.
+
+Do not replace the canonical source until the Engine dependency, dynamic dropdowns, specific-pair filtering, Filter All behavior, Results UI, Part Note and Apply actions pass in Creo Elements/Direct Modeling 18.1.

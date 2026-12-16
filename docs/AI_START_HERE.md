@@ -224,3 +224,29 @@ Before Phase 02, confirm that all 36 Process–Material pairs are intended to re
 - Candidate source: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_DRAFT.lsp`.
 - The branch includes the Phase 02 Engine and v1.1.0 CSV. It dynamically populates Process/Material ranges and obtains Filter All pairs from Engine-generated active combinations.
 - Static checks pass; Modeling 18.1 integration runtime tests are pending. Do not promote or overwrite the canonical source until the dedicated Phase 03 test plan passes.
+
+## 2026-12-16 – Central Database / Part Filter accepted baseline
+
+This section is the current authoritative status and supersedes earlier Phase 02/03 pending notes.
+
+- Master CSV: `database/H871_CENTRAL_DATABASE.csv`, database 1.1.0 / schema 1.1.
+- Catalog: 4 active Processes × 9 active Materials = 36 generated combinations. CSV stores only PROCESS and MATERIAL rows.
+- Approved densities: A6061 2700, SUS201 7930, SUS304 7930, SS400 7850 kg/m³. POM, Bakelit, MC, MIKA and PU remain blank/PENDING.
+- The 9-material feature-branch CSV is deliberately selected as the repository master. Do not replace it with a local 11-material variation without an explicit data revision.
+- User-confirmed Modeling 18.1 Engine runtime: CHECK, RELOAD and STATUS VALID with 4 Processes, 9 Materials and 36 generated combinations.
+- Engine reload is silent by default; explicit message can be requested with `(cl-user::h871-db-reload t)`. Invalid CSV must not replace the last valid cache.
+- User confirmed the Central Database Part Filter update works in Modeling 18.1. Release consumer: `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`.
+- Existing deployment order: one root path in `sd_customize`; load Engine first; set `*h871-db-csv-path*`; load Part Filter. Keep the Engine's historical PHASE02_DRAFT filename until local Customize is updated and tested.
+- CSV reader lesson: remove blank physical rows/comma-only rows; every record must have exactly 16 fields. Only PROCESS and MATERIAL records are valid; combinations are generated.
+- Diagnostics and non-selected drafts are archived under `draft/`; written test plans remain in `tests/`.
+- Detailed operational handover: `docs/CENTRAL_DATABASE_PART_FILTER_INTEGRATION.md`.
+
+## Operational load order
+
+1. Configure the single H871-TOOL root path in `sd_customize`.
+2. LOAD `01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp`.
+3. Set `*h871-db-csv-path*` to the CSV in that same folder.
+4. LOAD the Central Database Part Filter release.
+5. Run the Part Filter command; its precondition validates/reloads and fails closed on invalid database state.
+
+Keep the Engine filename unchanged until the local Customize LOAD path is deliberately updated and tested.
