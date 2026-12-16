@@ -30,8 +30,6 @@
 ;;; The three paths are deliberately declared here, at the top of this file,
 ;;; so deployment changes do not require searching through loader functions.
 
-(defparameter *h871-bootstrap-root* "D:/H871-TOOLS/")
-
 (defparameter *h871-bootstrap-engine-file*
   "D:/H871-TOOLS/central-database/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
 
