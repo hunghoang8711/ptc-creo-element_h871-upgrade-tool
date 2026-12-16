@@ -272,3 +272,16 @@ Keep the Engine filename unchanged until the local Customize LOAD path is delibe
 - Stage reports, audit/diagnostic files and default CSV are stored beside the LISP. Other database/report/CLEAR backups are stored in `OTHER MASS DATA/`.
 - No default Home-directory storage or automatic legacy-file migration. Existing Home files are not deleted or modified.
 - V1.2 runtime acceptance pending; use `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md` before promoting it to accepted release.
+
+## Mass Calculator V1.2 – self-initializing optional Other database
+
+- Selected test source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`.
+- Based on V1.1 Central Database integration; V1.0 and V1.1 remain unchanged rollback sources.
+- Keeps the existing Windows user Home directory storage paths.
+- Missing optional `H871_PMC_OTHER_MASS_DB.lsp` is automatically created as an empty valid database on first read. Both Stage 06 and `H871_PMC_ASSEMBLY_RESULTS_REFRESH` share this path.
+- Expected Other subtotal on a fresh machine / after DB deletion: 0.0 kg, 0 rows. A notice explains that prior manual rows cannot be recovered from a deleted file.
+- Existing valid DB content is preserved. Existing structurally invalid DB content is not overwritten and should produce an error.
+- Central Database Engine/CSV remains required and fail-closed.
+- Earlier `V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` is a separate storage experiment; do not load it for this acceptance test.
+- Runtime test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
+- Static verification complete; Modeling 18.1 runtime acceptance pending.
