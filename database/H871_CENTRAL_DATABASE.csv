@@ -1,50 +1,14 @@
 RECORD_TYPE,RECORD_ID,PROCESS_CODE,PROCESS_NAME,MATERIAL_CODE,MATERIAL_NAME,DENSITY_KG_M3,DENSITY_STATUS,DENSITY_SOURCE,DENSITY_REFERENCE,ACTIVE,DATABASE_VERSION,SCHEMA_VERSION,UPDATED_DATE,UPDATED_BY,NOTES
-PROCESS,PROC-1,1,CNC,,,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
-PROCESS,PROC-2,2,KH,,,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
-PROCESS,PROC-3,3,CG,,,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
-PROCESS,PROC-4,4,COVER,,,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
-MATERIAL,MAT-6061,,,6061,A6061,2700,APPROVED,REFERENCE,"Nominal 6061 density 2.70 g/cm^3 (2700 kg/m^3). Aluminum Association Teal Sheets, Dec 2025: https://www.aluminum.org/sites/default/files/2026-01/Teal%20Sheets%20December%202025.pdf",TRUE,1.0.0,1.0,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
-MATERIAL,MAT-201,,,201,SUS201,7930,APPROVED,REFERENCE,JIS G 4310 specific-gravity table groups SUS201 at 7.93. SUSALL product catalog: https://www.susall.co.jp/wp-content/themes/common/assets/images/products.pdf ; cross-check Yamco: https://steel.yamco.co.jp/en/guide/specific_gravity/,TRUE,1.0.0,1.0,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
-MATERIAL,MAT-304,,,304,SUS304,7930,APPROVED,REFERENCE,SUS304 density 7.93 g/cm^3. Inoue stainless material table: https://www.kk-inoue.co.jp/en/material_stainless-en/ ; Nippon Steel: https://www.nipponsteel.com/en/product/stainless/steel_shape/,TRUE,1.0.0,1.0,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
-MATERIAL,MAT-400,,,400,SS400,7850,APPROVED,REFERENCE,JIS G3101 SS400 nominal density 7850 kg/m^3. Hakudo SS400 round-bar catalog: https://www.hakudo.co.jp/e-catalog-japan/e-stock/book/pdf/342.pdf,TRUE,1.0.0,1.0,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
-MATERIAL,MAT-10,,,10,POM,,PENDING,UNAPPROVED,Exact grade/product form not confirmed; keep density blank.,TRUE,1.0.0,1.0,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
-MATERIAL,MAT-20,,,20,Bakelit,,PENDING,UNAPPROVED,Paper/cotton/fabric phenolic grade not confirmed; keep density blank.,TRUE,1.0.0,1.0,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
-MATERIAL,MAT-30,,,30,MC,,PENDING,UNAPPROVED,Exact MC grade and supplier not confirmed; keep density blank.,TRUE,1.0.0,1.0,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
-MATERIAL,MAT-40,,,40,MIKA,,PENDING,UNAPPROVED,Mineral/bonded mica grade and product form not confirmed; keep density blank.,TRUE,1.0.0,1.0,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
-MATERIAL,MAT-50,,,50,PU,,PENDING,UNAPPROVED,Cast PU vs TPU and hardness not confirmed; keep density blank.,TRUE,1.0.0,1.0,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
-MAPPING,MAP-1-6061,1,CNC,6061,A6061,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-201,1,CNC,201,SUS201,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-304,1,CNC,304,SUS304,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-400,1,CNC,400,SS400,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-10,1,CNC,10,POM,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-20,1,CNC,20,Bakelit,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-30,1,CNC,30,MC,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-40,1,CNC,40,MIKA,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-1-50,1,CNC,50,PU,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-6061,2,KH,6061,A6061,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-201,2,KH,201,SUS201,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-304,2,KH,304,SUS304,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-400,2,KH,400,SS400,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-10,2,KH,10,POM,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-20,2,KH,20,Bakelit,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-30,2,KH,30,MC,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-40,2,KH,40,MIKA,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-2-50,2,KH,50,PU,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-6061,3,CG,6061,A6061,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-201,3,CG,201,SUS201,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-304,3,CG,304,SUS304,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-400,3,CG,400,SS400,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-10,3,CG,10,POM,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-20,3,CG,20,Bakelit,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-30,3,CG,30,MC,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-40,3,CG,40,MIKA,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-3-50,3,CG,50,PU,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-6061,4,COVER,6061,A6061,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-201,4,COVER,201,SUS201,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-304,4,COVER,304,SUS304,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-400,4,COVER,400,SS400,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-10,4,COVER,10,POM,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-20,4,COVER,20,Bakelit,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-30,4,COVER,30,MC,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-40,4,COVER,40,MIKA,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
-MAPPING,MAP-4-50,4,COVER,50,PU,,,,,TRUE,1.0.0,1.0,2026-12-15,H871,Explicit current convention pair; label is PROCESS-MATERIAL.
+PROCESS,PROC-1,1,CNC,,,,,,,TRUE,1.1.0,1.1,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
+PROCESS,PROC-2,2,KH,,,,,,,TRUE,1.1.0,1.1,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
+PROCESS,PROC-3,3,CG,,,,,,,TRUE,1.1.0,1.1,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
+PROCESS,PROC-4,4,COVER,,,,,,,TRUE,1.1.0,1.1,2026-12-15,H871,Existing Modeling 18.1 process code; name preserved as current UI label.
+MATERIAL,MAT-6061,,,6061,A6061,2700,APPROVED,REFERENCE,"Nominal 6061 density 2.70 g/cm^3 (2700 kg/m^3). Aluminum Association Teal Sheets, Dec 2025: https://www.aluminum.org/sites/default/files/2026-01/Teal%20Sheets%20December%202025.pdf",TRUE,1.1.0,1.1,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
+MATERIAL,MAT-201,,,201,SUS201,7930,APPROVED,REFERENCE,JIS G 4310 specific-gravity table groups SUS201 at 7.93. SUSALL product catalog: https://www.susall.co.jp/wp-content/themes/common/assets/images/products.pdf ; cross-check Yamco: https://steel.yamco.co.jp/en/guide/specific_gravity/,TRUE,1.1.0,1.1,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
+MATERIAL,MAT-304,,,304,SUS304,7930,APPROVED,REFERENCE,SUS304 density 7.93 g/cm^3. Inoue stainless material table: https://www.kk-inoue.co.jp/en/material_stainless-en/ ; Nippon Steel: https://www.nipponsteel.com/en/product/stainless/steel_shape/,TRUE,1.1.0,1.1,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
+MATERIAL,MAT-400,,,400,SS400,7850,APPROVED,REFERENCE,JIS G3101 SS400 nominal density 7850 kg/m^3. Hakudo SS400 round-bar catalog: https://www.hakudo.co.jp/e-catalog-japan/e-stock/book/pdf/342.pdf,TRUE,1.1.0,1.1,2026-12-15,H871,Carried forward from PMC V1.0 approved density reference.
+MATERIAL,MAT-10,,,10,POM,,PENDING,UNAPPROVED,Exact grade/product form not confirmed; keep density blank.,TRUE,1.1.0,1.1,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
+MATERIAL,MAT-20,,,20,Bakelit,,PENDING,UNAPPROVED,Paper/cotton/fabric phenolic grade not confirmed; keep density blank.,TRUE,1.1.0,1.1,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
+MATERIAL,MAT-30,,,30,MC,,PENDING,UNAPPROVED,Exact MC grade and supplier not confirmed; keep density blank.,TRUE,1.1.0,1.1,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
+MATERIAL,MAT-40,,,40,MIKA,,PENDING,UNAPPROVED,Mineral/bonded mica grade and product form not confirmed; keep density blank.,TRUE,1.1.0,1.1,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
+MATERIAL,MAT-50,,,50,PU,,PENDING,UNAPPROVED,Cast PU vs TPU and hardness not confirmed; keep density blank.,TRUE,1.1.0,1.1,2026-12-15,H871,Pending: no approved numeric physical density; do not use for automatic mass calculation.
