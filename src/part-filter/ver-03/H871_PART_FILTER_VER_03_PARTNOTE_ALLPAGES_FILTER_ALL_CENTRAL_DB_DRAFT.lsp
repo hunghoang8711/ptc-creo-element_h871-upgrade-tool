@@ -911,7 +911,7 @@
         (h871-pf-db-v03-trace "APPLY/ALL-PAGES-QUEUE"
           (list (length parts) (mapcar #'type-of parts)))
         (let ((queued
-                (sd-put-buffer "H871_PF_V03_APPLY_ACTION")))
+                (sd-put-buffer "H871_PF_DB_V03_APPLY_ACTION")))
           (h871-pf-db-v03-trace "APPLY/ALL-PAGES-QUEUE-RETURN" queued)
           (unless queued
             (sd-display-message
@@ -941,7 +941,7 @@
         (h871-pf-db-v03-trace "APPLY/QUEUE-USER-ACTION"
           (list page-name (length parts)))
         (let ((queued
-                (sd-put-buffer "H871_PF_V03_APPLY_ACTION")))
+                (sd-put-buffer "H871_PF_DB_V03_APPLY_ACTION")))
           (h871-pf-db-v03-trace "APPLY/QUEUE-USER-ACTION-RETURN" queued)
           (unless queued
             (sd-display-message
