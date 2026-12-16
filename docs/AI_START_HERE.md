@@ -263,3 +263,12 @@ Keep the Engine filename unchanged until the local Customize LOAD path is delibe
 - Legacy PMC density DB is preserved but V1.1 no longer reads/writes it. Density setup points to Central CSV; local Stage 08 approval is disabled.
 - Runtime test plan: `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.
 - Source integration is not yet Modeling 18.1 runtime accepted. Do not replace deployed V1.0 until runtime tests pass.
+
+
+## Mass Calculator V1.2 – local storage
+
+- Latest source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp`.
+- Data root is the folder containing the loaded calculator LISP file; deploy/load it from the final H871-TOOL Mass Calculator folder.
+- Stage reports, audit/diagnostic files and default CSV are stored beside the LISP. Other database/report/CLEAR backups are stored in `OTHER MASS DATA/`.
+- No default Home-directory storage or automatic legacy-file migration. Existing Home files are not deleted or modified.
+- V1.2 runtime acceptance pending; use `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md` before promoting it to accepted release.
