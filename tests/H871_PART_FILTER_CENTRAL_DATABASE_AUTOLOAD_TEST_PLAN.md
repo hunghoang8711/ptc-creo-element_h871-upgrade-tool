@@ -4,7 +4,7 @@ Target: PTC Creo Elements/Direct Modeling 18.1
 Branch: `feature/part-filter-central-engine-autoload`  
 Candidate: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp`
 
-## Manual test setup (sd_customize is intentionally out of scope for this phase)
+## Manual test setup – Engine auto-initializes CSV
 
 The agreed local folder layout is:
 
@@ -17,57 +17,45 @@ C:/Users/TKG0106/Downloads/H871-TOOL/
     H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp
 ```
 
-For this phase, load the two Lisp modules manually in the Modeling 18.1 command line. Do not edit `sd_customize` yet.
+The updated Engine now resolves `H871_CENTRAL_DATABASE.csv` beside its own loaded Lisp file and attempts one validation/cache initialization automatically during LOAD.
 
-Run these commands in order (change the root path only if the actual folder is elsewhere):
+For the next runtime test, load only the Engine:
 
 ```lisp
-;; 1. Load the shared Central Database Engine
 (load "C:/Users/TKG0106/Downloads/H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
+```
 
-;; 2. Point the Engine to the shared CSV
-(setf cl-user::*h871-db-csv-path*
-  (pathname "C:/Users/TKG0106/Downloads/H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv"))
+Then run:
 
-;; 3. Validate the CSV and initialize/replace the cache
-(cl-user::h871-db-reload)
-
-;; 4. Confirm the Engine state
+```lisp
 (cl-user::h871-db-status)
 ```
 
-Expected before loading Part Filter:
+Expected:
 - Status: `VALID`
-- Processes: `4`
-- Materials: `10`
-- Generated active combinations: `40`
-- CSV path points to `01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv`
+- CSV path: the CSV beside the loaded Engine in `01_CENTRAL-DATABASE`
+- Process / Material / generated combination counts match the current CSV.
+- No manual `setf *h871-db-csv-path*` or `H871_DB_RELOAD` is needed for normal startup.
 
-Only after the expected Engine status is confirmed, load Part Filter:
+Only after this passes, load Part Filter:
 
 ```lisp
 (load "C:/Users/TKG0106/Downloads/H871-TOOL/H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp")
 ```
 
-Then run `H871_PART_FILTER_VER_03_DB`.
+Then open `H871_PART_FILTER_VER_03_DB`.
 
-Important:
-- Engine must be loaded before Part Filter.
-- Do not load the Engine a second time during the same test session unless intentionally testing reload/recovery.
-- Part Filter consumes the existing Engine cache; it must not load or reload the Engine itself.
-- Do not test invalid CSV against the only working database file. Use a separate copy for negative tests.
-- Automatic loading through `sd_customize` will be addressed only after manual data integration and functional tests pass.
+Use `H871_DB_RELOAD` only after editing/replacing the CSV during the same Modeling session, or after correcting a missing/invalid CSV. Do not reload for each Part Filter run.
 
 ## Acceptance tests
 
-### PF-MAN-01 – Manual Engine initialization
-1. Load the Engine manually.
-2. Set the CSV path and run `H871_DB_RELOAD`.
-3. Run `H871_DB_STATUS`.
+### PF-INIT-01 – Automatic Engine initialization
+1. Load the Engine Lisp file once.
+2. Run `H871_DB_STATUS`.
 
-Expected: `VALID`, 4 Processes, 10 Materials, 40 generated combinations, and the correct CSV path.
+Expected: automatic CSV initialization reports `VALID`, with counts matching the current CSV and the CSV path beside the Engine.
 
-### PF-MAN-02 – Manual Part Filter load
+### PF-INIT-02 – Manual Part Filter load
 1. After PF-MAN-01 passes, load the Part Filter candidate manually.
 2. Run `H871_PART_FILTER_VER_03_DB`.
 
@@ -133,4 +121,4 @@ Repeat the established Part Filter checks:
 
 ## Runtime status
 
-Not yet tested in the user's Modeling 18.1 session. Manual Engine/cache integration is the current test phase; `sd_customize` auto-load is deferred. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
+The revised Engine auto-initialization is statically checked but not yet tested in the user's Modeling 18.1 session. `sd_customize` auto-load remains deferred. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
