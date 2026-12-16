@@ -56,3 +56,14 @@ Active Process × active Material combinations drive Part Filter classification.
 ## LL-033 – Load the shared Engine before dependent tools (2026-12-16)
 
 The user's Modeling 18.1 setup uses one H871-TOOL root path in `sd_customize`. Load the Engine first, configure its CSV path from that root, then load the consumer. Consumer preconditions must validate/reload and fail closed; do not fall back to hardcoded catalogs. Retain the current Engine filename until the local LOAD path is updated and tested.
+
+
+## LL-034 – Refresh consumer tables from the shared Central Database (2026-12-16)
+
+**Observed / confirmed:** The user tested PMC V1.2 in Creo Elements/Direct Modeling 18.1 and confirmed that the Mass Calculator table updates according to the shared Central Database CSV.
+
+**Reusable rule:** A consumer tool must obtain its Process/Material catalog and generated active Process–Material combinations from the shared Central Database Engine, not maintain a second hardcoded master list. Before a user-facing calculation or table refresh, validate/reload the configured CSV through the shared Engine and stop safely if the shared database is invalid. The table shown by the consumer must reflect the currently accepted shared database state, not stale copied catalog data.
+
+**Data ownership boundary:** Shared classification and approved physical-density metadata belong to the Central Database. PMC Other/manual mass remains a separate user data store and is combined with CAD-calculated mass only at the Assembly-total layer.
+
+**Evidence boundary:** PMC V1.2 table synchronization is user-confirmed for the tested installation. Do not infer that every CSV edit, invalid-file recovery path, or all material/Assembly cases have been exercised. Test controlled changes on a disposable CSV copy; never alter the production master merely to test refresh behavior.
