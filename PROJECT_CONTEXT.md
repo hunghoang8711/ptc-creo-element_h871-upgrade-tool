@@ -312,3 +312,21 @@ New selected test release: `src/part-mass-calculator/release/H871_PART_MASS_CALC
 The root cause was confirmed in source: `h871-pmc-s05-read-db` returned a fatal error when the Other DB file was absent; both Stage 06 and Results Browser refresh abort on this error. V1.2 now creates a valid empty Other DB only when the file is absent, then loads/validates it. Both workflows can continue with Other = 0 kg / 0 rows. A notice warns that old rows from a deleted file cannot be recovered. Existing valid DB data is preserved; structurally invalid existing DBs are not overwritten. Central Database Engine/CSV remains mandatory and fail-closed.
 
 Earlier `H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` remains a separate local-storage experiment and is not the selected V1.2 release. Static verification completed; runtime test pending. Test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
+
+
+---
+
+# Current authoritative update – PMC V1.2 shared database runtime status (2026-12-16)
+
+This update supersedes the earlier V1.2 runtime-pending statements for the specific user-confirmed workflows below. Historical records are retained.
+
+- Selected source: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`.
+- Source blob SHA at verification: `154a1871d7488c17bdf45f192e54ef04cecad437`.
+- User confirmed in Creo Elements/Direct Modeling 18.1 that the Mass Calculator table updates according to the shared Central Database CSV (E5).
+- User had also confirmed: missing optional Other DB auto-initialization; Results Browser refresh; Other ADD/LIST; manual Other item reflected in refreshed Results Browser totals; Stage 06 includes Other mass.
+- Shared data ownership: Central Database Engine/CSV supplies Process, Material, generated active Process–Material combinations and approved physical-density metadata to both Part Filter and PMC. PMC Other/manual mass remains a separate Home-directory DB.
+- V1.0 and V1.1 remain unchanged rollback releases. The V1.2 local-storage experiment is superseded and must not be deployed as the selected V1.2.
+- Acceptance boundary: E5 applies to the table synchronization and listed workflows only. Controlled CSV-change testing, invalid/missing CSV fail-closed regression, representative material coverage and Assembly edge cases remain open.
+- Next action: use a disposable CSV copy for a controlled valid catalog change, run Engine CHECK/RELOAD, refresh PMC and verify the new table state appears exactly once. Do not modify the production master CSV for this test.
+
+See `src/part-mass-calculator/README.md` and `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md` for the focused record.
