@@ -203,3 +203,19 @@ The Phase 03 candidate is developed separately from the canonical Filter All sou
 The candidate retains the canonical Filter All workflow and replaces only the Process/Material catalog source with the Central Database Engine. It also obtains the pair list from Engine-generated active combinations. The canonical source above remains unchanged and is the rollback baseline.
 
 Do not replace the canonical source until the Engine dependency, dynamic dropdowns, specific-pair filtering, Filter All behavior, Results UI, Part Note and Apply actions pass in Creo Elements/Direct Modeling 18.1.
+
+
+## Authoritative Central Database integration status – 2026-12-16
+
+This section supersedes the earlier Phase 03 pending/candidate instructions above.
+
+- User confirmed the Central Database update for Part Filter is working in Creo Elements/Direct Modeling 18.1.
+- Promoted release consumer: `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`.
+- Shared Engine: `src/central-database/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp`.
+- Master CSV: `database/H871_CENTRAL_DATABASE.csv` (v1.1.0/schema 1.1; 4 Processes, 9 Materials, 36 generated combinations).
+- Existing Filter All source remains unchanged and is retained as the non-DB regression baseline.
+- The release file is a separate consumer integration; it does not overwrite the baseline or alter the Engine's data rules.
+- Deployment: load Engine first, set `*h871-db-csv-path*` from the user's single `sd_customize` root, then load this Part Filter release. The precondition validates/reloads and blocks on invalid database status.
+- Keep the Engine's PHASE02_DRAFT filename until the user's local LOAD path is updated and tested.
+
+See `docs/CENTRAL_DATABASE_PART_FILTER_INTEGRATION.md` for setup and recovery.
