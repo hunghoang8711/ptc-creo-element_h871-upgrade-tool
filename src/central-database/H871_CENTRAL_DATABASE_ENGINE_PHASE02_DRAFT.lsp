@@ -50,7 +50,7 @@
     "SCHEMA_VERSION" "UPDATED_DATE" "UPDATED_BY" "NOTES"))
 
 (defun h871-db-trim (value)
-  (string-trim (list #\Space #\Tab #\Return) value))
+  (string-trim (list (code-char 32) (code-char 9) (code-char 13)) value))
 
 (defun h871-db-empty-p (value)
   (or (null value) (= (length (h871-db-trim value)) 0)))
@@ -69,17 +69,17 @@
       (let ((character (char line index)))
         (cond
           (in-quotes
-           (if (char= character #\")
+           (if (char= character (code-char 34))
                (if (and (< (+ index 1) line-length)
-                        (char= (char line (+ index 1)) #\"))
+                        (char= (char line (+ index 1)) (code-char 34)))
                    (progn
-                     (push #\" field-chars)
+                     (push (code-char 34) field-chars)
                      (incf index))
                  (setf in-quotes nil
                        after-quote t))
              (push character field-chars)))
           (after-quote
-           (if (char= character #\,)
+           (if (char= character (code-char 44))
                (progn
                  (push (coerce (nreverse field-chars) 'string) fields)
                  (setf field-chars nil
@@ -88,10 +88,10 @@
                (format nil
                  "Unexpected character after closing quote at column ~D."
                  (+ index 1)))))
-          ((char= character #\,)
+          ((char= character (code-char 44))
            (push (coerce (nreverse field-chars) 'string) fields)
            (setf field-chars nil))
-          ((char= character #\")
+          ((char= character (code-char 34))
            (if field-chars
                (setf parse-error
                  (format nil "Quote inside unquoted field at column ~D."
@@ -118,7 +118,7 @@
   ;; Safe decimal parser: digits with at most one decimal point; no READ/EVAL.
   (when (and (stringp value) (> (length (h871-db-trim value)) 0))
     (let* ((clean (h871-db-trim value))
-           (dot-position (position #\. clean))
+           (dot-position (position (code-char 46) clean))
            (whole-text (if dot-position
                            (subseq clean 0 dot-position)
                          clean))
@@ -292,7 +292,7 @@
               while line do
           (incf line-number)
           (when (and (> (length line) 0)
-                     (char= (char line (- (length line) 1)) #\Return))
+                     (char= (char line (- (length line) 1)) (code-char 13)))
             (setf line (subseq line 0 (- (length line) 1))))
           (when (= line-number 1)
             (when (and (> (length line) 0)
