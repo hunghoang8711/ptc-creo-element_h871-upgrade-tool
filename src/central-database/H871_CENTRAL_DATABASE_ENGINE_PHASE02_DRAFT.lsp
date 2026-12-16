@@ -312,7 +312,7 @@
                   (push (format nil "Line ~D has ~D columns; expected 16."
                           line-number (length fields)) errors))
                 (when (= (length fields) 16)
-                  (push fields records)))))))
+                  (push fields records))))))))
     (if errors
         (values nil nil nil nil nil (nreverse errors))
       (h871-db-validate-records (nreverse records)))))
