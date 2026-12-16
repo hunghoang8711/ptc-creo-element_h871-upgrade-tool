@@ -452,3 +452,11 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Other/manual mass DB and existing calculation, Results Browser, Part Note and CSV Export source sections are preserved.
 - Static scan: balanced parentheses (0 unmatched), no unterminated strings. Target Modeling 18.1 runtime remains pending.
 - Runtime test plan: `src/part-mass-calculator/release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`.
+
+
+## 2026-12-16 – PMC V1.2 local storage source prepared
+
+- Based on V1.1 Central Database integration; V1.0/V1.1 preserved as rollback sources.
+- Captures the loaded LISP directory using `*load-truename*` during LOAD. Missing load location fails explicitly; no Home-directory fallback.
+- Main reports and default CSV path to the calculator folder. Other DB, Other report and CLEAR backup path to `OTHER MASS DATA/`.
+- Added V1.2 runtime test plan. Static review completed; Windows directory creation and Modeling 18.1 runtime acceptance remain pending.
