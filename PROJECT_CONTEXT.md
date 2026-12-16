@@ -304,3 +304,11 @@ Legacy `H871_PMC_MATERIAL_DENSITY_DB.lsp` is preserved on disk but is no longer 
 ## Mass Calculator V1.2 local storage update
 
 V1.2 is a separate derivative of V1.1. It captures the directory of the loaded calculator LISP and routes default reports/CSV to that folder, while Other DB/report/pre-CLEAR backups go to `OTHER MASS DATA/`. It contains no Home-directory fallback. It does not migrate or delete former Home-directory data. Runtime acceptance pending; see `src/part-mass-calculator/release/V1_2_LOCAL_DATA_STORAGE_TEST_PLAN.md`. V1.0 and V1.1 remain rollback baselines.
+
+## Mass Calculator V1.2 – self-initializing Other database (2026-12-16)
+
+New selected test release: `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`, based on V1.1. V1.0/V1.1 are unchanged rollback sources. Existing Home-directory storage is retained.
+
+The root cause was confirmed in source: `h871-pmc-s05-read-db` returned a fatal error when the Other DB file was absent; both Stage 06 and Results Browser refresh abort on this error. V1.2 now creates a valid empty Other DB only when the file is absent, then loads/validates it. Both workflows can continue with Other = 0 kg / 0 rows. A notice warns that old rows from a deleted file cannot be recovered. Existing valid DB data is preserved; structurally invalid existing DBs are not overwritten. Central Database Engine/CSV remains mandatory and fail-closed.
+
+Earlier `H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` remains a separate local-storage experiment and is not the selected V1.2 release. Static verification completed; runtime test pending. Test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
