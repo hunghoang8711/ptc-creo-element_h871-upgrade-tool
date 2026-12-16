@@ -2,7 +2,7 @@
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Implementation:** Creo Lisp utility  
-**Status as of 2026-12-05:** Core non-zero calculation and report arithmetic verified for one test Assembly. Stage 05 CLEAR runtime and broader material/Assembly acceptance remain open.
+**Current release (2026-12-16):** V1.3 Auto Results Browser. User-confirmed in a newly opened Creo Elements/Direct Modeling 18.1 window: after the standard environment setup, running only `H871_PART_MASS_CALCULATOR` and selecting an Assembly opens the Results Browser automatically without the legacy Stage 06 completion popup. Full product acceptance remains scoped; see Section 15.
 
 ## 1. Purpose and scope
 
@@ -436,3 +436,54 @@ The following V1.2 workflows were also previously confirmed by the user:
 ### Next test
 
 Use a disposable copy of the Central CSV for a controlled valid catalog change, run Engine CHECK/RELOAD, then refresh the PMC table and verify the changed catalog appears exactly once. Preserve the production CSV and existing user data.
+
+
+## 15. Official release V1.3 – automatic Results Browser (2026-12-16)
+
+**Official source:** `release/H871_PART_MASS_CALCULATOR_V1_3_AUTO_RESULTS_BROWSER.lsp`  
+**Source blob:** `8f6302e2be2f56b10e84c6218a4299947608292f`  
+**Primary command:** `H871_PART_MASS_CALCULATOR`  
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Branch:** `main`
+
+### Released behavior
+
+The primary command now runs the integrated Results Browser workflow directly. After selecting an Assembly and confirming, the interactive Assembly Results Browser opens automatically; the legacy Stage 06 completion message window is not shown.
+
+The V1.3 source was already committed to `main` before this final runtime confirmation. This update records the final acceptance evidence and makes V1.3 the current release. V1.2 and earlier sources remain historical rollback versions; V1.0 remains the preserved original consolidated baseline.
+
+### User-confirmed clean-session runtime evidence (E5)
+
+On 2026-12-16, after replacing the invalid Central Database CSV with the canonical repository CSV, the user:
+1. Opened a new PTC Creo Elements/Direct Modeling window.
+2. Ran only `H871_PART_MASS_CALCULATOR` (no manual loading of the PMC LISP in that new window was needed for the tested configured environment).
+3. Selected the Assembly.
+4. Confirmed that the Results Browser appeared directly.
+
+**Result: PASS** for the primary command → Assembly selection → automatic Results Browser workflow in the tested clean Modeling window. The legacy completion popup did not interrupt the workflow.
+
+### Central Database diagnostic lesson
+
+A prior V1.3 attempt stopped with a Central Database invalid-CSV message. Engine CHECK reported 4 Processes and 11 Materials but `Status: INVALID`; Engine STATUS consequently showed `INVALID - CACHE NOT REPLACED`, no loaded version/path and zero cached records. Replacing the CSV with the canonical file from `database/H871_CENTRAL_DATABASE.csv` resolved the issue, and the new-window runtime test passed.
+
+Operational rule: when `H871_DB_CHECK` reports INVALID, inspect `H871_CENTRAL_DATABASE_CHECK.txt` and restore/compare against the canonical repository CSV. Do not treat `H871_DB_STATUS` showing an empty cache as proof that the Engine source code is defective. `H871_DB_CHECK` validates without replacing cache; `H871_DB_RELOAD` performs validation and cache replacement. Confirm CHECK=VALID, then RELOAD and STATUS before debugging the PMC adapter.
+
+### Current installation / command rule
+
+- Keep the shared Central Database Engine and its CSV path configured by the existing Modeling startup customization.
+- In an already configured new Modeling window, the primary user workflow is simply `H871_PART_MASS_CALCULATOR`.
+- Select the target Assembly; the Results Browser opens automatically.
+- Do not load V1.2, V1.0, RC01 or individual Stage sources alongside V1.3.
+- Supporting `H871_PMC_*` commands remain available for manual Other mass, audit and Browser operations.
+
+### Version cleanup policy
+
+- V1.3 is the current release.
+- Preserve V1.2 self-initializing, V1.1 and V1.0 as historical rollback sources.
+- Preserve RC01 and individual Stage sources as engineering history/regression references.
+- Remove only the superseded V1.2 local-storage experiment and its dedicated test plan; it is not a supported release and must not be deployed.
+- Keep the shared Central Database CSV as the sole Process/Material/density master data source. Other/manual mass remains a separate persistent user database.
+
+### Remaining acceptance boundaries
+
+This E5 result confirms the clean-session primary launch and automatic Results Browser behavior only. It does not independently verify every calculation edge case, all approved material runtime coverage, invalid/missing CSV recovery, every Other command, or custom CSV save/overwrite behavior. Maintain the existing acceptance boundaries in Sections 5–8 and 10–14; do not label the entire product fully accepted.
