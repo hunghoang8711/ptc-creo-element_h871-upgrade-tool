@@ -1,0 +1,97 @@
+# H871 Part Filter – Central Database Auto-Load Integration Test Plan
+
+Target: PTC Creo Elements/Direct Modeling 18.1  
+Branch: `feature/part-filter-central-engine-autoload`  
+Candidate: `src/part-filter/ver-03/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp`
+
+## Startup sequence
+
+The Engine source currently defines the API and commands but does **not** automatically read the CSV merely because the file is loaded. Therefore `sd_customize` must load the Engine, configure the CSV pathname, execute `H871_DB_RELOAD`, and only then load Part Filter.
+
+Add the following sequence to `sd_customize`, replacing the paths with the actual installed paths:
+
+```lisp
+;; 1. Load shared database service
+(load "C:/.../H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE_ENGINE_PHASE02_DRAFT.lsp")
+
+;; 2. Configure the shared CSV path (use #P so the variable remains a pathname)
+(setf cl-user::*h871-db-csv-path*
+  #P"C:/.../H871-TOOL/01_CENTRAL-DATABASE/H871_CENTRAL_DATABASE.csv")
+
+;; 3. Validate CSV and initialize the in-memory cache
+(cl-user::h871-db-reload)
+
+;; 4. Load the DB-dependent Part Filter after the Engine reload
+(load "C:/.../H871-TOOL/H871-PART-FILTER/H871_PART_FILTER_VER_03_PARTNOTE_ALLPAGES_FILTER_ALL_CENTRAL_DB_AUTLOAD_CANDIDATE.lsp")
+```
+
+The remaining independent tools may follow these lines. The Engine must not be loaded again by Part Filter.
+
+## Acceptance tests
+
+### PF-AUTO-01 – Fresh Creo startup
+1. Close all Modeling sessions.
+2. Add the startup sequence above to `sd_customize`.
+3. Start Modeling 18.1.
+
+Expected:
+- Engine functions are available.
+- CSV reload reports `VALID`.
+- Expected BL-01 database: 4 Processes, 10 Materials, 40 generated combinations.
+- Part Filter module loads after the Engine.
+- No manual Lisp load or reload is needed after startup.
+
+### PF-AUTO-02 – Engine status
+Run `H871_DB_STATUS`.
+
+Expected:
+- Status is `VALID`.
+- Loaded CSV path is the configured Central Database CSV.
+- Process/Material/Combination counts match the active database.
+
+### PF-AUTO-03 – Dynamic Part Filter selectors
+Run `H871_PART_FILTER_VER_03_DB`.
+
+Expected:
+- Process and Material choices are generated from the Engine cache.
+- No hardcoded Process/Material catalog is used.
+- `ALL` remains available for both selectors.
+
+### PF-AUTO-04 – Database unavailable or invalid
+In a controlled test only, use a separate missing/invalid CSV path and restart or reload the Engine.
+
+Expected:
+- Engine reports INVALID / cache not replaced.
+- Part Filter precondition blocks the dialog from starting.
+- No assembly scan, Results window update, or Apply action occurs.
+
+### PF-AUTO-05 – Recovery
+Restore the official CSV path and run `H871_DB_RELOAD`.
+
+Expected:
+- Status returns to `VALID`.
+- Part Filter opens and dynamic selectors are restored.
+
+### PF-AUTO-06 – Functional regression
+Repeat the established Part Filter checks:
+- CNC + SUS304 exact-pair filtering.
+- ALL + SUS304, CNC + ALL, and ALL + ALL.
+- Dynamic tabs only for populated pairs.
+- Refresh same pair without duplicate tabs.
+- Select All / Clear Selection per page.
+- Select All Pages / Clear All Pages.
+- Apply and Apply All Pages.
+- Part Note edit, save, and display after refresh.
+- Verify selection remains page-local and no stale Parts are applied.
+
+## Static review
+
+- The new candidate consumes Engine API only; it does not load the Engine.
+- Part Filter blocks unless Engine status is VALID and a loaded CSV path exists.
+- Process, Material and combination lists are sourced from Engine functions.
+- No hardcoded catalog fallback is permitted.
+- Canonical standalone Part Filter remains unchanged.
+
+## Runtime status
+
+Not yet tested in the user's Modeling 18.1 session. Static review cannot prove UICT compatibility, dynamic dialog range behavior, or Apply bridge behavior in Modeling 18.1.
