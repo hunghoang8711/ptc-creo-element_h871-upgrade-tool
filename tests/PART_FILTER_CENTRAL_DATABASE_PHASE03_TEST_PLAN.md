@@ -135,10 +135,25 @@ Previously confirmed Engine result for this test copy: VALID, 4 Processes, 10 Ma
 
 ### PF-06 – Invalid database / cache preservation
 
-- Load a valid Engine cache.
-- Point Engine to an invalid test CSV and run `H871_DB_RELOAD`.
-- Expected Engine status: `INVALID - CACHE NOT REPLACED`.
-- Candidate must refuse to open/run because the latest status is not VALID, even though the old valid cache data remains in memory.
+**Safety:** Do not edit or overwrite the official CSV or the working Copper test CSV. Create a separate invalid copy.
+
+1. Confirm the Engine currently has a valid Copper test cache: 4 Processes, 10 Materials, 40 combinations.
+2. In Windows Explorer, make a copy of `C:/Users/TKG0106/H871_CENTRAL_DATABASE_TEST.csv` named `C:/Users/TKG0106/H871_CENTRAL_DATABASE_INVALID.csv`.
+3. Open only the INVALID copy in a text editor. In the Copper MATERIAL row, change `MATERIAL_CODE` from `100` to `6061` while leaving the existing A6061 record unchanged. Save as plain CSV, preserving the 16-column header. This deliberately creates a duplicate MATERIAL_CODE.
+4. In Creo command line, point the Engine to the invalid copy:
+   `(setf *h871-db-csv-path* "C:/Users/TKG0106/H871_CENTRAL_DATABASE_INVALID.csv")`
+5. Run `H871_DB_RELOAD`.
+6. Expected Engine result: `INVALID - CACHE NOT REPLACED`; the report must identify the duplicate MATERIAL_CODE.
+7. Run `H871_DB_STATUS`. Expected: last status is `INVALID - CACHE NOT REPLACED`, while the previous valid in-memory cache still reports 4 Processes, 10 Materials and 40 combinations. The loaded valid cache data must not be replaced by the invalid file.
+8. Run `H871_PART_FILTER_VER_03_DB`. Expected: Part Filter refuses to open/run and displays the Central Database not VALID message. It must not start Assembly traversal or produce new result pages.
+9. Restore the valid Copper test path:
+   `(setf *h871-db-csv-path* "C:/Users/TKG0106/H871_CENTRAL_DATABASE_TEST.csv")`
+10. Run `H871_DB_RELOAD`; expected: VALID, 4 Processes, 10 Materials, 40 combinations. Confirm Part Filter opens again and Copper remains available.
+11. When all Copper testing is complete, restore the official path:
+   `(setf *h871-db-csv-path* (merge-pathnames *h871-db-csv-filename* (user-homedir-pathname)))`
+   Then run `H871_DB_RELOAD`; expected official state: VALID, 4 Processes, 9 Materials, 36 combinations.
+
+**Acceptance:** PF-06 passes only if the invalid reload changes the status to INVALID, preserves the previous valid cache contents, blocks Part Filter, and a subsequent valid reload restores normal operation.
 
 ### PF-07 – Results and selection regression
 
