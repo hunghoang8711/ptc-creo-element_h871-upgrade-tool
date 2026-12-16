@@ -285,3 +285,23 @@ Keep the Engine filename unchanged until the local Customize LOAD path is delibe
 - Earlier `V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` is a separate storage experiment; do not load it for this acceptance test.
 - Runtime test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
 - Static verification complete; Modeling 18.1 runtime acceptance pending.
+
+
+## 2026-12-16 – PMC V1.2 shared Central Database runtime confirmation
+
+**Current selected PMC source:** `src/part-mass-calculator/release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`  
+**Source blob:** `154a1871d7488c17bdf45f192e54ef04cecad437`
+
+The user has now tested the Mass Calculator table in Creo Elements/Direct Modeling 18.1 and confirmed that it updates according to the shared Central Database CSV. Record this as **E5 user-confirmed runtime PASS for table synchronization in the tested installation**.
+
+Previously confirmed V1.2 workflows remain:
+- Missing optional Other DB auto-initializes empty and Results Browser refresh proceeds.
+- Other ADD/LIST displays the new manual item and expected subtotal.
+- Results Browser refresh includes the manual item and updates totals.
+- Stage 06 includes the Other mass correctly.
+
+**Data ownership:** PMC uses the same Central Database Engine/CSV as Part Filter for Process, Material, generated active Process–Material combinations and approved physical-density metadata. The Other/manual mass DB remains separate in the Windows user Home directory.
+
+**Do not overstate acceptance:** this does not prove all CSV edits, invalid/missing CSV fail-closed cases, all approved metals, or all Assembly edge cases. The entire PMC product is not yet fully accepted.
+
+**Next focused action:** perform a controlled catalog-change test using a disposable CSV copy; validate/reload with the Engine, refresh the PMC table, and confirm the changed catalog appears exactly once. Keep the production master CSV untouched.
