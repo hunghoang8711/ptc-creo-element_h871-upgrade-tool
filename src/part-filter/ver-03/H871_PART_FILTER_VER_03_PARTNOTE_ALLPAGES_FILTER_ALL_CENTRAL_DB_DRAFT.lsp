@@ -51,6 +51,8 @@
     (fboundp 'cl-user::h871-db-materials)
     (fboundp 'cl-user::h871-db-combinations)
     (fboundp 'cl-user::h871-db-find-combination)
+    (fboundp 'cl-user::h871-db-find-process)
+    (fboundp 'cl-user::h871-db-find-material)
     (cl-user::h871-db-processes)
     (cl-user::h871-db-materials)
     (cl-user::h871-db-combinations)))
@@ -80,14 +82,14 @@
     (mapcar
       (lambda (record)
         (list (getf record :code) :label (getf record :name)))
-      (cl-user::h871-db-processes)))
+      (cl-user::h871-db-processes))))
 
 (defun h871-pf-db-v03-material-range ()
   (cons '(-1 :label "ALL")
     (mapcar
       (lambda (record)
         (list (getf record :code) :label (getf record :name)))
-      (cl-user::h871-db-materials)))
+      (cl-user::h871-db-materials))))
 
 (defun h871-pf-db-v03-process-label (process)
   (let ((record (cl-user::h871-db-find-process process)))
@@ -528,7 +530,11 @@
 
 (defun h871-pf-db-v03-run-filter
     (assembly selected-process selected-material)
-  (unless (h871-pf-db-v03-db-ready-p)
+  (unless
+    (and
+      (numberp selected-process)
+      (numberp selected-material)
+      (h871-pf-db-v03-db-ready-p))
     (sd-display-error
       "H871 Part Filter: Central Database is not VALID. No filtering was performed.")
     (return-from h871-pf-db-v03-run-filter nil))
