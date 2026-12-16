@@ -349,7 +349,7 @@ See `release/V1_1_CENTRAL_DATABASE_TEST_PLAN.md`. Verify clean-session load orde
 **Release source:** `release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp`  
 **Base:** V1.1 Central Database integration; V1.0 and V1.1 remain unchanged rollback sources.  
 **Target:** Creo Elements/Direct Modeling 18.1  
-**Status:** Source prepared; runtime path and persistence acceptance pending.
+**Status:** Superseded experiment; do not deploy for the current V1.2 acceptance. The selected V1.2 release retains Home-directory storage and self-initializes a missing optional Other database.
 
 ### Storage layout
 
