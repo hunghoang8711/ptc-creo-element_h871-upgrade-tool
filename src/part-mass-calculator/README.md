@@ -378,3 +378,23 @@ V1.2 does not delete, move or overwrite the former Home-directory files. Existin
 ### Acceptance boundary
 
 Static source checks do not prove Windows path creation or Creo Modeling 18.1 runtime behavior. User confirmation is required for directory creation, ADD/LIST/EDIT/DELETE/CLEAR, persistence, Stage 06 report path, Results Browser CSV default path and custom CSV save path.
+
+## 13. Official release V1.2 – self-initializing optional Other database
+
+**Release source:** `release/H871_PART_MASS_CALCULATOR_V1_2_CENTRAL_DATABASE_SELF_INITIALIZING.lsp`  
+**Base:** V1.1 Central Database integration; V1.0 and V1.1 remain unchanged rollback sources.  
+**Target:** Creo Elements/Direct Modeling 18.1  
+**Status:** Source prepared; runtime acceptance pending.
+
+V1.2 preserves the established Windows user Home directory storage locations. It changes only the missing-file behavior for the optional Other / Manual Mass database:
+
+- If `H871_PMC_OTHER_MASS_DB.lsp` is absent, the read function creates a valid empty database, reloads it and continues.
+- The first automatic initialization displays a notice that the database was missing and initialized empty. Any rows in a deleted file cannot be recovered by the tool.
+- Stage 06 and `H871_PMC_ASSEMBLY_RESULTS_REFRESH` both use the same read function, so neither should stop solely because the optional Other DB is absent.
+- Other subtotal is 0.0 kg / 0 rows until manual entries are added.
+- Existing valid Other DB data is preserved and loaded normally.
+- Existing files with invalid row structures are not overwritten; the tool reports an error.
+- Central Database Engine and CSV remain mandatory and fail-closed. No changes to density approval or CAD mass rules.
+- `H871_PMC_OTHER_SETUP` remains available, but is no longer required before calculation or Results Refresh.
+
+The earlier `V1_2_CENTRAL_DATABASE_LOCAL_DATA.lsp` is a separate local-storage experiment and is **not** the V1.2 release selected here. Do not deploy it for this test. Follow `release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
