@@ -250,7 +250,18 @@
 
 (in-package :oli)
 
+;;; ============================================================================
+;;; MACHINE-SPECIFIC DENSITY API SCALE
+;;; Edit ONLY the numeric value on the next line when the Modeling unit/API
+;;; scale differs between workstations:
+;;;   1000.0 = software/API returns Density values scaled for kg units.
+;;;   1.0    = software/API returns Density values directly for mg units.
+;;; This factor normalizes BOTH Density Instance (Process) and Density Base
+;;; (Material) codes. It does NOT scale Geometry Volume or physical density.
+;;; Keep the value greater than zero.
+;;; ============================================================================
 (defparameter *h871-pmc-s04-density-api-multiplier* 1000.0)
+
 (defparameter *h871-pmc-s04-max-visited* 100000)
 (defparameter *h871-pmc-s04-db-filename*
   "H871_PMC_MATERIAL_DENSITY_DB.lsp")
@@ -294,15 +305,17 @@
     '(6061 201 304 400 10 20 30 40 50)))))
 
 (defun h871-pmc-s04-mapped-pair (part)
-  (let* ((raw-i (sd-inq-part-density part :instance))
-         (raw-b (sd-inq-part-density part :contents))
-         (i (when (numberp raw-i)
-              (/ raw-i *h871-pmc-s04-density-api-multiplier*)))
-         (b (when (numberp raw-b)
-              (/ raw-b *h871-pmc-s04-density-api-multiplier*))))
-    (when (and (h871-pmc-s04-known-process-p i)
-               (h871-pmc-s04-known-material-p b))
-      (list i b))))
+  (when (and (numberp *h871-pmc-s04-density-api-multiplier*)
+             (> *h871-pmc-s04-density-api-multiplier* 0))
+    (let* ((raw-i (sd-inq-part-density part :instance))
+           (raw-b (sd-inq-part-density part :contents))
+           (i (when (numberp raw-i)
+                (/ raw-i *h871-pmc-s04-density-api-multiplier*)))
+           (b (when (numberp raw-b)
+                (/ raw-b *h871-pmc-s04-density-api-multiplier*))))
+      (when (and (h871-pmc-s04-known-process-p i)
+                 (h871-pmc-s04-known-material-p b))
+        (list i b)))))
 
 (defun h871-pmc-s04-read-volume (part)
   (sd-call-cmds
@@ -2442,20 +2455,22 @@
 (defun h871-pmc-s04-mapped-pair (part)
   ;; Exact Density Instance AND Density Base pair; normalize only the CAD API
   ;; code scale, then require the pair in the Engine-generated active catalog.
-  (let* ((raw-i (sd-inq-part-density part :instance))
-         (raw-b (sd-inq-part-density part :contents))
-         (i (when (numberp raw-i)
-              (/ raw-i *h871-pmc-s04-density-api-multiplier*)))
-         (b (when (numberp raw-b)
-              (/ raw-b *h871-pmc-s04-density-api-multiplier*)))
-         (process-code (and i (round i)))
-         (material-code (and b (round b))))
-    (when (and i b
-               (h871-pmc-s04-known-process-p i)
-               (h871-pmc-s04-known-material-p b)
-               (cl-user::h871-db-find-combination
-                 process-code material-code))
-      (list process-code material-code))))
+  (when (and (numberp *h871-pmc-s04-density-api-multiplier*)
+             (> *h871-pmc-s04-density-api-multiplier* 0))
+    (let* ((raw-i (sd-inq-part-density part :instance))
+           (raw-b (sd-inq-part-density part :contents))
+           (i (when (numberp raw-i)
+                (/ raw-i *h871-pmc-s04-density-api-multiplier*)))
+           (b (when (numberp raw-b)
+                (/ raw-b *h871-pmc-s04-density-api-multiplier*)))
+           (process-code (and i (round i)))
+           (material-code (and b (round b))))
+      (when (and i b
+                 (h871-pmc-s04-known-process-p i)
+                 (h871-pmc-s04-known-material-p b)
+                 (cl-user::h871-db-find-combination
+                   process-code material-code))
+        (list process-code material-code)))))
 
 (defun h871-pmc-s04-approved-density (record)
   ;; Physical density is usable only when explicitly approved in the shared
