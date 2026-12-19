@@ -16,7 +16,7 @@ This tool is separate from H871 Part Filter. Do not modify preserved Part Filter
 - Include hidden Parts. Do not filter by viewport visibility or drawlist state.
 - Automatic mass is allowed only when both Density Instance and Density Base match an exact supported mapping.
 - Standard components, imported STEP Parts, and unmapped Parts are not assigned inferred material. Exclude them from automatic mass; enter manual values in `Other` when appropriate.
-- CAD Density API normalization ×1000 applies only to Density codes. Geometry Volume is mm³.
+- CAD Density API normalization uses a configurable multiplier: `1000.0` when API values are 1000× Part Properties display values, or `1.0` when API values match the display values. It applies only to Density Instance/Base classification codes. Geometry Volume remains mm³; physical density remains kg/m³. Never apply this multiplier to either physical quantity or the mass formula.
 - Physical material density is stored separately in kg/m³. Never write physical density into CAD Density Instance/Base fields.
 - Per-occurrence formula:
 
