@@ -163,3 +163,15 @@ All Part Filter multi-page captions use PROCESS-MATERIAL order, e.g. CNC-SUS304 
 - Final total may include both mapped CAD mass and Other row totals, but any excluded CAD occurrence keeps overall status INCOMPLETE.
 - Preserve occurrence counting, hidden-Part inclusion, no deduplication and no viewport drawlist filter.
 - Stage 04 is user-confirmed runtime PASS for traversal/reporting on the tested Assembly. Non-zero mass calculation awaits approved physical density data.
+
+
+## TD-016 – Configurable workstation scale for CAD Density API values (2026-12-19)
+
+- **Decision:** Every H871 tool that reads CAD Density Instance and/or Density Base from Creo Elements/Direct must expose an easy-to-edit positive numeric API multiplier near the top of the relevant source/configuration section.
+- **Values:** Use `1000.0` when the API returns values 1000× the Part Properties display values; use `1.0` when API values directly match the display values.
+- **Application:** Apply consistently to both Density Instance and Density Base before matching the Process–Material classification pair.
+- **Scope:** This is API acquisition/normalization only. Never apply it to Geometry Volume, physical material density in kg/m³, calculated mass, or the mass formula.
+- **References:** Part Filter variable `*h871-pf-v03-density-api-multiplier*`; Mass Calculator V1.3 variable `*h871-pmc-s04-density-api-multiplier*`.
+- **Deployment:** Keep each tool independently configurable. When changing workstation or unit/API behavior, edit the single multiplier line, reload the LISP and verify against a known Part Properties pair in Modeling 18.1.
+- **Rationale:** Prevent machine-specific API scaling from being hardcoded invisibly or mistaken for physical-unit conversion.
+
