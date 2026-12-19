@@ -32,6 +32,14 @@ This is the mandatory handover entry point for any new ChatGPT conversation or d
 - Keep executable LISP and diagnostics under `src/`; written test plans under `tests/`.
 - Work on `main` for this repository; routine work does not require a new branch.
 
+## 2A. Cross-tool CAD Density API scaling rule
+
+Every H871 tool that reads CAD Density Instance/Base from Creo Elements/Direct must have one clearly visible, easy-to-edit positive numeric multiplier near the top of its source/configuration section:
+- `1000.0`: API values are 1000× the Part Properties display values.
+- `1.0`: API values directly match the Part Properties display values.
+
+Apply the same multiplier to both Instance and Base before exact Process–Material matching. This is strictly a CAD API acquisition/normalization factor. Never apply it to Geometry Volume, physical material density (kg/m³), calculated mass, or the mass formula. Keep each tool's multiplier independently configurable, reload after edits, and verify with a known Part in Modeling 18.1. Current references: Part Filter `*h871-pf-v03-density-api-multiplier*`; Mass Calculator V1.3 `*h871-pmc-s04-density-api-multiplier*`. See TD-016 and LL-035.
+
 ## 3. Source preservation and project boundaries
 
 ### Part Filter baselines
