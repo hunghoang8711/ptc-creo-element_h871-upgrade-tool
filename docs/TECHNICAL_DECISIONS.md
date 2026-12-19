@@ -175,3 +175,16 @@ All Part Filter multi-page captions use PROCESS-MATERIAL order, e.g. CNC-SUS304 
 - **Deployment:** Keep each tool independently configurable. When changing workstation or unit/API behavior, edit the single multiplier line, reload the LISP and verify against a known Part Properties pair in Modeling 18.1.
 - **Rationale:** Prevent machine-specific API scaling from being hardcoded invisibly or mistaken for physical-unit conversion.
 
+
+
+## TD-017 – H871 Quick Command native-first architecture and guarded Core V0.2 (2026-12-19)
+
+- Preserve Core V0.1 unchanged as the initial baseline.
+- Core V0.2 enforces globally unique command names and aliases, rejects empty/duplicate aliases, validates a replacement before registry mutation, and requires exact lookup before execution.
+- V0.2 supports only registered Lisp-function actions. PTC UDC and Modeling Action Routine dispatch must not be guessed or routed through arbitrary EVAL.
+- Category, dependency and status are metadata; dependency auto-loading is not implemented.
+- Prefer PTC Available Commands / UDC, keyboard accelerators and Dialog Generator for launcher integration, but verify exact APIs and behavior in Modeling 18.1 before use.
+- Do not implement Windows global hooks, mouse interception or a separate popup process in the initial product.
+- Ctrl + Space remains a proposed shortcut, not a confirmed free accelerator.
+- Fixed-position compact dialog is the first UI target; cursor-following positioning is deferred until a supported 18.1 API is proven.
+- Runtime acceptance is pending. Static checks and later-release documentation do not establish Modeling 18.1 compatibility.
