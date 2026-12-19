@@ -140,5 +140,5 @@
 
 (format t "~%[H871 QC] Core V0.2 loaded. Registry entries: ~A~%"
         (length *h871-qc-command-registry*))
-(format t "[H871 QC] Try: (h871-qc-list \\"H\\")~%")
-(format t "[H871 QC] Try: (h871-qc-run \\"HQC\\")~%")
+(format t "[H871 QC] Try: (h871-qc-list \"H\")~%")
+(format t "[H871 QC] Try: (h871-qc-run \"HQC\")~%")
