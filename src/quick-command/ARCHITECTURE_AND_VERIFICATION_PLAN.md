@@ -1,7 +1,7 @@
 # H871 Quick Command – Architecture and Verification Plan
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
-**Status:** V0.2 source created; static verification and target-runtime tests pending.
+**Status:** V0.2 source created; static parenthesis/string scan passed; target-runtime tests pending.
 
 ## 1. Architecture decision
 
