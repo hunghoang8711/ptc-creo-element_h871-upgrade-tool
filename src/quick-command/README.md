@@ -1,61 +1,67 @@
 # H871 Quick Command
 
 **Target:** Creo Elements/Direct Modeling 18.1  
-**Initial shortcut/UI decision:** `Ctrl + Space`, popup positioned near the mouse cursor.  
-**Development status:** Core V0.1 committed; UI integration not yet verified.
+**Current source:** Core V0.2; source created, static verification and Modeling 18.1 runtime tests pending.  
+**Baseline:** Core V0.1 is preserved unchanged.
 
-## Goal
+## Product direction
 
-Build an AutoCAD-style command launcher for Modeling 18.1:
+Build a native-first command launcher. Prefer PTC Available Commands / User Defined Commands for launcher registration, PTC keyboard accelerators for shortcut delivery, and PTC Dialog Generator for the UI, subject to direct Modeling 18.1 verification. H871 Lisp owns registry, search, validation and controlled dispatch.
 
-1. Press `Ctrl + Space` to open the command entry near the pointer.
-2. Type the first characters of a command.
-3. Show matching command suggestions while typing.
-4. Navigate suggestions with Up/Down and execute with Enter.
-5. Close with Esc.
-6. Support native Modeling commands and H871 Lisp tools through a controlled registry.
+Target interaction: invoke launcher, enter a command or alias, view exact/prefix suggestions, explicitly select a result, execute, and close without changing model selection or geometry.
 
-## Source
+## Sources
 
-- `H871_QUICK_COMMAND_CORE_V01.lsp` – command registry, case-insensitive prefix search, exact lookup and safe callback dispatch.
+- `H871_QUICK_COMMAND_CORE_V01.lsp` – preserved initial baseline.
+- `H871_QUICK_COMMAND_CORE_V02.lsp` – corrected registry and restricted Lisp-function dispatch.
+- `ARCHITECTURE_AND_VERIFICATION_PLAN.md` – current architecture, API probes and acceptance plan.
 
-## Current implementation boundary
+## V0.2 corrections
 
-The core does not install keyboard hooks, capture mouse events, or change selection behavior. It also does not yet claim to provide the final floating autocomplete interface.
+- Reject empty command names and aliases.
+- Reject duplicate aliases within one registration.
+- Enforce global uniqueness across command names and aliases.
+- Permit replacement of the same command name when the new keys do not collide.
+- Validate the candidate registration before changing the registry.
+- Add category, dependency, status and action-type metadata.
+- Use prefix search for suggestions only; exact lookup is required to execute.
+- Dispatch only registered Lisp functions in V0.2.
+- Do not evaluate user-entered text.
+- Do not use `HANDLER-CASE`; its availability in Modeling 18.1 is unverified. Native Lisp errors are allowed to propagate.
 
-The following Modeling 18.1 integration points must be verified in the actual application before implementation:
+Dependency is metadata only. V0.2 does not automatically LOAD files or establish dependency readiness. UDC and Modeling Action Routine dispatch are not implemented until their exact Modeling 18.1 call paths are verified.
 
-- Reliable `Ctrl + Space` shortcut registration without conflicting with existing commands.
-- A text-entry control that retains keyboard focus and reports text changes live.
-- A popup/dialog position derived from the current pointer coordinates.
-- Up/Down, Enter and Esc handling while the command input has focus.
-- A safe dispatch route for registered native Modeling commands and H871 Lisp functions.
+## PTC integration strategy
 
-## Core smoke test
+- Available Commands / User Defined Commands: launcher registration.
+- Keyboard accelerator: proposed Ctrl + Space, only after checking existing shortcut ownership.
+- Dialog Generator: compact input and result UI, only after verifying controls and callbacks in Modeling 18.1.
 
-Load the Lisp source manually in Modeling 18.1, then run:
+Later-release PTC documentation is not proof of 18.1 compatibility. Verify exact command-file syntax, accelerator syntax, dialog controls, callbacks, focus, Enter/Esc behavior and dispatch.
 
-```lisp
-(h871-qc-list "H")
-(h871-qc-run "HQC")
-```
+Do not install Windows global keyboard hooks, intercept mouse events, patch factory customization files, or introduce an independent Windows popup in the initial implementation.
 
-Expected: the search lists `H871-QC-SELFTEST` and the exact alias dispatch prints a confirmation. This is a source-level smoke test only; it is not a substitute for runtime verification in Modeling.
+## Acceptance gates
 
-## Safety rules
+1. Static syntax and registry logic checks.
+2. Load V0.2 in Modeling 18.1.
+3. Test self-test by exact name and alias.
+4. Test prefix search and empty-query listing.
+5. Test duplicate name/alias rejection and registry preservation after rejection.
+6. Test same-name replacement and invalid action rejection.
+7. Verify PTC UDC registration and dispatch independently.
+8. Check Ctrl + Space ownership and conflict status.
+9. Verify Dialog Generator input, live change callback, result list, focus, Enter and Esc.
+10. Test while another Modeling command is active.
+11. Integrate real H871 commands only after the above pass.
 
-- Do not install global keyboard or mouse hooks until shortcut ownership and focus behavior are proven.
-- Do not evaluate arbitrary text entered by the user as Lisp.
-- Execute only exact commands registered in the command registry.
-- Keep the command engine separate from the popup UI and Customize/Ribbon integration.
-- Do not modify factory customization files or existing H871 tools as part of this feature.
-- Mark each API and runtime behavior as verified only after testing in Creo Elements/Direct Modeling 18.1.
+## Planned phases
 
-## Planned stages
+1. Core V0.2.
+2. PTC API probes for Available Commands, keyboard accelerator and Dialog Generator.
+3. Native launcher UI, initially fixed-position.
+4. Shortcut integration.
+5. H871 command catalog integration.
+6. Regression and release.
 
-1. **Core V0.1:** registry and prefix search.
-2. **UI probe:** verify supported dialog/text-entry APIs and live input behavior.
-3. **Popup V0.2:** pointer-positioned suggestion window.
-4. **Shortcut V0.3:** register `Ctrl + Space` through a supported Modeling customization mechanism.
-5. **Integration:** add existing H871 commands and verified native command dispatch.
-6. **Regression:** confirm no interference with selection, mouse tools, command line or existing Ribbon commands.
+Keep the command engine separate from UI and PTC customization. Record exact Modeling version, source SHA, test command, observed output and remaining scope. Use disposable models for potentially state-changing tests.
