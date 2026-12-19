@@ -487,3 +487,22 @@ Operational rule: when `H871_DB_CHECK` reports INVALID, inspect `H871_CENTRAL_DA
 ### Remaining acceptance boundaries
 
 This E5 result confirms the clean-session primary launch and automatic Results Browser behavior only. It does not independently verify every calculation edge case, all approved material runtime coverage, invalid/missing CSV recovery, every Other command, or custom CSV save/overwrite behavior. Maintain the existing acceptance boundaries in Sections 5–8 and 10–14; do not label the entire product fully accepted.
+
+
+## 16. Density API multiplier – workstation configuration (2026-12-19)
+
+The V1.3 source exposes one machine-specific setting near the beginning of Stage 04:
+
+```lisp
+(defparameter *h871-pmc-s04-density-api-multiplier* 1000.0)
+```
+
+Change only the numeric value:
+- `1000.0`: use when the Modeling software/API reports CAD Density Instance/Base values scaled for the kg-unit configuration.
+- `1.0`: use when the Modeling software/API reports those values directly for the mg-unit configuration.
+
+The multiplier normalizes both CAD Density Instance (Process code) and Density Base (Material code), exactly as the Part Filter ver-03 configurable pattern does. It does **not** multiply Geometry Volume (mm³) or physical density (kg/m³). A non-positive or non-numeric setting is rejected by the mapping functions rather than used for division.
+
+**Exact source location:** `H871_PART_MASS_CALCULATOR_V1_3_AUTO_RESULTS_BROWSER.lsp`, approximately lines 254–263, under the comment `MACHINE-SPECIFIC DENSITY API SCALE`. After changing the value, reload the updated PMC LISP in Creo Modeling before running the calculator. The current committed default remains `1000.0`.
+
+**2026-12-19 source update:** configurable multiplier and positive-value guard committed to `main`; source blob `f43f884513281977d09c9bd7d9e849f9e8e16687`. The Part Filter source was inspected and its corresponding setting is `*h871-pf-db-v03-density-api-multiplier*` in `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`. No Part Filter source was changed.
