@@ -1,7 +1,7 @@
 # H871 Quick Command
 
 **Target:** Creo Elements/Direct Modeling 18.1  
-**Current source:** Core V0.2; source created, static verification and Modeling 18.1 runtime tests pending.  
+**Current source:** Core V0.2; static parenthesis/string scan passed, Modeling 18.1 runtime tests pending.  
 **Baseline:** Core V0.1 is preserved unchanged.
 
 ## Product direction
