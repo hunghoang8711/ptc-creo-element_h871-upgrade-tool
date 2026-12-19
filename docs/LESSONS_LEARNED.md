@@ -81,3 +81,16 @@ The user's Modeling 18.1 setup uses one H871-TOOL root path in `sd_customize`. L
 
 **Validation:** After changing the factor, reload the LISP and test a known Part whose Part Properties Density Instance/Base values are known. Confirm both values normalize to the expected exact Process–Material pair. Static inspection alone does not prove workstation API scaling.
 
+
+
+## LL-036 – Enforce unique Quick Command keys and separate suggestions from execution (2026-12-19)
+
+**Observed in Quick Command Core V0.1:** registration replaced entries by command name only. It did not reject alias-to-alias, alias-to-name, or duplicate aliases. Exact lookup returned the first match, making dispatch dependent on registry order.
+
+**Rule:** Every command name and alias must be globally unique. Validate the complete candidate entry before changing the registry. Prefix search is for suggestions only; execution requires an exact registered name or alias and explicit user selection.
+
+**Action boundary:** Keep action types explicit. Do not assume a Lisp function symbol, PTC Modeling Action Routine and PTC User Defined Command share one dispatch mechanism. V0.2 supports only registered Lisp-function actions. Add other action types only after their exact Modeling 18.1 dispatch path is verified.
+
+**Compatibility rule:** Do not rely on generic Common Lisp error handlers or undocumented UI/keyboard APIs without target-runtime proof. In particular, do not add HANDLER-CASE as an error wrapper unless verified in the embedded Modeling 18.1 Lisp. Preserve native host error propagation rather than hiding errors.
+
+**Evidence boundary:** V0.2 source and plan are committed; Modeling 18.1 load and functional acceptance remain pending.
