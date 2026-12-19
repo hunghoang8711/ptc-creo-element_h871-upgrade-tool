@@ -67,3 +67,17 @@ The user's Modeling 18.1 setup uses one H871-TOOL root path in `sd_customize`. L
 **Data ownership boundary:** Shared classification and approved physical-density metadata belong to the Central Database. PMC Other/manual mass remains a separate user data store and is combined with CAD-calculated mass only at the Assembly-total layer.
 
 **Evidence boundary:** PMC V1.2 table synchronization is user-confirmed for the tested installation. Do not infer that every CSV edit, invalid-file recovery path, or all material/Assembly cases have been exercised. Test controlled changes on a disposable CSV copy; never alter the production master merely to test refresh behavior.
+
+
+## LL-035 – Make CAD Density API scaling configurable in every consumer (2026-12-19)
+
+**Context:** Part Filter and Mass Calculator both read Density Instance and Density Base through the Creo Elements/Direct API. The numeric values returned by the API can differ from the values displayed in Part Properties depending on the workstation's unit/API behavior.
+
+**Reusable rule:** Every H871 tool that reads CAD Density Instance/Base must expose one clearly named, easy-to-edit positive numeric multiplier near the top of its source/configuration section. Use `1000.0` when the API returns values scaled by 1000 relative to Part Properties; use `1.0` when the API returns the displayed values directly. Apply the same factor consistently to both Density Instance and Density Base.
+
+**Strict scope boundary:** This multiplier is only for acquiring/normalizing CAD Density classification codes. It must not be applied to Geometry Volume, physical material density (kg/m³), mass values, or the mass calculation formula. Do not confuse CAD Density codes with physical density.
+
+**Implementation reference:** Part Filter uses `*h871-pf-v03-density-api-multiplier*`; Mass Calculator V1.3 uses `*h871-pmc-s04-density-api-multiplier*`. Keep each tool's variable local and explicit; do not introduce hidden coupling between tools. Default to the verified workstation value and document how to switch it.
+
+**Validation:** After changing the factor, reload the LISP and test a known Part whose Part Properties Density Instance/Base values are known. Confirm both values normalize to the expected exact Process–Material pair. Static inspection alone does not prove workstation API scaling.
+
