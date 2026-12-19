@@ -114,3 +114,22 @@ Evidence: **User-confirmed runtime PASS** for the included read-only audit. The 
 ### Scope limitation
 
 These checks verify three RC01 workflows only. They do not establish that every administrative dialog, every package transition, or every edge case has passed. Full product acceptance remains open pending the additional tests listed in src/part-mass-calculator/release/RC01_TEST_PLAN.md.
+
+
+## X. H871 Quick Command – Core V0.2 and PTC-native integration plan (2026-12-19)
+
+### Source and static status
+- Preserved baseline: `src/quick-command/H871_QUICK_COMMAND_CORE_V01.lsp`.
+- New candidate: `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`.
+- Plan: `src/quick-command/ARCHITECTURE_AND_VERIFICATION_PLAN.md`.
+- V0.2 corrects registry key collisions, duplicate/empty aliases, replacement validation, metadata, and exact-only execution. It dispatches only registered Lisp-function actions.
+- Static parenthesis/string scan: balanced parentheses, no negative depth, no unterminated strings. This is static evidence only; Modeling 18.1 LOAD/runtime remains pending.
+
+### PTC API evidence boundary
+- Existing user-confirmed Customize / Commands and Ribbon workflow proves that a user-defined H871 command can be registered and launched in the tested Modeling 18.1 installation.
+- It does not prove keyboard accelerator file syntax, Ctrl+Space availability, Dialog Generator live text callbacks, list navigation, pointer-positioned popup, or UDC interrupt/terminate semantics for Quick Command.
+- Later-release PTC documentation is architecture guidance only until the exact mechanism is verified in Modeling 18.1.
+- Do not install Windows hooks or modify factory customization files. Prefer PTC Available Commands, keyboard accelerator and Dialog Generator mechanisms after isolated verification.
+
+### Next target-runtime tests
+Load V0.2 in Modeling 18.1; test exact name, alias, prefix search, duplicate-key rejection, same-name replacement and invalid action rejection. Then probe UDC, accelerator and Dialog Generator separately. Do not register production H871 commands before Core acceptance.
