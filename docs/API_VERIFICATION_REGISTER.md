@@ -156,3 +156,39 @@ Corrective plan:
 5. Only after visible wrapper success, test Quick Command registry/search/dispatch through that wrapper.
 
 No claim of Quick Command runtime PASS is made.
+
+
+## Z. Quick Command V0.2 native Modeling wrapper – static verification (2026-12-21)
+
+Updated source: `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
+Commit: `d60ca6772dc95e8e05dbd1409a39f3bbfad36bc5`  
+Blob SHA: `3071dc2b08a916d0a1d51f1da7edbe161fa6c65f`
+
+Source changes:
+- Added `SD-DEFDIALOG 'h871_quick_command`, public command `H871_QUICK_COMMAND`.
+- Added string query field `QUERY`, `:start-variable`, and `:ok-action` with `SD-RETURN-FROM-OK-ACTION`.
+- Added `h871-qc-submit` and `h871-qc-format-matches`.
+- Exact name/alias invokes the registered action; prefix/empty queries display suggestions only.
+- Changed user-facing list/no-match/dispatch errors to `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR`.
+- Self-test now displays a visible confirmation message.
+- Added run-time check that the stored action symbol remains bound before `FUNCALL`.
+- Preserved registry order among surviving entries when replacing a command of the same name.
+
+Grounding in repository experience:
+- `SD-DEFDIALOG`, string `:value-type`, `:start-variable`, `:ok-action`, `SD-RETURN-FROM-OK-ACTION`, `SD-DISPLAY-MESSAGE`, and `SD-DISPLAY-ERROR` appear in existing H871 Part Filter, Central Database, Mass Calculator or Export sources.
+- This is source-pattern reuse, not proof that the combined new dialog works.
+
+Static scan:
+- 220 lines; 14 DEFUNs; one SD-DEFDIALOG.
+- Parentheses balanced; minimum depth zero.
+- No unterminated strings.
+- No duplicate DEFUN names.
+
+Evidence: **E2 static check PASS only**. Modeling 18.1 load, public command invocation, dialog input, exact alias dispatch, prefix suggestions, empty query and unknown query remain pending. No Quick Command runtime PASS is claimed.
+
+Correct test:
+1. Drag-and-drop LOAD the exact V0.2 source into Modeling 18.1.
+2. Enter `H871_QUICK_COMMAND` in the User Input Line.
+3. Enter `HQC` and confirm.
+4. Expected visible message: `H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+5. Test `H`, empty query and unknown query; none may execute an action.
