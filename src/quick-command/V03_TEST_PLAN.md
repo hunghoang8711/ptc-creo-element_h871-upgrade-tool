@@ -3,7 +3,7 @@
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Candidate:** H871_QUICK_COMMAND_CORE_V03.lsp  
 **Public command:** H871_QUICK_COMMAND_V03  
-**Status:** E2 static check PASS. Modeling 18.1 runtime PENDING.  
+**Status:** Initial Modeling 18.1 runtime checks user-confirmed (E5): safe result dispatch twice, no-selection guard and reopen stability. Remaining search and UI edge cases pending.  
 **Baseline:** V0.2 remains unchanged and user-confirmed for its tested query-routing matrix.
 
 ## 1. Research findings
@@ -107,3 +107,28 @@ No claim of complete PTC command coverage is permitted until the imported catalo
 - Do not execute catalog-only PTC entries.
 - Do not modify factory customization files or install Windows hooks.
 - Record all runtime evidence from the user's actual Modeling 18.1 test.
+
+
+## 7. Runtime evidence update – user report (2026-12-21)
+
+The user tested V0.3 in Creo Elements/Direct Modeling 18.1 and reported:
+- The exact safe self-test message was displayed twice:
+  H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.
+- A no-selection case displayed:
+  H871 QC V0.3: no command selected.
+- Closing and reopening the dialog/application path did not produce an error ("Tắt đi mở lại không lỗi").
+
+Evidence classification: **E5 user-confirmed runtime** for the two successful safe dispatches, no-selection guard feedback and reopen stability.
+
+Interpretation and limits:
+- The V0.3 public command, result selection and H871 Lisp dispatch path are working in the tested 18.1 session.
+- The no-selection guard prevents accidental dispatch when no command is selected.
+- The report does not explicitly confirm lowercase search, exact empty-result range rendering, explicit Cancel behavior, or absence of model selection/geometry changes.
+- The user did not report any model change; record non-interference as not explicitly tested rather than assuming it.
+- Do not yet enable PTC-native Action Routine / UDC dispatch or mark the whole Quick Command product complete.
+
+Next focused tests:
+1. Search lowercase `selftest` and confirm it returns the same result.
+2. Search an unknown string and verify the result range visibly indicates no matches; OK must not execute anything.
+3. Explicitly Cancel and reopen the dialog.
+4. Confirm the model selection and geometry remain unchanged.
