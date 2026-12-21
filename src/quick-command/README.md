@@ -76,3 +76,14 @@ Still pending:
 - Registry integrity edge cases (duplicate name/alias, invalid action and same-name replacement ordering).
 
 Do not enable PTC-native dispatch or add production tool commands until the remaining acceptance tests pass.
+
+
+## V0.3.1 – isolated registry-validation candidate
+
+Source: `H871_QUICK_COMMAND_CORE_V031.lsp`  
+Public Modeling command: `H871_QUICK_COMMAND_V031`  
+Test plan: `V031_TEST_PLAN.md`
+
+V0.3.1 is a separate candidate created to address KI-021. Both registration functions now reject duplicate aliases within the same incoming alias list after case normalization. It has a separate registry/function namespace; V0.3 remains unchanged.
+
+Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD/runtime testing is pending. Do not promote V0.3.1 until its test plan passes.
