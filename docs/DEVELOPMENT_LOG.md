@@ -527,3 +527,13 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Only H871-QC-V03-SELFTEST is registered. No production H871 catalog or complete PTC native command list has been imported.
 - Static check: 215 lines, 10 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no negative depth, no unterminated strings, no duplicate DEFUN names. Evidence E2 only.
 - Next: user loads V0.3 in Modeling 18.1 and verifies dialog, dynamic range, selection, safe self-test, lowercase query, no-match behavior and cancel/reopen stability. Do not enable native PTC dispatch or claim complete catalog coverage yet.
+
+
+## 2026-12-21 – V0.3 first Modeling 18.1 runtime confirmation
+
+- User reported the exact V0.3 safe self-test PASS message twice, confirming the selectable-result dispatch path reaches the registered H871 Lisp action.
+- User also reported "H871 QC V0.3: no command selected." for a no-selection case. The guard correctly did not dispatch an action.
+- User closed and reopened; no error occurred.
+- Evidence: E5 user-confirmed for selected-result safe dispatch (two runs), no-selection guard and reopen stability.
+- Still pending: lowercase substring search, visible no-match range for an unknown query, explicit Cancel, and explicit confirmation that model selection/geometry remains unchanged.
+- PTC-native Action Routine / UDC dispatch remains blocked. Do not import production actions until remaining UI/registry verification is complete.
