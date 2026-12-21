@@ -391,3 +391,11 @@ Only after these checks should we proceed to production H871 command catalog int
 - Still pending: close/reopen stability, unknown-query/no-match behavior and explicit model selection/geometry non-interference.
 - Preserve V0.2/V0.3 baselines. Do not promote V0.3.2 or register production commands until its remaining acceptance tests are complete.
 - User's workflow instruction: when a reported test result matches the stated expected behavior, record it and proceed directly to the next isolated test without asking for redundant approval.
+
+
+## Quick Command V0.3.2 latest runtime handover – close/reopen update – 2026-12-21
+
+- User-confirmed E5 PASS: after closing the V0.3.2 dialog, invoking `H871_QUICK_COMMAND_V032` again reopened the dialog successfully.
+- Already E5 PASS: registry diagnostic and Cancel closure without additional message/error.
+- Still pending: unknown-query/no-match behavior and explicit model selection/geometry non-interference.
+- Next isolated test: search a clearly unknown token and verify no-match feedback with no action dispatch.
