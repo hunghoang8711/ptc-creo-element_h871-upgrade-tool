@@ -60,7 +60,7 @@ User confirmed in Creo Elements/Direct Modeling 18.1 that the safe V0.3.2 diagno
 
 Evidence: **E5 user-confirmed runtime PASS** for the diagnostic's duplicate-alias validation (normal and catalog-only paths), existing-alias collision, undefined-action predicate and registry snapshot preservation checks.
 
-Still pending after the registry diagnostic and Cancel check: unknown-query/no-match behavior and explicit model selection/geometry non-interference confirmation. Do not treat these untested UI checks as passed.
+Still pending: explicit model selection/geometry non-interference confirmation. Do not treat these untested UI checks as passed.
 
 
 ## 6. Runtime result – Cancel – 2026-12-21
@@ -75,3 +75,10 @@ Evidence: **E5 user-confirmed PASS** for dialog cancellation/closure without vis
 User confirmed that after closing the V0.3.2 dialog, invoking `H871_QUICK_COMMAND_V032` again reopened the dialog successfully. No further error was reported.
 
 Evidence: **E5 user-confirmed PASS** for the tested close/reopen path. This confirms repeat dialog invocation in the tested session only; it does not establish unknown-query behavior or model selection/geometry non-interference. Next: search a clearly unknown token and confirm no-match feedback without action dispatch.
+
+
+## 8. Runtime result – unknown query / no-match – 2026-12-21
+
+User entered an unknown query (`NOT_EXIST_987`; the screenshot shows the query field and Matching commands = `No match`). Modeling displayed the message exactly as reported: `H871 QC V0.3.2: no command selected.`
+
+Assessment: **E5 user-confirmed PASS** for the tested unknown-query/no-selection path. The UI explicitly reports `No match`, then the existing no-selection guard displays its expected message. No command result was selected or dispatched in this test. Explicit model selection/geometry non-interference remains pending.
