@@ -317,7 +317,7 @@ Previously confirmed V1.2 workflows remain:
 
 ## 11. H871 Quick Command – current handover (2026-12-21)
 
-**Latest V0.3 runtime evidence:** User confirmed safe selected-result dispatch twice, the no-selection guard message, and close/reopen without error in Modeling 18.1. See `src/quick-command/V03_TEST_PLAN.md` and Section AB of `docs/API_VERIFICATION_REGISTER.md`.
+**Latest V0.3 runtime evidence:** User confirmed safe selected-result dispatch twice, lowercase `selftest` search, unknown-query Not Found behavior, the no-selection guard message, and close/reopen without error in Modeling 18.1. See `src/quick-command/V03_TEST_PLAN.md` and Sections AB–AC of `docs/API_VERIFICATION_REGISTER.md`.
 
 ### Stable baseline
 - V0.2 source: src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp
@@ -330,7 +330,7 @@ Previously confirmed V1.2 workflows remain:
 - Public Modeling command: H871_QUICK_COMMAND_V03
 - Test plan: src/quick-command/V03_TEST_PLAN.md
 - README: src/quick-command/README.md
-- V0.3 is a separate candidate. Initial Modeling 18.1 runtime checks are now E5 user-confirmed: selected-result safe dispatch twice, no-selection guard and close/reopen without error.
+- V0.3 is a separate candidate. Modeling 18.1 runtime checks are E5 user-confirmed: selected-result safe dispatch twice, lowercase search, unknown-query Not Found, no-selection guard and close/reopen without error.
 - V0.3 uses provisional case-insensitive substring search on command names and H871 aliases, with a dynamic selectable Dialog Generator range.
 - Safe diagnostic: H871-QC-V03-SELFTEST (alias HQC3).
 - PTC-native Action Routine / UDC entries can be indexed as catalog-only but are blocked from execution until the exact Modeling 18.1 dispatch mechanism is verified.
@@ -344,12 +344,11 @@ Previously confirmed V1.2 workflows remain:
 - No public Modeling 18.1 Lisp API for extracting the complete internal Command Finder catalog has been verified. Do not claim full PTC command coverage.
 
 ### Next action
-User should test V0.3 in a test session:
-1. Drag-and-drop LOAD H871_QUICK_COMMAND_CORE_V03.lsp.
-2. Enter H871_QUICK_COMMAND_V03 in User Input Line.
-3. Enter SELFTEST and commit the field (e.g. move focus to the result field).
-4. Select H871-QC-V03-SELFTEST and confirm.
-5. Expected safe message: H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.
-6. Also test lowercase selftest, an unknown query, cancel/reopen and confirm no model selection/geometry changes.
+Do not repeat the already-confirmed V0.3 checks: safe selected-result dispatch, lowercase `selftest`, unknown-query Not Found, no-selection guard, and close/reopen stability.
 
-Still test lowercase search, visible no-match rendering, explicit Cancel and model non-interference. Do not enable PTC-native dispatch or register production tools until the remaining V0.3 UI and registry tests pass.
+Remaining focused checks in Modeling 18.1:
+1. Exercise explicit Cancel and then reopen the dialog.
+2. Confirm model selection and geometry are unchanged by the self-test and Cancel path.
+3. Test registry integrity: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+
+Only after these checks should we proceed to production H871 command catalog integration. Keep PTC-native Action Routine / UDC dispatch blocked until its exact 18.1 invocation mechanism is independently verified. V0.2 remains unchanged.
