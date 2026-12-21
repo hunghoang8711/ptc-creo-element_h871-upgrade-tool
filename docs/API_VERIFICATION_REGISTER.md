@@ -255,3 +255,16 @@ Not explicitly verified:
 - Model selection / geometry non-interference.
 
 Do not enable PTC-native Action Routine / UDC dispatch or declare full product acceptance. Continue with lowercase search, unknown-result rendering, explicit Cancel and model non-interference checks.
+
+
+## AC. H871 Quick Command V0.3 – lowercase and unknown-query runtime checks (2026-12-21)
+
+The user additionally reported the following V0.3 tests in Creo Elements/Direct Modeling 18.1:
+- Lowercase query `selftest` returned the matching command, confirming case-insensitive search.
+- An unknown query produced the reported Not Found / no-match result.
+
+Evidence: **E5 user-confirmed runtime PASS** for lowercase substring search and unknown-query no-match behavior. This entry records the behavior as reported; it does not invent or normalize an exact UI message.
+
+Combined with Section AB, the currently confirmed V0.3 runtime behaviors are: selectable safe-result dispatch (two runs), lowercase search, unknown-query Not Found, no-selection guard, and close/reopen stability.
+
+Still open: explicit Cancel behavior, explicit model selection/geometry non-interference, and registry integrity edge cases. PTC-native Action Routine / UDC dispatch remains disabled, and production H871 catalog integration must wait until the remaining acceptance checks pass.
