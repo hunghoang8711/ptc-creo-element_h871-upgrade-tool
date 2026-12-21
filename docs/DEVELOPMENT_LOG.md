@@ -579,3 +579,12 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Added `src/quick-command/V032_TEST_PLAN.md`.
 - Evidence: E2 static check PASS only. Modeling 18.1 LOAD/runtime tests remain pending.
 - Preserve V0.2 and user-tested V0.3 unchanged. Do not enable PTC-native dispatch or add production H871 commands until V0.3.2 runtime checks are user-confirmed.
+
+
+## 2026-12-21 – Quick Command V0.3.2 registry self-test confirmed in Modeling 18.1
+
+- User ran the V0.3.2 safe diagnostic in the target application and reported the exact expected PASS message: `H871 Quick Command V0.3.2 self-test PASS: duplicate-alias, catalog-only, collision, invalid-action and registry-preservation checks passed.`
+- Record E5 user-confirmed runtime PASS for the diagnostic's duplicate-alias validation across both registration categories, existing-alias collision check, undefined-action predicate and registry snapshot preservation.
+- This is evidence for the safe diagnostic and its underlying validation checks, not blanket acceptance of all registration error paths or the full Quick Command UI.
+- Remaining: explicit Cancel, close/reopen stability, unknown-query/no-match and explicit model selection/geometry non-interference.
+- PTC-native Action Routine / UDC dispatch remains disabled. Do not add production H871 catalog entries until remaining acceptance checks pass.
