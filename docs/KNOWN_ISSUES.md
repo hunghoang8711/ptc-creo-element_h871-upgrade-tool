@@ -282,3 +282,8 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - Safe diagnostic: `H871-QC-V032-SELFTEST`; it tests duplicate aliases for both registration categories, existing-alias collision, undefined action rejection and registry preservation without mutating the registry.
 - Static verification: E2 PASS. Modeling 18.1 LOAD/runtime verification remains pending.
 - KI-021 is **source-remediated in candidate only**, not runtime-closed. Keep V0.3 unchanged and do not promote V0.3.2 until its test plan passes.
+
+
+## Quick Command V0.3.2 – Cancel path acceptance update (2026-12-21)
+
+The V0.3.2 Cancel path is now user-confirmed E5 PASS in Modeling 18.1: the dialog closes normally and no additional message or error appears. Remove Cancel behavior from the remaining V0.3.2 UI acceptance blockers. Close/reopen stability, unknown-query/no-match behavior and explicit model selection/geometry non-interference remain open. This is a test-status update, not a claim that all V0.3.2 acceptance is complete.
