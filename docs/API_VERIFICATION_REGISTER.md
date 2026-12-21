@@ -223,7 +223,7 @@ The separate-wrapper proposal in Section Y has now been implemented inside the e
 - Only the harmless H871-QC-V03-SELFTEST is currently registered. No production commands or complete PTC catalog have been imported.
 
 Static scan of local candidate:
-- 215 lines; 10 DEFUNs; one SD-DEFDIALOG.
+- 214 lines; 10 DEFUNs; one SD-DEFDIALOG.
 - Parentheses balanced; minimum depth 0.
 - No unterminated strings; no duplicate DEFUN names.
 - Evidence: E2 static check only. Modeling 18.1 LOAD, dynamic range, selection and dispatch remain pending.
