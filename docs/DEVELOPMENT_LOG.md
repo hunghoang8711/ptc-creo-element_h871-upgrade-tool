@@ -597,3 +597,11 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Assessment: E5 user-confirmed PASS for Cancel closure and absence of visible action output/error.
 - The result does not claim model selection/geometry non-interference.
 - Next isolated check: close and reopen `H871_QUICK_COMMAND_V032` and verify normal dialog creation.
+
+
+## 2026-12-21 – Quick Command V0.3.2 close/reopen PASS
+
+- User-confirmed in Creo Elements/Direct Modeling 18.1: after closing the V0.3.2 dialog, invoking `H871_QUICK_COMMAND_V032` again reopened the dialog successfully.
+- Assessment: E5 PASS for the tested close/reopen path.
+- Remaining checks: unknown-query/no-match behavior and explicit model selection/geometry non-interference.
+- Next: test an unknown query and confirm no-match feedback without dispatch.
