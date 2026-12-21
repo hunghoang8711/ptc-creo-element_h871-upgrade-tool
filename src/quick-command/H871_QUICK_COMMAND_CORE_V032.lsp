@@ -25,7 +25,7 @@
 ;;     H871_QUICK_COMMAND_V032
 ;;
 ;; Safe test:
-;;     H871-QC-V0321-SELFTEST
+;;     H871-QC-V032-SELFTEST
 ;;
 ;; Do not EVAL user-entered text. Do not modify V0.2.
 
@@ -210,10 +210,10 @@
 ;; Initial safe entry only. Add production H871 tools after their public
 ;; commands and dependencies have been independently verified.
 (h871-qc-v032-register
- "H871-QC-V0321-SELFTEST"
+ "H871-QC-V032-SELFTEST"
  "Safe diagnostic; displays a message and does not modify model data."
- 'h871-qc-v032-selftest-action
- '("HQC32" "QC-V0321")
+ 'h871-qc-v032-registry-selftest-action
+ '("HQC32" "QC-V032")
  "DIAGNOSTIC"
  "H871"
  :ready)
