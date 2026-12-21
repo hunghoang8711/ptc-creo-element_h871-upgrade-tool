@@ -482,3 +482,15 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - V1.0/V1.1 rollback sources and Part Filter baselines remain unchanged.
 - Remaining validation: controlled valid CSV change on a disposable copy, invalid/missing CSV fail-closed regression, representative approved-material coverage, and Assembly/database/Volume edge cases.
 - No LISP source change was required for this user-reported acceptance result; this commit updates documentation/evidence only.
+
+
+## 2026-12-21 – Quick Command V0.2 cross-tool review and native wrapper update
+
+- Reviewed the current `main` handover, audit standard, lessons, technical decisions, known issues, API register, platform skill references and the current Part Filter, Part Mass Calculator, Central Database, Volume Export and Ribbon sources.
+- Reconfirmed reusable 18.1 patterns: public Modeling commands use `SD-DEFDIALOG`; string inputs use `:value-type :string`; dialogs use `:start-variable` / `:ok-action` / `SD-RETURN-FROM-OK-ACTION`; visible feedback uses `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR`.
+- Identified and corrected the previous V0.2 design gap: `DEFUN` functions alone did not expose a public Modeling command. The earlier instruction to type Lisp forms into User Input Line was incorrect and is withdrawn.
+- Updated `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp` with public command `H871_QUICK_COMMAND`, a string query dialog, exact name/alias dispatch, prefix/empty suggestions, visible feedback and a harmless `HQC` self-test.
+- Hardened same-name replacement to preserve the order of surviving registry entries and added a run-time check that the registered action remains bound.
+- Static scan: 220 lines, 14 DEFUNs, one SD-DEFDIALOG, balanced parentheses, no unterminated strings, no duplicate DEFUN names.
+- Evidence is E2 only. Modeling 18.1 load, public command invocation, dialog interaction and self-test remain pending.
+- Updated Quick Command README/plan and project AI handover, lessons, API register, technical decisions and known issues. V0.1 remains unchanged.
