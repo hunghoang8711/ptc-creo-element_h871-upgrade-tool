@@ -203,19 +203,25 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - **Regression note:** Successful Ribbon dispatch does not independently verify every Part Filter operation. Test Search, row selection, Apply, Edit Note and each cross-page action separately when modifying the Lisp core.
 
 
-## KI-019 – Quick Command V0.2 native wrapper runtime acceptance
+## KI-019 – Quick Command V0.2 runtime verification in progress
 
-**Source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp` (commit `d60ca6772dc95e8e05dbd1409a39f3bbfad36bc5`).
+**Source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp` (source commit `d60ca6772dc95e8e05dbd1409a39f3bbfad36bc5`; blob SHA `3071dc2b08a916d0a1d51f1da7edbe161fa6c65f`).
 
-The source now defines public command `H871_QUICK_COMMAND` using `SD-DEFDIALOG`, with a string query field and visible Modeling message feedback. Static syntax checks pass.
+**User-confirmed in Creo Elements/Direct Modeling 18.1 (E5, 2026-12-21):**
+- Drag-and-drop LOAD of the source completed sufficiently for the public command to be invoked.
+- `H871_QUICK_COMMAND` opened the native query dialog.
+- Query `HQC` and OK displayed the exact expected message: `H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+- Query `H` and OK displayed the expected prefix suggestion: `H871-QC-SELFTEST | DIAGNOSTIC | Internal test command; displays a visible confirmation message`.
+- The prefix result is a suggestion only; it did not run the diagnostic action.
 
-**Still unverified in Modeling 18.1:**
-- Source LOAD by drag-and-drop.
-- Public command registration and invocation.
-- Dialog query entry and OK action.
-- Exact alias `HQC` dispatch and visible self-test.
-- Prefix, empty and unknown query behavior.
-- Reopen/cancel/focus and repeated invocation.
-- No change to model geometry or current selection.
+**Still unverified:**
+- Empty query behavior.
+- Unknown query/no-match behavior.
+- Duplicate name/alias rejection and registry unchanged after failed registration.
+- Same-name replacement ordering.
+- Invalid/unbound action rejection.
+- Cancel, focus, reopen and repeated invocation.
+- No unintended change to model geometry or current selection.
+- UDC / Modeling Action Routine dispatch, accelerators and production command catalog are outside V0.2 acceptance.
 
-**Next test:** load V0.2, run `H871_QUICK_COMMAND`, enter `HQC`, confirm the expected self-test message. Do not add production H871 commands until this test passes.
+**Next test:** submit an empty query and then an unknown string. Confirm the first displays the registered command list and the second displays no-match feedback; neither should execute an action. Do not add production H871 commands until the remaining registry integrity and UI robustness tests pass.
