@@ -298,3 +298,16 @@ V0.3.2 is a separately namespaced candidate. A shared non-mutating alias validat
 Static verification: **E2 PASS** – 253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names, correct V0.3.2 public/test identifiers, both registration paths use the shared validator, and no EVAL or HANDLER-CASE.
 
 Modeling 18.1 LOAD/runtime: **PENDING**. This section records source/static evidence only. Preserve V0.2 and user-tested V0.3 unchanged; do not enable PTC-native dispatch or production catalog integration until user runtime confirmation.
+
+
+## AG. H871 Quick Command V0.3.2 – registry self-test runtime confirmation (2026-12-21)
+
+The user ran the V0.3.2 safe diagnostic in Creo Elements/Direct Modeling 18.1 and reported the exact expected message:
+
+`H871 Quick Command V0.3.2 self-test PASS: duplicate-alias, catalog-only, collision, invalid-action and registry-preservation checks passed.`
+
+Evidence: **E5 user-confirmed runtime PASS** for the diagnostic checks: case-normalized duplicate aliases through both normal and catalog-only validation paths, collision with an existing registered alias, rejection of an undefined action symbol by the action predicate, and registry snapshot preservation.
+
+This confirms the V0.3.2 diagnostic path ran successfully in the user's Modeling 18.1 session. It does not establish that every possible registration error path was exercised end-to-end, nor does it close the remaining UI acceptance checks.
+
+Still pending: explicit Cancel, V0.3.2 close/reopen stability, unknown-query/no-match behavior, and explicit model selection/geometry non-interference. PTC-native Action Routine / UDC dispatch remains blocked; production H871 command catalog integration remains deferred.
