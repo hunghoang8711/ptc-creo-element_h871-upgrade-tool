@@ -248,13 +248,9 @@ User report from the target application:
 
 Evidence: **E5 user-confirmed runtime PASS** for safe selected-result dispatch (two runs), no-selection guard and reopen stability. This establishes that the V0.3 public command, selectable result path and H871 Lisp action dispatch work in the tested Modeling 18.1 installation.
 
-Not explicitly verified:
-- Lowercase substring query.
-- Visible empty-result range for an unknown query.
-- Explicit Cancel path.
-- Model selection / geometry non-interference.
+At the time Section AB was written, lowercase and unknown-query tests had not yet been recorded. Those two tests are subsequently confirmed in Section AC below. Still not explicitly verified: explicit Cancel path and model selection / geometry non-interference.
 
-Do not enable PTC-native Action Routine / UDC dispatch or declare full product acceptance. Continue with lowercase search, unknown-result rendering, explicit Cancel and model non-interference checks.
+Do not enable PTC-native Action Routine / UDC dispatch or declare full product acceptance. Continue with explicit Cancel, model non-interference and registry-integrity checks.
 
 
 ## AC. H871 Quick Command V0.3 – lowercase and unknown-query runtime checks (2026-12-21)
