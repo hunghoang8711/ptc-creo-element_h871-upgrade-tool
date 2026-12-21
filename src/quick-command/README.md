@@ -1,74 +1,61 @@
 # H871 Quick Command
 
-**Target:** PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)  
-**Source:** `H871_QUICK_COMMAND_CORE_V02.lsp`  
-**Public Modeling command:** `H871_QUICK_COMMAND`  
-**Evidence:** E2 static check passed; Modeling 18.1 runtime test is pending.  
-**Baseline:** Core V0.1 remains preserved unchanged.
+**Target:** PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)
 
-## Purpose
+## Versions
 
-Provide one native Modeling command entry point for searching and dispatching registered H871 Lisp functions. The command engine does not duplicate the business logic of Part Filter, Mass Calculator, Export, or Central Database tools.
+| Version | Source | Purpose | Evidence |
+|---|---|---|---|
+| V0.2 | `H871_QUICK_COMMAND_CORE_V02.lsp` | Stable query/registry baseline | E5 user-confirmed: load, public command, exact alias, prefix, empty and unknown query |
+| V0.3 | `H871_QUICK_COMMAND_CORE_V03.lsp` | Command Finder-style substring search and selectable result candidate | E2 static check only; Modeling 18.1 runtime pending |
 
-## Load and invoke
+**Do not overwrite V0.2.** V0.3 is an additive candidate with a separate public command.
 
-1. Load `H871_QUICK_COMMAND_CORE_V02.lsp` using the user's established drag-and-drop method.
-2. In the Modeling User Input Line, enter the public command name:
+## V0.2 – stable baseline
 
-```text
-H871_QUICK_COMMAND
-```
+1. Drag-and-drop LOAD `H871_QUICK_COMMAND_CORE_V02.lsp`.
+2. Enter `H871_QUICK_COMMAND` in the Modeling User Input Line.
+3. Exact command/alias executes; prefix, empty and unknown queries only show suggestions/feedback.
+4. User-confirmed safe alias: `HQC`.
 
-3. In the Dialog Generator field, enter a command name or alias and confirm:
-   - Exact name/alias: dispatches the registered action.
-   - Prefix only: displays suggestions and does not execute.
-   - Empty query: displays all registered commands.
-   - Unknown query: displays no-match feedback.
+V0.2 does not provide selectable result rows or PTC-native Action Routine dispatch.
 
-Do not enter Lisp forms such as `(h871-qc-list "H")` into the User Input Line. It is the Modeling command input surface, not an assumed interactive Lisp REPL.
+## V0.3 – Command Finder candidate
 
-## Built-in safe test
+Source: `H871_QUICK_COMMAND_CORE_V03.lsp`  
+Public Modeling command: `H871_QUICK_COMMAND_V03`
 
-Enter `HQC` in the Quick Command dialog. Expected visible message:
+1. Drag-and-drop LOAD the V0.3 file into Modeling 18.1.
+2. Enter `H871_QUICK_COMMAND_V03` in the User Input Line.
+3. Type part of a command name in Search command.
+4. After entering the query, inspect the Matching commands range and select a result.
+5. Select `H871-QC-V03-SELFTEST` (or alias `HQC3`) and confirm.
+6. Expected safe test message:
+   `H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.`
 
-`H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+V0.3 is a candidate, not a release. Dynamic range (`:after-input`, `sd-set-range`) is based on later PTC Integration Kit documentation and still requires direct Modeling 18.1 verification.
 
-This is an expected result, not yet a user-confirmed runtime result. The test does not modify model geometry or selection.
+## Search behavior
 
-## V0.2 engine behavior
+The Creo Elements/Direct Modeling 18.1 Quick Reference Card describes Command Finder matching as a wildcard at both ends of the input and searching the full command name, not its description. V0.3 follows that behavior for command names. H871 aliases are additionally searchable. Search is case-insensitive.
 
-- Reject empty command names and aliases.
-- Reject aliases that equal their own command name.
-- Reject duplicate aliases within one entry.
-- Enforce global uniqueness across command names and aliases.
-- Validate the candidate before changing the registry.
-- Permit same-name replacement only when new keys do not collide with other entries.
-- Preserve surviving registry order when replacing an entry.
-- Store description, action type, aliases, category, dependency and status.
-- Prefix search provides suggestions only; exact lookup is required to execute.
-- Dispatch only registered, currently defined Lisp-function actions.
-- Do not evaluate user-entered text.
-- Do not use `HANDLER-CASE` until its availability is verified in Modeling 18.1; native host errors propagate.
+## Catalog and dispatch safety
 
-Dependency remains metadata only. No automatic LOAD or dependency resolution is implemented. PTC User Defined Command / Modeling Action Routine dispatch is not implemented.
+V0.3 stores source, category, action type and status metadata.
 
-## Cross-tool engineering rules applied
+- H871 Lisp functions can be registered as `:h871-lisp-function` and dispatched only when their status is `:ready`.
+- PTC-native Action Routines and UDCs may be added as catalog-only entries using `h871-qc-v03-register-catalog-only`.
+- Catalog-only entries are searchable but cannot execute.
+- Do not enable PTC-native dispatch until the exact command invocation has been verified in Modeling 18.1.
+- Do not guess PTC command names from UI labels or screenshot text.
+- The complete PTC command catalog is not yet imported. The 18.1 source list must be obtained and validated before claiming complete PTC coverage.
 
-- Use the known H871 `SD-DEFDIALOG` public-command pattern rather than assuming a `DEFUN` automatically creates a Modeling command.
-- Use `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR` for visible feedback; `FORMAT T` is not treated as a reliable user-facing UI.
-- Keep engine, UI and PTC customization separate.
-- Preserve known-good sources and test one isolated change at a time.
-- Do not infer 18.1 compatibility from later PTC releases.
-- Record E0–E6 evidence; source presence and static checks are not runtime acceptance.
+## Safety and compatibility
 
-## PTC-native roadmap
+- V0.2 remains unchanged as the accepted baseline.
+- No arbitrary `EVAL`, Windows keyboard hooks, mouse interception or factory customization edits.
+- Do not assume later PTC releases prove Modeling 18.1 compatibility.
+- `sd-call-cmds` is intended for Action Routine calls inside a User Action; PTC documentation warns it is not a general way to launch an interactive command from arbitrary Lisp code.
+- Record evidence E0–E6. Static source checks are not runtime acceptance.
 
-1. Verify the combined V0.2 source loads and the public command opens.
-2. Verify exact alias dispatch, prefix suggestions, empty query and unknown query.
-3. Verify collision rejection, registry preservation, replacement and invalid action handling.
-4. Only then build the richer result-selection UI.
-5. Verify Available Commands / UDC and keyboard accelerator mechanisms independently.
-6. Check Ctrl + Space ownership before proposing it as a shortcut.
-7. Add real H871 command catalog entries only after their dispatch paths are verified.
-
-No Windows global keyboard hooks, mouse interception, arbitrary EVAL, or factory customization edits are part of this design.
+See `V03_TEST_PLAN.md` for the staged acceptance plan.
