@@ -514,3 +514,16 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Together with the earlier E5 exact alias `HQC` self-test and prefix `H` suggestion, the basic query-routing matrix (exact alias, prefix, empty, unknown) is user-confirmed.
 - No action execution was reported for prefix, empty or unknown queries.
 - Registry integrity and UI robustness tests remain pending; do not yet integrate production H871 actions.
+
+
+## 2026-12-21 – H871 Quick Command V0.3 Command Finder candidate
+
+- Studied the user's File Tab screenshot and PTC UI documentation. Search for Command is distinct from Settings and Recent Files: users enter a command name, select a result, and start the command.
+- Search-match details in secondary guide material are inconsistent (command-name wildcard matching versus command-description matching). V0.3 therefore uses provisional case-insensitive substring matching on command names and H871 aliases only; exact parity must be checked in the user's Modeling 18.1 installation.
+- Created src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp as a separate candidate. V0.2 is unchanged.
+- V0.3 adds an independent registry, substring search, dynamically updated selectable result range, metadata labels, and a harmless self-test action.
+- Added a catalog-only registration path for PTC-native Action Routines / UDCs. Such entries are searchable but blocked from execution until their exact Modeling 18.1 dispatch path is verified.
+- PTC Integration Kit docs for later releases show sd-call-cmds is scoped to Action Routine calls inside a User Action and cannot launch interactive nested actions. Later Dialog Generator docs show :after-input, :range and sd-set-range for dynamic result choices. These are research references, not proof of Modeling 18.1 compatibility.
+- Only H871-QC-V03-SELFTEST is registered. No production H871 catalog or complete PTC native command list has been imported.
+- Static check: 215 lines, 10 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no negative depth, no unterminated strings, no duplicate DEFUN names. Evidence E2 only.
+- Next: user loads V0.3 in Modeling 18.1 and verifies dialog, dynamic range, selection, safe self-test, lowercase query, no-match behavior and cancel/reopen stability. Do not enable native PTC dispatch or claim complete catalog coverage yet.
