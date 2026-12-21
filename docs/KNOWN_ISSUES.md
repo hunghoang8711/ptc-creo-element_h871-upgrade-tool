@@ -247,7 +247,18 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 **Still open:**
 - Explicit Cancel behavior.
 - Explicit confirmation that model selection and geometry remain unchanged.
-- Registry integrity edge cases: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+- Registry integrity edge cases: duplicate name/alias rejection and invalid/unbound action rejection. Same-name replacement is not implemented in V0.3. KI-021 records the duplicate-alias-within-one-registration source gap.
 - Complete PTC catalog acquisition and integration.
 
 **Workaround / current baseline:** V0.2 remains available and unchanged. Lowercase and Not Found tests are complete and must not be requested again. Do not enable PTC-native dispatch or add production H871 actions to V0.3 until explicit Cancel, model non-interference and registry-integrity checks are complete.
+
+
+## KI-021 – Quick Command V0.3 duplicate aliases inside one registration (source review)
+
+**Source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp` (current blob `b747be7883996039f7928e00dd6fc38a64a0336c`).
+
+**Finding (E1 source inspection):** Both `h871-qc-v03-register` and `h871-qc-v03-register-catalog-only` check each proposed alias against the existing registry, but do not check aliases against earlier aliases in the same incoming `aliases` list. Therefore a new registration can contain duplicate aliases after case normalization even though each alias passes the current registry lookup. The current V0.3 code also has no same-name replacement operation; duplicate keys are rejected, so replacement-order testing is not applicable.
+
+**Impact:** The registry may store redundant aliases within one entry. Existing cross-entry name/alias collision checks remain present in the reviewed code, but runtime registry integrity has not been exercised.
+
+**Status:** Source-review finding only; not yet runtime-tested or fixed. Preserve the user-tested V0.3 source while preparing an isolated follow-up candidate. Add a local duplicate-alias validation before appending the entry, apply it to both registration paths, then run static checks and focused Modeling 18.1 tests. Do not add production command entries until this is resolved.
