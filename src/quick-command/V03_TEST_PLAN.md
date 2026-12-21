@@ -3,7 +3,7 @@
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Candidate:** H871_QUICK_COMMAND_CORE_V03.lsp  
 **Public command:** H871_QUICK_COMMAND_V03  
-**Status:** Initial Modeling 18.1 runtime checks user-confirmed (E5): safe result dispatch twice, no-selection guard and reopen stability. Remaining search and UI edge cases pending.  
+**Status:** Modeling 18.1 runtime checks user-confirmed (E5): safe result dispatch twice, case-insensitive lowercase search, unknown-query Not Found behavior, no-selection guard and close/reopen stability. Explicit Cancel, model non-interference and registry-integrity checks remain open.  
 **Baseline:** V0.2 remains unchanged and user-confirmed for its tested query-routing matrix.
 
 ## 1. Research findings
@@ -78,11 +78,11 @@ Do not proceed to production catalog integration if the dynamic range does not u
 | V0.3 source LOAD | No error | Pending |
 | Public command opens | Dialog visible | Pending |
 | Query substring | SELFTEST finds self-test | Pending |
-| Case-insensitive search | selftest finds same result | Pending |
+| Case-insensitive search | lowercase `selftest` finds the matching command | E5 user-confirmed PASS |
 | Result range update | Result choice updates after input | Pending |
 | Result selection | Selected canonical command is retained | Pending |
 | Safe dispatch | Exact self-test message | Pending |
-| Unknown query | No match; no action | Pending |
+| Unknown query | Not Found / no matching command; no action | E5 user-confirmed PASS |
 | Cancel/reopen | Stable; no model change | Pending |
 
 ## 5. Catalog acquisition and PTC integration
@@ -112,6 +112,8 @@ No claim of complete PTC command coverage is permitted until the imported catalo
 ## 7. Runtime evidence update – user report (2026-12-21)
 
 The user tested V0.3 in Creo Elements/Direct Modeling 18.1 and reported:
+- Lowercase query `selftest` returned the matching command (case-insensitive search): E5 PASS.
+- An unknown query produced the reported Not Found / no-match result: E5 PASS. This records the user's reported behavior without assuming an exact UI string not reproduced in this log.
 - The exact safe self-test message was displayed twice:
   H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.
 - A no-selection case displayed:
@@ -123,12 +125,13 @@ Evidence classification: **E5 user-confirmed runtime** for the two successful sa
 Interpretation and limits:
 - The V0.3 public command, result selection and H871 Lisp dispatch path are working in the tested 18.1 session.
 - The no-selection guard prevents accidental dispatch when no command is selected.
-- The report does not explicitly confirm lowercase search, exact empty-result range rendering, explicit Cancel behavior, or absence of model selection/geometry changes.
+- The report confirms lowercase search and unknown-query Not Found behavior. Explicit Cancel behavior and absence of model selection/geometry changes remain unconfirmed.
 - The user did not report any model change; record non-interference as not explicitly tested rather than assuming it.
 - Do not yet enable PTC-native Action Routine / UDC dispatch or mark the whole Quick Command product complete.
 
 Next focused tests:
-1. Search lowercase `selftest` and confirm it returns the same result.
-2. Search an unknown string and verify the result range visibly indicates no matches; OK must not execute anything.
-3. Explicitly Cancel and reopen the dialog.
-4. Confirm the model selection and geometry remain unchanged.
+1. Exercise the explicit Cancel path, then reopen the dialog.
+2. Confirm the model selection and geometry remain unchanged before/after self-test and Cancel.
+3. Test registry integrity: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+
+Lowercase search and unknown-query Not Found are already user-confirmed; do not ask the user to repeat them.
