@@ -98,6 +98,6 @@ Test plan: `V032_TEST_PLAN.md`
 
 V0.3.2 is a clean, separately namespaced candidate. It uses one non-mutating alias validator from both normal H871 registration and catalog-only registration. The validator rejects empty aliases, command-name duplicates, case-normalized duplicates within one request, and collisions against the existing registry. Its visible self-test also checks an undefined action symbol and confirms the registry snapshot remains unchanged.
 
-Static verification: E2 PASS (253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names; both registration paths use the shared validator; no EVAL or HANDLER-CASE). Modeling 18.1 LOAD/runtime testing is pending.
+Static verification: E2 PASS (253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names; both registration paths use the shared validator; no EVAL or HANDLER-CASE). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel, V0.3.2 reopen, unknown-query and model non-interference checks remain pending.
 
 V0.3 remains the user-tested search/selection baseline. V0.2 and V0.3 sources are unchanged. Do not promote V0.3.2 or add production command entries until its safe self-test and UI checks pass in Modeling 18.1.
