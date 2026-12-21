@@ -228,3 +228,23 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - UDC / Modeling Action Routine dispatch, accelerators and production command catalog are outside V0.2 acceptance.
 
 **Next test:** registry integrity. Test duplicate alias/name rejection and verify the existing registry is unchanged after each rejected registration. Then test same-name replacement and invalid/unbound action rejection. Do not add production H871 commands until registry integrity and UI robustness tests pass.
+
+
+## KI-020 – Quick Command V0.3 remaining acceptance checks
+
+**Source:** src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp  
+**Test plan:** src/quick-command/V03_TEST_PLAN.md
+
+**User-confirmed in Creo Elements/Direct Modeling 18.1 (E5, 2026-12-21):**
+- Selected H871 Lisp result dispatched successfully; exact self-test PASS message reported twice.
+- No-selection case displayed "H871 QC V0.3: no command selected." and did not dispatch an action.
+- Closing and reopening did not produce an error.
+
+**Still open:**
+- Lowercase substring search.
+- Unknown query visibly renders a no-match result range.
+- Explicit Cancel behavior.
+- Explicit confirmation that model selection and geometry remain unchanged.
+- Registry integrity edge cases and complete catalog integration.
+
+**Workaround / current baseline:** V0.2 remains available and unchanged. Do not enable PTC-native dispatch or add production H871 actions to V0.3 until the remaining acceptance checks are complete.
