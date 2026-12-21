@@ -86,7 +86,7 @@ Test plan: `V031_TEST_PLAN.md`
 
 V0.3.1 is a separate candidate created to address KI-021. Both registration functions now reject duplicate aliases within the same incoming alias list after case normalization. It has a separate registry/function namespace; V0.3 remains unchanged.
 
-Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel is now E5 PASS: user confirmed the dialog closes normally with no additional message or error. V0.3.2 close/reopen stability is now E5 PASS: user confirmed the dialog reopened successfully after closing. Unknown-query and model non-interference checks remain pending. Do not promote V0.3.1 until its test plan passes.
+Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel is now E5 PASS: user confirmed the dialog closes normally with no additional message or error. V0.3.2 close/reopen stability is now E5 PASS: user confirmed the dialog reopened successfully after closing. Unknown-query/no-match behavior is now E5 PASS: the UI showed `No match` and the message `H871 QC V0.3.2: no command selected.` Explicit model selection/geometry non-interference remains pending. Do not promote V0.3.1 until its test plan passes.
 
 
 ## V0.3.2 – isolated registry-validation candidate
@@ -107,3 +107,6 @@ V0.3.2 Cancel acceptance (2026-12-21): user-confirmed E5 PASS. Pressing Cancel c
 
 
 V0.3.2 close/reopen acceptance (2026-12-21): user-confirmed E5 PASS. After closing the dialog, invoking `H871_QUICK_COMMAND_V032` again reopened it successfully. Unknown-query/no-match and explicit model selection/geometry non-interference remain separate pending checks.
+
+
+V0.3.2 unknown-query acceptance (2026-12-21): user supplied a screenshot showing the unknown query in Search command, `Matching commands: No match`, and the message `H871 QC V0.3.2: no command selected.` Recorded as E5 PASS for the tested no-match/no-selection path. Model selection/geometry non-interference remains a separate pending check.
