@@ -287,3 +287,8 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 ## Quick Command V0.3.2 – Cancel path acceptance update (2026-12-21)
 
 The V0.3.2 Cancel path is now user-confirmed E5 PASS in Modeling 18.1: the dialog closes normally and no additional message or error appears. Remove Cancel behavior from the remaining V0.3.2 UI acceptance blockers. Close/reopen stability, unknown-query/no-match behavior and explicit model selection/geometry non-interference remain open. This is a test-status update, not a claim that all V0.3.2 acceptance is complete.
+
+
+## Quick Command V0.3.2 – close/reopen acceptance update (2026-12-21)
+
+V0.3.2 close/reopen stability is now user-confirmed E5 PASS in Modeling 18.1: after closing the dialog, invoking `H871_QUICK_COMMAND_V032` again reopened it successfully. Unknown-query/no-match behavior and explicit model selection/geometry non-interference remain open. This is a status update for the tested path, not a claim that all UI acceptance is complete.
