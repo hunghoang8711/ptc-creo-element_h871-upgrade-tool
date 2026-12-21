@@ -1,49 +1,80 @@
 # H871 Quick Command – Architecture and Verification Plan
 
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
-**Status:** Core V0.2 static source exists, but is not yet exposed as a callable Modeling command. Runtime acceptance has not been achieved.
+**Current candidate:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
+**Public command:** `H871_QUICK_COMMAND`  
+**Status:** Native command wrapper added; E2 static checks pass; target runtime acceptance pending.
 
-## 1. Architecture decision
+## 1. Cross-tool evidence reviewed
 
-Adopt a native-first architecture:
+Before updating V0.2, the current GitHub `main` source and project handover were reviewed across:
+- Part Filter ver-02/ver-03, Part Note and Filter All.
+- Part Mass Calculator stages and consolidated release candidates.
+- Central Database Engine and CSV validation.
+- Volume CSV Export.
+- Ribbon / Available Commands integration.
+- Platform skill references, API register, lessons, technical decisions and known issues.
 
-1. PTC Available Commands / User Defined Command owns launcher registration.
-2. PTC keyboard accelerator owns shortcut delivery.
-3. PTC Dialog Generator owns launcher UI, subject to Modeling 18.1 verification.
-4. H871 Lisp Core owns registry, search, validation and controlled dispatch.
-5. Existing H871 tools remain independent command targets. Quick Command must not duplicate their business logic.
+Reusable patterns applied:
+1. Public Modeling commands are registered with `SD-DEFDIALOG`; `DEFUN` alone defines a Lisp function and does not establish a public User Input Line command.
+2. Use `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR` for visible feedback.
+3. Use established `:variables`, `:value-type :string`, `:start-variable`, `:ok-action`, and `SD-RETURN-FROM-OK-ACTION` patterns from working H871 tools.
+4. Keep engine functions separate from the public dialog wrapper and Customize/Ribbon registration.
+5. Avoid unverified Common Lisp macros/APIs; `HANDLER-CASE` is not assumed available.
+6. Use exact command names/aliases for execution; prefix results are suggestions only.
+7. Preserve registry order and do not mutate registry state until candidate validation completes.
+8. Preserve known-good sources and distinguish source/static evidence from Modeling 18.1 runtime evidence.
 
-Do not implement Windows hooks or a separate popup process.
+Detailed reusable findings remain in `docs/LESSONS_LEARNED.md`, `docs/API_VERIFICATION_REGISTER.md`, and `docs/TECHNICAL_DECISIONS.md`.
 
-## 2. V0.1 issues and V0.2 corrections
+## 2. Architecture
 
-| V0.1 issue | V0.2 correction |
-|---|---|
-| Duplicate aliases and name/alias collisions could make exact lookup ambiguous | Enforce uniqueness across all names and aliases |
-| Duplicate aliases within one entry were accepted | Reject duplicate aliases |
-| Replacement behavior was insufficiently validated | Validate candidate before replacing; rejected registration leaves registry unchanged |
-| No category/dependency/status metadata | Add metadata |
-| All actions were implicitly treated as Lisp functions | Explicitly restrict V0.2 to Lisp-function dispatch |
-| Error handling relied on unverified HANDLER-CASE | Do not use it; allow native host errors to propagate |
-| Search and execution were not clearly separated | Prefix search suggests only; exact lookup is required to execute |
+1. PTC Modeling `SD-DEFDIALOG` provides the public launcher command.
+2. Dialog Generator collects the command name or alias.
+3. H871 Lisp Core owns registry, search, validation and controlled dispatch.
+4. Registered H871 tools remain independent actions; Quick Command does not duplicate their business logic.
+5. Future Available Commands / UDC and keyboard accelerators remain separate integration layers requiring direct 18.1 tests.
 
-V0.2 does not resolve all runtime/API risks. Common Lisp primitives and the package context still require a Modeling 18.1 load test.
+No Windows hooks, mouse interception, independent popup process, factory customization edits, or arbitrary `EVAL`.
 
-## 3. Confirmed source-level diagnosis – 2026-12-21
+## 3. V0.2 update
 
-The user confirmed that all their H871 LISP tools are loaded by dragging the .lsp file into the Modeling window, and Quick Command V0.2 was loaded the same way. The user's command entry surface is the Modeling User Input Line.
+The V0.2 file now includes:
+- Registry functions and validation.
+- Global uniqueness for names and aliases.
+- Empty/self/duplicate alias rejection.
+- Validation before registry mutation.
+- Same-name replacement while preserving surviving registry order.
+- Metadata: description, action type, aliases, category, dependency and status.
+- Prefix suggestions separated from exact execution.
+- Runtime revalidation that a stored action symbol is still a defined function.
+- A visible safe self-test action.
+- A public `SD-DEFDIALOG` command named `h871_quick_command`, invoked as `H871_QUICK_COMMAND`.
+- A string input field named `QUERY`.
+- Exact name/alias runs; prefix and empty query display suggestions only.
+- Visible feedback through Modeling message/error APIs.
 
-A direct comparison of the repository sources identifies the immediate design gap:
+Not implemented:
+- Live per-keystroke autocomplete.
+- Clickable result list, Up/Down navigation, or selection-driven execution.
+- UDC / Modeling Action Routine dispatch.
+- Automatic dependency loading.
+- Shortcut registration or cursor-following popup positioning.
+- Production H871 command catalog.
 
-- The accepted Part Filter ver-03 source ends with an `SD-DEFDIALOG` definition named `h871_part_filter_ver_03`. This registers a public Modeling command, invoked as `H871_PART_FILTER_VER_03`.
-- Quick Command V0.2 defines internal functions such as `h871-qc-list` and `h871-qc-run`, and registers a test entry in its own Lisp registry.
-- Quick Command V0.2 contains no `SD-DEFDIALOG`, no verified User Defined Command registration, and no other public Modeling command wrapper.
+## 4. Invocation and expected behavior
 
-Therefore, the V0.2 file may load its function definitions but does not register `H871-QC-LIST` or `H871-QC-RUN` as Modeling User Input Line commands. The previous instructions to enter Lisp forms such as `(h871-qc-list "H")` in the User Input Line incorrectly treated that line as an interactive Lisp REPL. Those instructions are withdrawn.
+1. Drag-and-drop LOAD the V0.2 LISP file into the Modeling 18.1 window, using the established user workflow.
+2. Enter `H871_QUICK_COMMAND` in the Modeling User Input Line.
+3. Enter `HQC` in the dialog and confirm. Expected visible self-test message:
+   `H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+4. Enter `H`: display prefix suggestions; execute nothing.
+5. Enter empty query: display all registered entries; execute nothing.
+6. Enter an unknown string: display no-match feedback; execute nothing.
 
-This is a source-level design diagnosis, not a runtime proof of the exact User Input Line parser behavior. The package hypothesis alone is not established as the root cause. Do not ask the user to repeat FBOUNDP, FORMAT, arithmetic or package-qualified Lisp-form tests in User Input Line.
+These are test expectations only. No Modeling 18.1 runtime PASS is claimed until the user runs them.
 
-## 4. Registry contract
+## 5. Registry contract
 
 Each entry stores:
 - NAME – unique normalized command name.
@@ -55,80 +86,53 @@ Each entry stores:
 - DEPENDENCY – descriptive metadata only; no automatic loading.
 - STATUS – readiness metadata.
 
-Registration rejects empty names/aliases, self-alias, duplicate aliases, collisions with other entries, and non-symbol or undefined action functions. A same-name replacement is allowed only if its new keys do not collide with another entry. Validation occurs before registry mutation.
+Reject empty names/aliases, self-alias, duplicate aliases, collisions with other entries, and non-symbol or undefined action functions. Same-name replacement is permitted only if its new keys do not collide with another entry. Candidate validation must finish before registry mutation.
 
-## 5. Search and dispatch
+## 6. PTC capability verification boundaries
 
-- Normalize strings to uppercase.
-- Empty query returns all entries.
-- Prefix search checks names and aliases.
-- Exact lookup checks names and aliases.
-- Search results never execute automatically.
-- Run only an exact, ready entry with action type LISP-FUNCTION.
-- Never EVAL user-entered strings.
-- UDC and Modeling Action Routine dispatch remain unsupported until verified in Modeling 18.1.
+### Confirmed reference patterns
+- Part Filter and Central Database sources use `SD-DEFDIALOG` for public Modeling commands.
+- H871 Ribbon command registration and Ribbon launch were user-confirmed in Modeling 18.1.
+- H871 dialogs use `SD-DISPLAY-MESSAGE`, `SD-DISPLAY-ERROR` and `SD-RETURN-FROM-OK-ACTION`.
 
-## 6. PTC capability verification
+These references support the implementation pattern, but do not prove this new Quick Command dialog runs.
 
-### Public Modeling command wrapper
+### Still requiring target-version tests
+- Quick Command V0.2 load and public command invocation.
+- Dialog field input, OK, cancel, focus and repeated invocation.
+- Cross-package / OLI function resolution if the wrapper is later separated into multiple files.
+- UDC exact syntax and invocation.
+- Accelerator syntax, ownership, scope and rollback.
+- Live input callbacks and result list navigation.
 
-Create a minimal native command wrapper for diagnostics first. The accepted Part Filter source is the current repository reference for a public command defined with `SD-DEFDIALOG`. Inspect the exact wrapper pattern and use only APIs already evidenced in the target 18.1 installation. Do not assume a dialog definition alone proves the engine function can be dispatched across package boundaries.
+Do not infer Modeling 18.1 compatibility from later PTC documentation.
 
-The wrapper must:
-- Have one clear public command name for User Input Line / Customize registration.
-- Call an internal diagnostic action without modifying model geometry or selection.
-- Display a visible result using a known-good Modeling message/dialog API, not only `FORMAT T`.
-- Prove that the wrapper reaches the internal engine and that the registry has one self-test entry.
-- Fail visibly if initialization or dispatch fails.
+## 7. Acceptance plan
 
-### Available Commands / UDC
-
-Verify exact 18.1 registration syntax and identity, how the UDC invokes the launcher Lisp function, interrupt/terminate behavior, and whether the existing H871-TOOL customization can be reused safely.
-
-### Keyboard accelerator
-
-Verify actual 18.1 configuration mechanism and syntax, whether Ctrl + Space is already assigned, shortcut scope/precedence, focus behavior, and safe rollback.
-
-### Dialog Generator
-
-Use a minimal isolated dialog to verify text input, change callback, per-keystroke versus committed updates, result list, row selection, Up/Down, Enter, Esc, focus ownership, dialog placement and safe reopen/cancel lifecycle.
-
-Do not assume later-release PTC documentation proves 18.1 compatibility. Record documentation release and target runtime evidence separately.
-
-## 7. Execution model
-
-The launcher should collect the query, show candidates, require explicit selection, finish/close through the verified dialog lifecycle, then dispatch through a verified PTC/Lisp route. Do not override native selection, Apply, Undo or geometry behavior. Test interrupt and terminate cases before choosing the UDC command class.
-
-## 8. Phases and acceptance
-
-| Phase | Deliverable | Acceptance |
+| Phase | Test | Acceptance evidence |
 |---|---|---|
-| 01 | Core V0.2 engine | Static checks only; not user-invokable yet |
-| 02 | Minimal Modeling command wrapper | Public command invokes diagnostic and visibly reports success/failure |
-| 03 | Core runtime tests | Exact name, alias, prefix search, collision rejection and replacement pass |
-| 04 | PTC API probes | Exact mechanisms verified individually |
-| 05 | Native dialog UI | Input, suggestions, selection, focus and cancel work |
-| 06 | Shortcut integration | Ctrl + Space works without conflict |
-| 07 | H871 catalog | Real H871 commands dispatch correctly |
-| 08 | Regression/release | No interference with Modeling, Ribbon, selection or model state |
+| 01 | Static syntax scan | Balanced parentheses, no unterminated strings, no duplicate DEFUNs |
+| 02 | Load combined source | Exact source SHA and successful Modeling 18.1 load |
+| 03 | Public command | `H871_QUICK_COMMAND` opens the query dialog |
+| 04 | Safe dispatch | `HQC` displays exact self-test confirmation |
+| 05 | Search behavior | Prefix/empty/unknown queries show suggestions only |
+| 06 | Registry integrity | Duplicate keys rejected; failed registration leaves registry unchanged |
+| 07 | Replacement/action | Same-name replacement preserves other entries; invalid/unbound action rejected |
+| 08 | Native UI robustness | Reopen, cancel, focus, repeat invocation; no model selection/geometry changes |
+| 09 | PTC integrations | UDC and accelerator separately verified |
+| 10 | Catalog integration | Real H871 actions only after all required dispatch tests pass |
 
-## 9. Evidence status
+## 8. Static verification of updated source
 
-- V0.1: source inspected; preserved baseline.
-- V0.2: static parenthesis/string scan passed; no public Modeling command wrapper exists.
-- Part Filter ver-03: repository source contains the SD-DEFDIALOG public-command pattern; user has previously confirmed the Part Filter workflow works in Modeling 18.1.
-- Quick Command public invocation: not implemented and not runtime-tested.
-- UDC, accelerator and Dialog Generator UI: target-version verification pending.
+- Parentheses: final depth 0; minimum depth 0.
+- Strings: no unterminated string.
+- DEFUN count: 14.
+- Duplicate DEFUN names: 0.
+- Public SD-DEFDIALOG definitions: 1.
+- Source lines: 220.
 
-## 10. Corrected immediate next steps
+Evidence: E2 static check only. The new dialog and UI feedback APIs are grounded in existing H871 source patterns, but the combined Quick Command source has not yet been loaded or exercised by the user in Modeling 18.1.
 
-1. Do not ask the user to enter Lisp expressions into User Input Line.
-2. Create a separate minimal wrapper candidate using the verified Part Filter public-command pattern.
-3. Keep Core V0.2 unchanged as the engine baseline.
-4. LOAD the wrapper candidate by the user's known-good drag-and-drop method.
-5. Invoke only the wrapper's registered public command name from User Input Line.
-6. Confirm a visible diagnostic message and record exact output.
-7. Only after wrapper PASS, test the internal registry and dispatch through the wrapper.
-8. Do not register real production H871 commands until the core tests pass.
+## 9. Immediate next step
 
-Record exact Modeling version, source SHA, test command, observed output and remaining scope. Use disposable models for potentially state-changing tests.
+Load `H871_QUICK_COMMAND_CORE_V02.lsp` by drag-and-drop, invoke `H871_QUICK_COMMAND` from the User Input Line, enter `HQC`, and report the exact visible result or error. Do not test Lisp forms directly in the User Input Line. Do not add production H871 commands before this safe test passes.
