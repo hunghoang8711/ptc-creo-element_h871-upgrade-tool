@@ -339,7 +339,7 @@ Previously confirmed V1.2 workflows remain:
 ### Research and compatibility boundary
 - The supplied screenshot is the File Tab Search for Command feature, separate from Settings and Recent Files. PTC UI documentation confirms type a command name, select a result, and start it.
 - Secondary guide references disagree about whether the native search matches only command names or also descriptions. Compare both query types in the installed Modeling 18.1 UI before claiming exact search parity.
-- Later PTC Integration Kit manuals document :after-input, :range and sd-set-range for dynamic result lists. V0.3 uses this pattern provisionally; Modeling 18.1 runtime compatibility is unverified.
+- Later PTC Integration Kit manuals document :after-input, :range and sd-set-range for dynamic result lists. V0.3 uses this pattern, and the user has confirmed the dynamic result/search/selection/dispatch path in Modeling 18.1 for the tested cases; untested edge cases are not implied.
 - Later PTC documentation says sd-call-cmds is intended for Action Routine calls inside a User Action and nested calls cannot become interactive. Do not use it as a generic interactive command launcher.
 - No public Modeling 18.1 Lisp API for extracting the complete internal Command Finder catalog has been verified. Do not claim full PTC command coverage.
 
