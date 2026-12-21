@@ -4,7 +4,7 @@
 **Source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V032.lsp`  
 **Public command:** `H871_QUICK_COMMAND_V032`  
 **Safe test result:** `H871-QC-V032-SELFTEST` (aliases `HQC32`, `QC-V032`)  
-**Status:** E2 static check PASS. Modeling 18.1 LOAD/runtime testing is pending.  
+**Status:** E2 static check PASS; registry diagnostic and Cancel behavior are E5 user-confirmed PASS. Reopen stability, unknown-query behavior and explicit model non-interference remain pending.  
 **Baseline:** Preserve user-tested V0.3 and V0.2 unchanged.
 
 ## 1. Why V0.3.2 exists
@@ -60,4 +60,11 @@ User confirmed in Creo Elements/Direct Modeling 18.1 that the safe V0.3.2 diagno
 
 Evidence: **E5 user-confirmed runtime PASS** for the diagnostic's duplicate-alias validation (normal and catalog-only paths), existing-alias collision, undefined-action predicate and registry snapshot preservation checks.
 
-Still pending: explicit Cancel behavior, close/reopen stability for V0.3.2, unknown-query/no-match behavior, and explicit model selection/geometry non-interference confirmation. Do not treat these untested UI checks as passed.
+Still pending after the registry diagnostic: close/reopen stability for V0.3.2, unknown-query/no-match behavior, and explicit model selection/geometry non-interference confirmation. Do not treat these untested UI checks as passed.
+
+
+## 6. Runtime result – Cancel – 2026-12-21
+
+User confirmed that pressing Cancel closes the V0.3.2 dialog normally and no additional message or error appears. This matches the expected no-dispatch behavior for Cancel.
+
+Evidence: **E5 user-confirmed PASS** for dialog cancellation/closure without visible action output or Lisp/Creo error. This does not independently prove model selection/geometry non-interference. Next: close and reopen `H871_QUICK_COMMAND_V032` and verify the dialog opens normally.
