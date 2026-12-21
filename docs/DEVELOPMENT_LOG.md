@@ -494,3 +494,14 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Static scan: 220 lines, 14 DEFUNs, one SD-DEFDIALOG, balanced parentheses, no unterminated strings, no duplicate DEFUN names.
 - Evidence is E2 only. Modeling 18.1 load, public command invocation, dialog interaction and self-test remain pending.
 - Updated Quick Command README/plan and project AI handover, lessons, API register, technical decisions and known issues. V0.1 remains unchanged.
+
+
+## 2026-12-21 – Quick Command V0.2 first Modeling 18.1 runtime confirmation
+
+- User loaded `H871_QUICK_COMMAND_CORE_V02.lsp` and invoked the public command `H871_QUICK_COMMAND`.
+- Entering alias `HQC` and confirming displayed the exact expected message: `H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+- Entering prefix `H` and confirming displayed one suggestion: `H871-QC-SELFTEST | DIAGNOSTIC | Internal test command; displays a visible confirmation message`.
+- These are direct user-reported runtime results: E5 for source load/public wrapper/dialog/OK action/self-test dispatch and prefix-suggestion display.
+- Prefix query did not execute the diagnostic action; no execution side-effect was reported.
+- Empty query, unknown query, registry integrity, same-name replacement, invalid action rejection, cancel/reopen/repeated invocation, and model selection/geometry non-interference remain untested.
+- Next: test empty query and an unknown query; verify both display feedback/suggestions without executing any action. Then proceed to registry integrity tests.
