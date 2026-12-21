@@ -27,7 +27,7 @@ Later PTC Dialog Generator manuals document:
 - :range to define selectable values.
 - sd-set-range to replace a range dynamically from within the lexical scope of a dialog attachment.
 
-The V0.3 UI uses this pattern to update a selectable command range after the query is entered. The API pattern is not yet proven on Modeling 18.1 and must be tested before acceptance.
+The V0.3 UI uses this pattern to update a selectable command range after the query is entered. User testing has now confirmed the dynamic selectable-result path, lowercase search, unknown-query handling and dispatch in Modeling 18.1. This is runtime evidence for the tested interaction paths, not blanket verification of every Dialog Generator API option or edge case.
 
 ## 2. V0.3 implementation scope
 
