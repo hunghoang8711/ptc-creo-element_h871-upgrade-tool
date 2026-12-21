@@ -284,3 +284,17 @@ V0.3.1 is an isolated candidate. It retains a separate registry/function namespa
 Static verification (E2): 222 lines; 10 DEFUNs; one SD-DEFDIALOG; balanced parentheses; no unterminated strings; no duplicate DEFUN names; duplicate-alias guards present in both registration paths; no stale V0.3 function namespace references.
 
 Modeling 18.1 LOAD/runtime status: **PENDING**. This is not runtime acceptance. Follow `src/quick-command/V031_TEST_PLAN.md` in a disposable session.
+
+
+## AF. H871 Quick Command V0.3.2 – isolated registry validation candidate (2026-12-21)
+
+Source: `src/quick-command/H871_QUICK_COMMAND_CORE_V032.lsp`  
+Test plan: `src/quick-command/V032_TEST_PLAN.md`  
+Public command: `H871_QUICK_COMMAND_V032`  
+Safe test result: `H871-QC-V032-SELFTEST`
+
+V0.3.2 is a separately namespaced candidate. A shared non-mutating alias validator is called by both normal H871 registration and catalog-only registration. It rejects empty aliases, alias/name equality, intra-request duplicates after normalization, and collisions with existing registered names/aliases. The visible diagnostic checks duplicate alias validation through both categories, collision with an existing alias, undefined action rejection, and registry snapshot preservation.
+
+Static verification: **E2 PASS** – 253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names, correct V0.3.2 public/test identifiers, both registration paths use the shared validator, and no EVAL or HANDLER-CASE.
+
+Modeling 18.1 LOAD/runtime: **PENDING**. This section records source/static evidence only. Preserve V0.2 and user-tested V0.3 unchanged; do not enable PTC-native dispatch or production catalog integration until user runtime confirmation.
