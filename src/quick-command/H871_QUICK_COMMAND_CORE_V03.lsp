@@ -3,15 +3,17 @@
 ;;
 ;; V0.3 objectives:
 ;; - Preserve V0.2 unchanged.
-;; - Match the documented Command Finder search model: substring match
-;;   against the full command name, case-insensitive; do not search descriptions.
+;; - Provisional case-insensitive substring search of command names and H871 aliases.
 ;; - Show selectable results in a Dialog Generator range.
 ;; - Keep H871 Lisp actions separate from PTC-native Action Routines.
 ;; - Never dispatch a PTC Action Routine until its 18.1 launch path is verified.
 ;;
 ;; Evidence boundary:
-;; - Search behavior is documented in the Creo Elements/Direct Modeling 18.1
-;;   Quick Reference Card: wildcard at both ends; full command name only.
+;; - PTC UI documentation confirms Search for Command lets the user enter a
+;;   command name, select a result and start that command.
+;; - Secondary reference material is inconsistent about whether descriptions
+;;   are searched. V0.3 currently searches names and H871 aliases only; verify
+;;   exact matching behavior against the installed Modeling 18.1 UI.
 ;; - Dynamic range / SD-SET-RANGE / :AFTER-INPUT are documented in later
 ;;   PTC Integration Kit manuals. Modeling 18.1 runtime compatibility MUST
 ;;   be tested before treating this UI as accepted.
@@ -40,8 +42,7 @@
         (and (stringp c) (search q c)))))
 
 (defun h871-qc-v03-entry-matches-p (query entry)
-  ;; Command Finder parity: match command name, not description.
-  ;; H871 aliases are also searchable as explicit shortcuts.
+  ;; Search command name and H871 aliases; description is display metadata.
   (or (h871-qc-v03-substring-p query (getf entry :name))
       (some #'(lambda (alias)
                 (h871-qc-v03-substring-p query alias))
