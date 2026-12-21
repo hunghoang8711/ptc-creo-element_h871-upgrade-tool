@@ -86,7 +86,7 @@ Test plan: `V031_TEST_PLAN.md`
 
 V0.3.1 is a separate candidate created to address KI-021. Both registration functions now reject duplicate aliases within the same incoming alias list after case normalization. It has a separate registry/function namespace; V0.3 remains unchanged.
 
-Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel, V0.3.2 reopen, unknown-query and model non-interference checks remain pending. Do not promote V0.3.1 until its test plan passes.
+Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel is now E5 PASS: user confirmed the dialog closes normally with no additional message or error. V0.3.2 reopen stability, unknown-query and model non-interference checks remain pending. Do not promote V0.3.1 until its test plan passes.
 
 
 ## V0.3.2 – isolated registry-validation candidate
@@ -101,3 +101,6 @@ V0.3.2 is a clean, separately namespaced candidate. It uses one non-mutating ali
 Static verification: E2 PASS (253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names; both registration paths use the shared validator; no EVAL or HANDLER-CASE). Modeling 18.1 LOAD and safe registry self-test are now user-confirmed E5 PASS (2026-12-21); the exact expected PASS message was reported. Explicit Cancel, V0.3.2 reopen, unknown-query and model non-interference checks remain pending.
 
 V0.3 remains the user-tested search/selection baseline. V0.2 and V0.3 sources are unchanged. Do not promote V0.3.2 or add production command entries until its safe self-test and UI checks pass in Modeling 18.1.
+
+
+V0.3.2 Cancel acceptance (2026-12-21): user-confirmed E5 PASS. Pressing Cancel closes the dialog normally; no additional message or error appears. Next check: close/reopen stability. Model selection/geometry non-interference remains a separate pending test.
