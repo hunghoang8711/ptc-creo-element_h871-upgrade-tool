@@ -10,13 +10,9 @@
 
 ### 1.1 Modeling 18.1 Command Finder behavior
 
-The Creo Elements/Direct Modeling 18.1 Quick Reference Card states that Command Finder:
-- Assumes a wildcard at both ends of the entered text.
-- Searches the full command name, whether or not that name is displayed.
-- Does not search command descriptions.
-- Allows a command to be added to the Quick Access Toolbar from search results.
+The supplied screenshot matches the File Tab's Search for Command feature. Current PTC UI documentation confirms the basic behavior: enter a command name, select a result, and the command starts. A secondary Quick Reference Guide describes wildcard matching against the full command name, while another section in the same guide describes searching command descriptions too. These sources are inconsistent, and the exact behavior must be checked in the user's Modeling 18.1 installation.
 
-V0.3 adopts case-insensitive substring matching against command names. H871 aliases are also searchable. Description matching is intentionally excluded from the parity search.
+V0.3 currently uses case-insensitive substring matching against command names and H871 aliases only. This is a provisional search rule, not a claim of exact parity. After the user compares name-only and description-only queries in the native PTC search box, we can align the matching policy.
 
 ### 1.2 PTC command invocation boundary
 
@@ -91,7 +87,7 @@ Do not proceed to production catalog integration if the dynamic range does not u
 
 ## 5. Catalog acquisition and PTC integration
 
-The screenshot of the File Tab shows Recent Files and left-side categories; it does not expose the complete command catalog. Do not treat labels such as Shell, Part or Faces as confirmed command names.
+The screenshot of the File Tab shows the Search for Command field, Recent Files and left-side categories; it does not expose the complete command catalog. Do not treat labels such as Shell, Part or Faces as confirmed command names.
 
 The internal PTC Command Finder catalog is not known to be exposed through a verified Modeling 18.1 Lisp API. To build a reliable PTC index:
 1. Obtain the exact Modeling 18.1 Commands Reference / command list available in the installed version.
