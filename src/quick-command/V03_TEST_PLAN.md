@@ -132,6 +132,6 @@ Interpretation and limits:
 Next focused tests:
 1. Exercise the explicit Cancel path, then reopen the dialog.
 2. Confirm the model selection and geometry remain unchanged before/after self-test and Cancel.
-3. Test registry integrity: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+3. Registry review found a source-level gap: duplicate aliases within the same new registration list are not rejected by the current validation loop. This needs an isolated source correction and static recheck before runtime registry testing. Same-name replacement is not implemented in V0.3 and is not an acceptance test.
 
-Lowercase search and unknown-query Not Found are already user-confirmed; do not ask the user to repeat them.
+Lowercase search and unknown-query Not Found are already user-confirmed; do not ask the user to repeat them. Registry integrity is not yet accepted; see KI-021.
