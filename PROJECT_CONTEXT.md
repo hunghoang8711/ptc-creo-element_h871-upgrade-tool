@@ -330,3 +330,23 @@ This update supersedes the earlier V1.2 runtime-pending statements for the speci
 - Next action: use a disposable CSV copy for a controlled valid catalog change, run Engine CHECK/RELOAD, refresh PMC and verify the new table state appears exactly once. Do not modify the production master CSV for this test.
 
 See `src/part-mass-calculator/README.md` and `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md` for the focused record.
+
+
+---
+
+# Current authoritative update – H871 Quick Command V0.2 (2026-12-21)
+
+**Current source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
+**Public Modeling command:** `H871_QUICK_COMMAND`  
+**Source commit:** `d60ca6772dc95e8e05dbd1409a39f3bbfad36bc5`  
+**Source blob SHA:** `3071dc2b08a916d0a1d51f1da7edbe161fa6c65f`
+
+The V0.2 engine now includes a public `SD-DEFDIALOG` wrapper, query field, exact name/alias dispatch, prefix/empty suggestions, visible message feedback and safe `HQC` self-test. V0.1 remains unchanged.
+
+Important invocation rule: load by the user's established drag-and-drop method, then enter `H871_QUICK_COMMAND` in the Modeling User Input Line. Do not enter arbitrary Lisp forms there as if it were a REPL.
+
+Static check: 220 lines, 14 DEFUNs, one SD-DEFDIALOG, balanced parentheses, no unterminated strings and no duplicate DEFUN names (E2 only). Modeling 18.1 runtime acceptance remains pending.
+
+Next test: invoke `H871_QUICK_COMMAND`, enter `HQC`, confirm the expected visible self-test message, then test prefix `H`, empty query and unknown query. No production H871 command registration until this safe test passes.
+
+See `src/quick-command/README.md`, `src/quick-command/ARCHITECTURE_AND_VERIFICATION_PLAN.md`, `docs/LESSONS_LEARNED.md` and `docs/API_VERIFICATION_REGISTER.md`.
