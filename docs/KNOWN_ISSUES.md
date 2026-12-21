@@ -201,3 +201,21 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - **Remaining boundary:** This phase does not automatically load the Lisp source at Modeling startup. The source must already be loaded in the current session. Startup loading and multi-workstation deployment are future enhancements.
 - **Icon note:** The integration package includes a 32×32 BMP generator and the command definition references `H871/part_filter`. The user's report confirms the Ribbon tool works; if a future workstation shows a missing or incorrect icon, diagnose its customization-directory path and icon cache separately.
 - **Regression note:** Successful Ribbon dispatch does not independently verify every Part Filter operation. Test Search, row selection, Apply, Edit Note and each cross-page action separately when modifying the Lisp core.
+
+
+## KI-019 – Quick Command V0.2 native wrapper runtime acceptance
+
+**Source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp` (commit `d60ca6772dc95e8e05dbd1409a39f3bbfad36bc5`).
+
+The source now defines public command `H871_QUICK_COMMAND` using `SD-DEFDIALOG`, with a string query field and visible Modeling message feedback. Static syntax checks pass.
+
+**Still unverified in Modeling 18.1:**
+- Source LOAD by drag-and-drop.
+- Public command registration and invocation.
+- Dialog query entry and OK action.
+- Exact alias `HQC` dispatch and visible self-test.
+- Prefix, empty and unknown query behavior.
+- Reopen/cancel/focus and repeated invocation.
+- No change to model geometry or current selection.
+
+**Next test:** load V0.2, run `H871_QUICK_COMMAND`, enter `HQC`, confirm the expected self-test message. Do not add production H871 commands until this test passes.
