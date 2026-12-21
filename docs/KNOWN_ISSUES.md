@@ -214,9 +214,12 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - Query `H` and OK displayed the expected prefix suggestion: `H871-QC-SELFTEST | DIAGNOSTIC | Internal test command; displays a visible confirmation message`.
 - The prefix result is a suggestion only; it did not run the diagnostic action.
 
+**Now user-confirmed in Modeling 18.1 (E5):**
+- Empty query displays the registered command list; current list contains `H871-QC-SELFTEST`.
+- Unknown query `ZZZ_NOT_A_COMMAND` displays `H871 Quick Command: no matches for 'ZZZ_NOT_A_COMMAND'.`
+- Together with prior E5 tests, exact alias `HQC`, prefix `H`, empty query and unknown query are all confirmed. Prefix/empty/unknown queries display suggestions or feedback only; no action execution was reported.
+
 **Still unverified:**
-- Empty query behavior.
-- Unknown query/no-match behavior.
 - Duplicate name/alias rejection and registry unchanged after failed registration.
 - Same-name replacement ordering.
 - Invalid/unbound action rejection.
@@ -224,4 +227,4 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - No unintended change to model geometry or current selection.
 - UDC / Modeling Action Routine dispatch, accelerators and production command catalog are outside V0.2 acceptance.
 
-**Next test:** submit an empty query and then an unknown string. Confirm the first displays the registered command list and the second displays no-match feedback; neither should execute an action. Do not add production H871 commands until the remaining registry integrity and UI robustness tests pass.
+**Next test:** registry integrity. Test duplicate alias/name rejection and verify the existing registry is unchanged after each rejected registration. Then test same-name replacement and invalid/unbound action rejection. Do not add production H871 commands until registry integrity and UI robustness tests pass.
