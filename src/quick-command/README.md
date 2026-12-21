@@ -7,7 +7,7 @@
 | Version | Source | Purpose | Evidence |
 |---|---|---|---|
 | V0.2 | `H871_QUICK_COMMAND_CORE_V02.lsp` | Stable query/registry baseline | E5 user-confirmed: load, public command, exact alias, prefix, empty and unknown query |
-| V0.3 | `H871_QUICK_COMMAND_CORE_V03.lsp` | Command Finder-style substring search and selectable result candidate | E2 static check only; Modeling 18.1 runtime pending |
+| V0.3 | `H871_QUICK_COMMAND_CORE_V03.lsp` | Command Finder-style substring search and selectable result candidate | E5: safe result dispatch, no-selection guard and reopen test confirmed |
 
 **Do not overwrite V0.2.** V0.3 is an additive candidate with a separate public command.
 
@@ -33,7 +33,7 @@ Public Modeling command: `H871_QUICK_COMMAND_V03`
 6. Expected safe test message:
    `H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.`
 
-V0.3 is a candidate, not a release. Dynamic range (`:after-input`, `sd-set-range`) is based on later PTC Integration Kit documentation and still requires direct Modeling 18.1 verification.
+V0.3 selectable-result dispatch has now been user-confirmed in Modeling 18.1 (E5): the safe self-test message appeared twice, no-selection feedback appeared as expected, and closing/reopening did not produce an error. V0.3 remains a candidate pending lowercase search, unknown-result rendering, explicit Cancel and model non-interference checks. The dynamic range mechanism is confirmed only for the tested interaction path, not every edge case.
 
 ## Search behavior
 
@@ -59,3 +59,19 @@ V0.3 stores source, category, action type and status metadata.
 - Record evidence E0–E6. Static source checks are not runtime acceptance.
 
 See `V03_TEST_PLAN.md` for the staged acceptance plan.
+
+
+## V0.3 runtime status – 2026-12-21
+
+User-confirmed in Modeling 18.1:
+- Safe selected-result dispatch: exact PASS message reported twice.
+- No-selection guard: "H871 QC V0.3: no command selected."
+- Close/reopen: no error reported.
+
+Still pending:
+- Lowercase substring search.
+- Visible no-match range for an unknown query.
+- Explicit Cancel path.
+- Explicit model selection / geometry non-interference confirmation.
+
+Do not enable PTC-native dispatch or add production tool commands until the remaining acceptance tests pass.
