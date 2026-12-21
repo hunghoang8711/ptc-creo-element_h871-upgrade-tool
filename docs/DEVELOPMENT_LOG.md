@@ -537,3 +537,13 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Evidence: E5 user-confirmed for selected-result safe dispatch (two runs), no-selection guard and reopen stability.
 - Still pending: lowercase substring search, visible no-match range for an unknown query, explicit Cancel, and explicit confirmation that model selection/geometry remains unchanged.
 - PTC-native Action Routine / UDC dispatch remains blocked. Do not import production actions until remaining UI/registry verification is complete.
+
+
+## 2026-12-21 – V0.3 lowercase search and unknown-query runtime confirmation
+
+- User reported that lowercase query `selftest` returns the matching command in Creo Elements/Direct Modeling 18.1. This confirms the case-insensitive search path (E5).
+- User reported the unknown-query / Not Found test result. Record no-match behavior as E5 user-confirmed; no exact message text is reproduced here, so none is fabricated.
+- Together with the earlier V0.3 runtime evidence, safe selected-result dispatch (twice), lowercase search, unknown-query no-match, no-selection guard and close/reopen stability are now user-confirmed.
+- Remaining acceptance checks: explicit Cancel, model selection/geometry non-interference, and registry integrity (duplicate name/alias rejection, invalid/unbound action rejection, same-name replacement ordering).
+- PTC-native Action Routine / UDC dispatch remains blocked. Do not integrate production H871 commands until the remaining checks pass.
+- Documentation-only update; V0.2 and V0.3 LISP sources are unchanged.
