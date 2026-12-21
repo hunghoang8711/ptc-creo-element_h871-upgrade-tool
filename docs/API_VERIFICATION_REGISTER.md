@@ -192,3 +192,8 @@ Correct test:
 3. Enter `HQC` and confirm.
 4. Expected visible message: `H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
 5. Test `H`, empty query and unknown query; none may execute an action.
+
+
+### Section Y superseded by Section Z
+
+The separate-wrapper proposal in Section Y has now been implemented inside the existing V0.2 source rather than as a separate file. Section Z is the current source and test record. The E1 diagnosis remains valid; the corrected combined source is E2 static-checked only.
