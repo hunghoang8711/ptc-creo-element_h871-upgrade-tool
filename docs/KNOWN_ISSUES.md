@@ -292,3 +292,8 @@ The V0.3.2 Cancel path is now user-confirmed E5 PASS in Modeling 18.1: the dialo
 ## Quick Command V0.3.2 – close/reopen acceptance update (2026-12-21)
 
 V0.3.2 close/reopen stability is now user-confirmed E5 PASS in Modeling 18.1: after closing the dialog, invoking `H871_QUICK_COMMAND_V032` again reopened it successfully. Unknown-query/no-match behavior and explicit model selection/geometry non-interference remain open. This is a status update for the tested path, not a claim that all UI acceptance is complete.
+
+
+## Quick Command V0.3.2 – unknown-query acceptance update (2026-12-21)
+
+Unknown-query/no-match behavior is now user-confirmed E5 PASS in Modeling 18.1. The supplied screenshot shows an unknown search token, `Matching commands: No match`, and the message `H871 QC V0.3.2: no command selected.` The no-selection guard behaved as expected; no result was selected in this test. Explicit model selection/geometry non-interference remains open.
