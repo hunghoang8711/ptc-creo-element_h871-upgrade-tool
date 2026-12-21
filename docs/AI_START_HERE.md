@@ -313,3 +313,36 @@ Previously confirmed V1.2 workflows remain:
 **Do not overstate acceptance:** this does not prove all CSV edits, invalid/missing CSV fail-closed cases, all approved metals, or all Assembly edge cases. The entire PMC product is not yet fully accepted.
 
 **Next focused action:** perform a controlled catalog-change test using a disposable CSV copy; validate/reload with the Engine, refresh the PMC table, and confirm the changed catalog appears exactly once. Keep the production master CSV untouched.
+
+
+## 11. H871 Quick Command – current handover (2026-12-21)
+
+**Current source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
+**Public Modeling command:** `H871_QUICK_COMMAND`  
+**Core baseline:** `H871_QUICK_COMMAND_CORE_V01.lsp` remains unchanged.
+
+The cross-tool source review identified that the previous V0.2 had only `DEFUN` functions and an internal registry; it did not define a public Modeling command. The earlier instruction to type Lisp forms into the User Input Line was incorrect. The User Input Line is used for Modeling command names in the user's established workflow; do not assume it is a Lisp REPL.
+
+V0.2 has now been updated to include:
+- A public `SD-DEFDIALOG 'h871_quick_command` entry point.
+- A string field `QUERY`.
+- Exact name/alias dispatch only.
+- Prefix/empty queries display suggestions without execution.
+- Unknown queries display no-match feedback.
+- A harmless `HQC` self-test that displays a visible Modeling message.
+- Visible message/error feedback rather than relying on `FORMAT T` as the user-facing UI.
+- Preserved registry validation and surviving-entry order on same-name replacement.
+
+**Static evidence:** 220 lines; 14 DEFUNs; one SD-DEFDIALOG; balanced parentheses; no unterminated strings; no duplicate DEFUN names. E2 only.
+
+**Runtime remains pending.** User should drag-and-drop LOAD this exact V0.2 source, enter `H871_QUICK_COMMAND` in the User Input Line, enter `HQC` in the dialog and confirm. Expected message:
+`H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
+
+Then test prefix `H`, empty query and unknown query. Do not claim E3/E4/E5 until the user's actual Modeling 18.1 results are received. Do not register production tool commands yet.
+
+Reusable cross-tool references:
+- Part Filter ver-03: public `SD-DEFDIALOG` command, string fields, OK action and return pattern.
+- Central Database Engine: zero-input `SD-DEFDIALOG` commands and visible status messages.
+- Volume Export: filename dialog fields and `:start-variable` / OK action patterns.
+- Ribbon package: user-confirmed Customize / Commands registration is separate from loading the Lisp source; Ribbon launch requires the public Modeling command to exist.
+- Lessons LL-037 onward record the reusable rules and evidence boundary.
