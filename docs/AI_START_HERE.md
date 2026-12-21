@@ -349,6 +349,7 @@ Do not repeat the already-confirmed V0.3 checks: safe selected-result dispatch, 
 Remaining focused checks in Modeling 18.1:
 1. Exercise explicit Cancel and then reopen the dialog.
 2. Confirm model selection and geometry are unchanged by the self-test and Cancel path.
-3. Test registry integrity: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+3. Before registry runtime tests, address KI-021 in a separate candidate: V0.3 currently does not detect duplicate aliases within the same incoming registration list. Same-name replacement is not implemented and should not be tested as if it were supported.
+4. After the isolated validation correction and static check, test duplicate alias/name rejection, invalid/unbound action rejection, and confirm rejected registration leaves the registry unchanged.
 
 Only after these checks should we proceed to production H871 command catalog integration. Keep PTC-native Action Routine / UDC dispatch blocked until its exact 18.1 invocation mechanism is independently verified. V0.2 remains unchanged.
