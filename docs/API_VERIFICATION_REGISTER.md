@@ -311,3 +311,14 @@ Evidence: **E5 user-confirmed runtime PASS** for the diagnostic checks: case-nor
 This confirms the V0.3.2 diagnostic path ran successfully in the user's Modeling 18.1 session. It does not establish that every possible registration error path was exercised end-to-end, nor does it close the remaining UI acceptance checks.
 
 Still pending: explicit Cancel, V0.3.2 close/reopen stability, unknown-query/no-match behavior, and explicit model selection/geometry non-interference. PTC-native Action Routine / UDC dispatch remains blocked; production H871 command catalog integration remains deferred.
+
+
+## AH. Quick Command V0.3.2 – Cancel dialog behavior (2026-12-21)
+
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Command:** `H871_QUICK_COMMAND_V032`  
+**Evidence:** E5 user-confirmed runtime result.
+
+The user pressed Cancel in the V0.3.2 query dialog and confirmed that the dialog closed normally with no additional message or error. This is a PASS for the tested Cancel closure/no-visible-action-output path. It does not independently establish model selection/geometry non-interference or all possible callback/error paths.
+
+**Next verification:** close and reopen the public command; verify normal dialog creation without a Lisp/Creo error.
