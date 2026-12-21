@@ -377,6 +377,7 @@ Only after these checks should we proceed to production H871 command catalog int
 - Test plan: `src/quick-command/V032_TEST_PLAN.md`.
 - V0.3.2 uses a shared, non-mutating alias validator in both registration paths. The safe diagnostic checks duplicate aliases after case normalization, collision with an existing alias, undefined action rejection and registry snapshot preservation. It does not mutate the registry or model.
 - Static verification: E2 PASS, 253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names, both registration paths use the shared validator, no EVAL or HANDLER-CASE.
-- Modeling 18.1 LOAD/runtime status: PENDING. Do not call this runtime PASS.
-- Next: in a disposable Modeling 18.1 session, LOAD the V0.3.2 file, invoke `H871_QUICK_COMMAND_V032`, search `selftest`, select `H871-QC-V032-SELFTEST`, and confirm. Follow the test plan for expected output and additional Cancel/model non-interference checks.
+- Modeling 18.1 LOAD and safe registry self-test: E5 user-confirmed PASS (2026-12-21). The user reported the exact expected PASS message for duplicate-alias, catalog-only, collision, invalid-action and registry-preservation checks.
+- Remaining V0.3.2 checks: explicit Cancel, close/reopen, unknown-query/no-match and explicit model selection/geometry non-interference.
+- Do not treat the remaining UI checks as passed; follow `src/quick-command/V032_TEST_PLAN.md`.
 - V0.2 and V0.3 remain unchanged. Do not add production H871 commands or enable PTC-native Action Routine / UDC dispatch yet.
