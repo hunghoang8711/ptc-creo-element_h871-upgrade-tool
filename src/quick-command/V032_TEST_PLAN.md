@@ -44,9 +44,20 @@ Do not type Lisp forms directly into User Input Line. The visible self-test is t
 ## 4. Evidence boundary
 
 - Source review and static scan: **E2 PASS**.
-- Modeling 18.1 LOAD and runtime behavior: **PENDING** until reported by the user.
+- Modeling 18.1 LOAD and registry self-test: **E5 user-confirmed PASS** (2026-12-21). The user reported the exact expected PASS message.
 - The registry self-test validates the non-mutating guard helper and action predicate; it is not a substitute for every possible error-path test of the embedded Lisp runtime.
 - PTC-native Action Routine / UDC dispatch remains blocked.
 - No production H871 command catalog is registered.
 
 Do not promote V0.3.2 or integrate production commands until the user confirms runtime results. V0.3 remains the current user-tested search/selection baseline; V0.2 remains unchanged.
+
+
+## 5. Runtime result – 2026-12-21
+
+User confirmed in Creo Elements/Direct Modeling 18.1 that the safe V0.3.2 diagnostic displayed exactly:
+
+`H871 Quick Command V0.3.2 self-test PASS: duplicate-alias, catalog-only, collision, invalid-action and registry-preservation checks passed.`
+
+Evidence: **E5 user-confirmed runtime PASS** for the diagnostic's duplicate-alias validation (normal and catalog-only paths), existing-alias collision, undefined-action predicate and registry snapshot preservation checks.
+
+Still pending: explicit Cancel behavior, close/reopen stability for V0.3.2, unknown-query/no-match behavior, and explicit model selection/geometry non-interference confirmation. Do not treat these untested UI checks as passed.
