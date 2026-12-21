@@ -333,3 +333,12 @@ The user pressed Cancel in the V0.3.2 query dialog and confirmed that the dialog
 The user confirmed that closing the V0.3.2 dialog and invoking the public command again reopened the dialog successfully. This is a PASS for the tested repeat dialog invocation path. It does not establish unknown-query behavior or model selection/geometry non-interference.
 
 **Next verification:** enter a clearly unknown search token and confirm no-match feedback without action dispatch.
+
+
+## AJ. Quick Command V0.3.2 – unknown query / no-match behavior (2026-12-21)
+
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Command:** `H871_QUICK_COMMAND_V032`  
+**Evidence:** E5 user-confirmed runtime result with screenshot.
+
+The user entered an unknown query (`NOT_EXIST_987`). The Matching commands field displayed `No match`, and Modeling displayed the exact message `H871 QC V0.3.2: no command selected.` This is a PASS for the tested no-match/no-selection guard path. No result was selected in this test. This does not independently verify model selection/geometry non-interference.
