@@ -272,3 +272,13 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - The candidate adds normalized intra-request alias uniqueness checks to both registration functions.
 - Static verification is E2 PASS. Modeling 18.1 LOAD/runtime tests remain pending.
 - Original V0.3 source remains unchanged and remains the user-tested baseline. Do not promote V0.3.1 or add production command entries until its runtime test plan passes.
+
+
+## KI-021 follow-up – V0.3.2 source remediation candidate
+
+- V0.3.1 was source-reviewed before testing; its command identifiers contained a `V0311` suffix inconsistent with its documented `V031` names. It remains untested and is not the next test candidate.
+- V0.3.2 source: `src/quick-command/H871_QUICK_COMMAND_CORE_V032.lsp`.
+- A shared non-mutating alias validator is used by both registration functions and rejects intra-request duplicate aliases after normalization, in addition to empty aliases, command-name equality and existing registry collisions.
+- Safe diagnostic: `H871-QC-V032-SELFTEST`; it tests duplicate aliases for both registration categories, existing-alias collision, undefined action rejection and registry preservation without mutating the registry.
+- Static verification: E2 PASS. Modeling 18.1 LOAD/runtime verification remains pending.
+- KI-021 is **source-remediated in candidate only**, not runtime-closed. Keep V0.3 unchanged and do not promote V0.3.2 until its test plan passes.
