@@ -87,3 +87,17 @@ Test plan: `V031_TEST_PLAN.md`
 V0.3.1 is a separate candidate created to address KI-021. Both registration functions now reject duplicate aliases within the same incoming alias list after case normalization. It has a separate registry/function namespace; V0.3 remains unchanged.
 
 Static verification: E2 PASS (balanced parentheses/strings, 10 DEFUNs, one SD-DEFDIALOG, no duplicate DEFUN names, both duplicate-alias guards present). Modeling 18.1 LOAD/runtime testing is pending. Do not promote V0.3.1 until its test plan passes.
+
+
+## V0.3.2 – isolated registry-validation candidate
+
+Source: `H871_QUICK_COMMAND_CORE_V032.lsp`  
+Public Modeling command: `H871_QUICK_COMMAND_V032`  
+Safe test result: `H871-QC-V032-SELFTEST` (aliases `HQC32`, `QC-V032`)  
+Test plan: `V032_TEST_PLAN.md`
+
+V0.3.2 is a clean, separately namespaced candidate. It uses one non-mutating alias validator from both normal H871 registration and catalog-only registration. The validator rejects empty aliases, command-name duplicates, case-normalized duplicates within one request, and collisions against the existing registry. Its visible self-test also checks an undefined action symbol and confirms the registry snapshot remains unchanged.
+
+Static verification: E2 PASS (253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names; both registration paths use the shared validator; no EVAL or HANDLER-CASE). Modeling 18.1 LOAD/runtime testing is pending.
+
+V0.3 remains the user-tested search/selection baseline. V0.2 and V0.3 sources are unchanged. Do not promote V0.3.2 or add production command entries until its safe self-test and UI checks pass in Modeling 18.1.
