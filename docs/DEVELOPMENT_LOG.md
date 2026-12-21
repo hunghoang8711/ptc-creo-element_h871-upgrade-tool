@@ -556,3 +556,14 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Confirmed that V0.3 does not implement same-name replacement; duplicate keys are rejected. Replacement-order testing is therefore not applicable to this version.
 - No LISP source was changed. Record the issue as KI-021 and prepare an isolated follow-up source candidate to validate alias uniqueness within each registration list in both registration functions.
 - Preserve the currently user-tested V0.3 source. Do not add production commands until the validation gap is corrected and tested.
+
+
+## 2026-12-21 – Quick Command V0.3.1 isolated registry-validation candidate
+
+- Preserved the user-tested V0.3 source unchanged.
+- Created `src/quick-command/H871_QUICK_COMMAND_CORE_V031.lsp` as an isolated candidate with a separate registry/function namespace and public command `H871_QUICK_COMMAND_V031`.
+- Added intra-request duplicate-alias detection to both H871 Lisp registration and catalog-only registration paths. Alias comparisons use normalized uppercase values and a local `seen-aliases` list.
+- Static scan: 222 lines, 10 DEFUNs, one SD-DEFDIALOG; balanced parentheses, no unterminated strings, no duplicate DEFUN names; both registration paths contain the duplicate-alias guard; no stale V0.3 function namespace references.
+- Added `src/quick-command/V031_TEST_PLAN.md`.
+- Evidence: E2 static check PASS only. No Modeling 18.1 LOAD or runtime test has been performed.
+- Do not replace V0.3 or integrate production commands until the isolated candidate passes the V031 test plan.
