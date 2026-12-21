@@ -262,3 +262,13 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 **Impact:** The registry may store redundant aliases within one entry. Existing cross-entry name/alias collision checks remain present in the reviewed code, but runtime registry integrity has not been exercised.
 
 **Status:** Source-review finding only; not yet runtime-tested or fixed. Preserve the user-tested V0.3 source while preparing an isolated follow-up candidate. Add a local duplicate-alias validation before appending the entry, apply it to both registration paths, then run static checks and focused Modeling 18.1 tests. Do not add production command entries until this is resolved.
+
+
+## KI-021 follow-up – isolated V0.3.1 candidate prepared
+
+- Candidate: `src/quick-command/H871_QUICK_COMMAND_CORE_V031.lsp`.
+- Public command: `H871_QUICK_COMMAND_V031`.
+- Test plan: `src/quick-command/V031_TEST_PLAN.md`.
+- The candidate adds normalized intra-request alias uniqueness checks to both registration functions.
+- Static verification is E2 PASS. Modeling 18.1 LOAD/runtime tests remain pending.
+- Original V0.3 source remains unchanged and remains the user-tested baseline. Do not promote V0.3.1 or add production command entries until its runtime test plan passes.
