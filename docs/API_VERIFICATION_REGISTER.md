@@ -264,3 +264,10 @@ Evidence: **E5 user-confirmed runtime PASS** for lowercase substring search and 
 Combined with Section AB, the currently confirmed V0.3 runtime behaviors are: selectable safe-result dispatch (two runs), lowercase search, unknown-query Not Found, no-selection guard, and close/reopen stability.
 
 Still open: explicit Cancel behavior, explicit model selection/geometry non-interference, and registry integrity edge cases. PTC-native Action Routine / UDC dispatch remains disabled, and production H871 catalog integration must wait until the remaining acceptance checks pass.
+
+
+## AD. H871 Quick Command V0.3 – registry validation source review (2026-12-21)
+
+Inspection of `h871-qc-v03-register` and `h871-qc-v03-register-catalog-only` found that each proposed alias is checked against the existing registry, but the candidate alias list is not checked for duplicates within itself after case normalization. This is an **E1 source-inspection finding**, not a runtime test. V0.3 does not implement same-name replacement; duplicate keys are rejected.
+
+Follow-up required: add intra-list alias uniqueness validation to both registration functions in a separate candidate, static-check the source, then test duplicate alias rejection and registry preservation in Modeling 18.1. Keep the current user-tested V0.3 source unchanged until the follow-up candidate is verified.
