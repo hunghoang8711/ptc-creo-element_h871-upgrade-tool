@@ -3,7 +3,7 @@
 **Target:** PTC Creo Elements/Direct Modeling 18.1  
 **Current candidate:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
 **Public command:** `H871_QUICK_COMMAND`  
-**Status:** Native command wrapper added; E2 static checks pass; target runtime acceptance pending.
+**Status:** Initial Modeling 18.1 runtime tests user-confirmed (E5): public wrapper, HQC self-test dispatch and prefix suggestion display pass. Empty/unknown queries and registry/UI robustness remain pending.
 
 ## 1. Cross-tool evidence reviewed
 
@@ -72,7 +72,11 @@ Not implemented:
 5. Enter empty query: display all registered entries; execute nothing.
 6. Enter an unknown string: display no-match feedback; execute nothing.
 
-These are test expectations only. No Modeling 18.1 runtime PASS is claimed until the user runs them.
+Runtime evidence update (2026-12-21, user-confirmed E5):
+- Drag-and-drop source LOAD, `H871_QUICK_COMMAND` invocation, dialog query and OK action reached the registered Lisp action.
+- `HQC` displayed the exact expected self-test PASS message.
+- `H` displayed the expected `H871-QC-SELFTEST` suggestion with category and description.
+- The empty and unknown query cases remain expectations only; they have not yet been run by the user.
 
 ## 5. Registry contract
 
@@ -112,10 +116,12 @@ Do not infer Modeling 18.1 compatibility from later PTC documentation.
 | Phase | Test | Acceptance evidence |
 |---|---|---|
 | 01 | Static syntax scan | Balanced parentheses, no unterminated strings, no duplicate DEFUNs |
-| 02 | Load combined source | Exact source SHA and successful Modeling 18.1 load |
-| 03 | Public command | `H871_QUICK_COMMAND` opens the query dialog |
-| 04 | Safe dispatch | `HQC` displays exact self-test confirmation |
-| 05 | Search behavior | Prefix/empty/unknown queries show suggestions only |
+| 02 | Load combined source | **E5 PASS** – user loaded V0.2 in Modeling 18.1 |
+| 03 | Public command | **E5 PASS** – `H871_QUICK_COMMAND` opens the query dialog |
+| 04 | Safe dispatch | **E5 PASS** – `HQC` displays exact self-test confirmation |
+| 05a | Prefix behavior | **E5 PASS** – `H` displays the registered diagnostic suggestion |
+| 05b | Empty query | Pending user test |
+| 05c | Unknown query | Pending user test |
 | 06 | Registry integrity | Duplicate keys rejected; failed registration leaves registry unchanged |
 | 07 | Replacement/action | Same-name replacement preserves other entries; invalid/unbound action rejected |
 | 08 | Native UI robustness | Reopen, cancel, focus, repeat invocation; no model selection/geometry changes |
@@ -135,4 +141,9 @@ Evidence: E2 static check only. The new dialog and UI feedback APIs are grounded
 
 ## 9. Immediate next step
 
-Load `H871_QUICK_COMMAND_CORE_V02.lsp` by drag-and-drop, invoke `H871_QUICK_COMMAND` from the User Input Line, enter `HQC`, and report the exact visible result or error. Do not test Lisp forms directly in the User Input Line. Do not add production H871 commands before this safe test passes.
+In the already loaded V0.2 session:
+1. Invoke `H871_QUICK_COMMAND`, leave the query empty and confirm. Expected: the registered command list is displayed; no action executes.
+2. Invoke it again, enter an unknown string such as `ZZZ_NOT_A_COMMAND` and confirm. Expected: no-match feedback; no action executes.
+3. Report the exact visible result for each case.
+
+After these pass, proceed to registry integrity (duplicate aliases, failed-registration rollback, same-name replacement, invalid/unbound action) and UI robustness (cancel/reopen/repeat, focus and no model selection/geometry changes). Do not add production H871 commands until these acceptance tests are complete.
