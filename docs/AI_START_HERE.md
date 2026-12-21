@@ -5,7 +5,7 @@ This is the mandatory handover entry point for any new ChatGPT conversation or d
 **Repository:** `hunghoang8711/ptc-creo-element_h871-upgrade-tool`  
 **Canonical branch:** `main`  
 **Target CAD application:** PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)  
-**Last consolidated:** 2026-12-16
+**Last consolidated:** 2026-12-21
 
 ## 1. Mandatory start-up procedure
 
