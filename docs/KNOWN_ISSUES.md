@@ -240,11 +240,14 @@ Target is one standalone visible Results Browser combining Stage 0 native select
 - No-selection case displayed "H871 QC V0.3: no command selected." and did not dispatch an action.
 - Closing and reopening did not produce an error.
 
+**Now user-confirmed (E5):**
+- Lowercase query `selftest` returns the matching command.
+- An unknown query produces the reported Not Found / no-match result.
+
 **Still open:**
-- Lowercase substring search.
-- Unknown query visibly renders a no-match result range.
 - Explicit Cancel behavior.
 - Explicit confirmation that model selection and geometry remain unchanged.
-- Registry integrity edge cases and complete catalog integration.
+- Registry integrity edge cases: duplicate name/alias rejection, invalid/unbound action rejection, and same-name replacement ordering.
+- Complete PTC catalog acquisition and integration.
 
-**Workaround / current baseline:** V0.2 remains available and unchanged. Do not enable PTC-native dispatch or add production H871 actions to V0.3 until the remaining acceptance checks are complete.
+**Workaround / current baseline:** V0.2 remains available and unchanged. Lowercase and Not Found tests are complete and must not be requested again. Do not enable PTC-native dispatch or add production H871 actions to V0.3 until explicit Cancel, model non-interference and registry-integrity checks are complete.
