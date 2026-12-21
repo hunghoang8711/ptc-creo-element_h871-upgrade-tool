@@ -505,3 +505,12 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Prefix query did not execute the diagnostic action; no execution side-effect was reported.
 - Empty query, unknown query, registry integrity, same-name replacement, invalid action rejection, cancel/reopen/repeated invocation, and model selection/geometry non-interference remain untested.
 - Next: test empty query and an unknown query; verify both display feedback/suggestions without executing any action. Then proceed to registry integrity tests.
+
+
+### 2026-12-21 – Quick Command V0.2 empty and unknown query tests
+
+- User-confirmed in Creo Elements/Direct Modeling 18.1 (E5): submitting an empty query displays the registered command list, currently `H871-QC-SELFTEST | DIAGNOSTIC | Internal test command; displays a visible confirmation message`.
+- User-confirmed in Creo Elements/Direct Modeling 18.1 (E5): submitting `ZZZ_NOT_A_COMMAND` displays `H871 Quick Command: no matches for 'ZZZ_NOT_A_COMMAND'.`
+- Together with the earlier E5 exact alias `HQC` self-test and prefix `H` suggestion, the basic query-routing matrix (exact alias, prefix, empty, unknown) is user-confirmed.
+- No action execution was reported for prefix, empty or unknown queries.
+- Registry integrity and UI robustness tests remain pending; do not yet integrate production H871 actions.
