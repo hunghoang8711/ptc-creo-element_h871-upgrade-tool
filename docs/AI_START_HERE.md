@@ -317,32 +317,37 @@ Previously confirmed V1.2 workflows remain:
 
 ## 11. H871 Quick Command – current handover (2026-12-21)
 
-**Current source:** `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp`  
-**Public Modeling command:** `H871_QUICK_COMMAND`  
-**Core baseline:** `H871_QUICK_COMMAND_CORE_V01.lsp` remains unchanged.
+### Stable baseline
+- V0.2 source: src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp
+- Public Modeling command: H871_QUICK_COMMAND
+- V0.2 basic query-routing matrix is E5 user-confirmed in Modeling 18.1: load, public dialog, exact alias HQC, prefix H, empty query and unknown query.
+- Preserve V0.2 unchanged as the known-good baseline. Do not type Lisp forms into User Input Line; use the public Modeling command.
 
-The cross-tool source review identified that the previous V0.2 had only `DEFUN` functions and an internal registry; it did not define a public Modeling command. The earlier instruction to type Lisp forms into the User Input Line was incorrect. The User Input Line is used for Modeling command names in the user's established workflow; do not assume it is a Lisp REPL.
+### Current development candidate
+- V0.3 source: src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp
+- Public Modeling command: H871_QUICK_COMMAND_V03
+- Test plan: src/quick-command/V03_TEST_PLAN.md
+- README: src/quick-command/README.md
+- V0.3 is a separate E2 static-checked candidate, not a release and not yet runtime-tested.
+- V0.3 uses provisional case-insensitive substring search on command names and H871 aliases, with a dynamic selectable Dialog Generator range.
+- Safe diagnostic: H871-QC-V03-SELFTEST (alias HQC3).
+- PTC-native Action Routine / UDC entries can be indexed as catalog-only but are blocked from execution until the exact Modeling 18.1 dispatch mechanism is verified.
+- No production H871 tools or complete PTC native command catalog have been imported yet.
 
-V0.2 has now been updated to include:
-- A public `SD-DEFDIALOG 'h871_quick_command` entry point.
-- A string field `QUERY`.
-- Exact name/alias dispatch only.
-- Prefix/empty queries display suggestions without execution.
-- Unknown queries display no-match feedback.
-- A harmless `HQC` self-test that displays a visible Modeling message.
-- Visible message/error feedback rather than relying on `FORMAT T` as the user-facing UI.
-- Preserved registry validation and surviving-entry order on same-name replacement.
+### Research and compatibility boundary
+- The supplied screenshot is the File Tab Search for Command feature, separate from Settings and Recent Files. PTC UI documentation confirms type a command name, select a result, and start it.
+- Secondary guide references disagree about whether the native search matches only command names or also descriptions. Compare both query types in the installed Modeling 18.1 UI before claiming exact search parity.
+- Later PTC Integration Kit manuals document :after-input, :range and sd-set-range for dynamic result lists. V0.3 uses this pattern provisionally; Modeling 18.1 runtime compatibility is unverified.
+- Later PTC documentation says sd-call-cmds is intended for Action Routine calls inside a User Action and nested calls cannot become interactive. Do not use it as a generic interactive command launcher.
+- No public Modeling 18.1 Lisp API for extracting the complete internal Command Finder catalog has been verified. Do not claim full PTC command coverage.
 
-**Static evidence:** 220 lines; 14 DEFUNs; one SD-DEFDIALOG; balanced parentheses; no unterminated strings; no duplicate DEFUN names. E2 only.
+### Next action
+User should test V0.3 in a test session:
+1. Drag-and-drop LOAD H871_QUICK_COMMAND_CORE_V03.lsp.
+2. Enter H871_QUICK_COMMAND_V03 in User Input Line.
+3. Enter SELFTEST and commit the field (e.g. move focus to the result field).
+4. Select H871-QC-V03-SELFTEST and confirm.
+5. Expected safe message: H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.
+6. Also test lowercase selftest, an unknown query, cancel/reopen and confirm no model selection/geometry changes.
 
-**Runtime remains pending.** User should drag-and-drop LOAD this exact V0.2 source, enter `H871_QUICK_COMMAND` in the User Input Line, enter `HQC` in the dialog and confirm. Expected message:
-`H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.`
-
-Then test prefix `H`, empty query and unknown query. Do not claim E3/E4/E5 until the user's actual Modeling 18.1 results are received. Do not register production tool commands yet.
-
-Reusable cross-tool references:
-- Part Filter ver-03: public `SD-DEFDIALOG` command, string fields, OK action and return pattern.
-- Central Database Engine: zero-input `SD-DEFDIALOG` commands and visible status messages.
-- Volume Export: filename dialog fields and `:start-variable` / OK action patterns.
-- Ribbon package: user-confirmed Customize / Commands registration is separate from loading the Lisp source; Ribbon launch requires the public Modeling command to exist.
-- Lessons LL-037 onward record the reusable rules and evidence boundary.
+Do not enable PTC-native dispatch or register production tools until the V0.3 UI and registry tests pass.
