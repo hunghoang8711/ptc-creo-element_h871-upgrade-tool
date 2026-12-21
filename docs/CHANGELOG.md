@@ -185,3 +185,14 @@
 - Central Database Engine/CSV remains mandatory and fail-closed; CAD density and mass calculation logic are unchanged.
 - Added runtime test plan: `src/part-mass-calculator/release/V1_2_SELF_INITIALIZING_OTHER_DATABASE_TEST_PLAN.md`.
 - Static source verification completed; Modeling 18.1 runtime acceptance pending.
+
+
+## 2026-12-21 – H871 Quick Command Core V0.2 native command wrapper
+
+- Updated `src/quick-command/H871_QUICK_COMMAND_CORE_V02.lsp` with public Modeling command `H871_QUICK_COMMAND` using the established `SD-DEFDIALOG` pattern.
+- Added a query string field. Exact command name/alias dispatches; prefix/empty query displays suggestions only; unknown query displays no-match feedback.
+- Replaced user-facing console-only output with Modeling message/error APIs and changed the safe `HQC` self-test to show a visible confirmation.
+- Preserved global key uniqueness, validation-before-mutation, exact-only dispatch and Lisp-function-only action support.
+- Corrected registry replacement ordering and revalidated action binding before dispatch.
+- Static check passed; Modeling 18.1 runtime acceptance remains pending. V0.1 baseline unchanged.
+- Updated the architecture plan and cross-tool engineering records.
