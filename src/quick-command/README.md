@@ -37,7 +37,7 @@ V0.3 is a candidate, not a release. Dynamic range (`:after-input`, `sd-set-range
 
 ## Search behavior
 
-The Creo Elements/Direct Modeling 18.1 Quick Reference Card describes Command Finder matching as a wildcard at both ends of the input and searching the full command name, not its description. V0.3 follows that behavior for command names. H871 aliases are additionally searchable. Search is case-insensitive.
+PTC UI documentation confirms that Search for Command accepts a command name and lets the user select a result to start it. Secondary reference material is inconsistent about whether matching includes command descriptions. V0.3 currently uses case-insensitive substring matching on command names and H871 aliases only; confirm the exact 18.1 behavior in the installed application before claiming exact parity.
 
 ## Catalog and dispatch safety
 
