@@ -133,3 +133,26 @@ These checks verify three RC01 workflows only. They do not establish that every 
 
 ### Next target-runtime tests
 Load V0.2 in Modeling 18.1; test exact name, alias, prefix search, duplicate-key rejection, same-name replacement and invalid action rejection. Then probe UDC, accelerator and Dialog Generator separately. Do not register production H871 commands before Core acceptance.
+
+
+## Y. H871 Quick Command – User Input Line invocation diagnosis (2026-12-21)
+
+A direct source comparison was performed on the current `main` branch after the user reported that Quick Command V0.2 had been loaded by drag-and-drop but `H871-QC-LIST` / `H871-QC-RUN` were undefined in the Modeling User Input Line.
+
+Findings:
+- The user confirmed drag-and-drop loading is the established and working load method for their other H871 tools, and that V0.2 was loaded the same way.
+- The accepted Part Filter ver-03 source defines a public command using `SD-DEFDIALOG 'h871_part_filter_ver_03`, which exposes the Modeling command `H871_PART_FILTER_VER_03`.
+- Quick Command V0.2 contains `DEFUN` definitions and an internal registry, but no `SD-DEFDIALOG`, verified UDC registration, or other public Modeling command wrapper.
+- Therefore V0.2 is only a Lisp engine source, not a complete User Input Line command package. Loading its functions does not register the function names as Modeling commands.
+- Previous instructions asking the user to evaluate Lisp forms in User Input Line were incorrect and are withdrawn. The package-only hypothesis is unproven.
+
+Evidence classification: **E1 source inspection / design diagnosis**. This does not establish runtime behavior of a corrected wrapper.
+
+Corrective plan:
+1. Preserve V0.1 and V0.2 unchanged.
+2. Build a separate minimal public Modeling command wrapper based on the known Part Filter `SD-DEFDIALOG` pattern.
+3. Make the wrapper call one harmless diagnostic action and display a visible message through a known-good Modeling UI API.
+4. LOAD by the user's established drag-and-drop method and invoke the wrapper's registered command name.
+5. Only after visible wrapper success, test Quick Command registry/search/dispatch through that wrapper.
+
+No claim of Quick Command runtime PASS is made.
