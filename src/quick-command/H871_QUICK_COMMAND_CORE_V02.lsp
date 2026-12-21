@@ -1,4 +1,28 @@
 ;; H871 QUICK COMMAND CORE V0.2
+;; Target: PTC Creo Elements/Direct Modeling 18.1
+;;
+;; V0.2 update:
+;; - Keeps the registry/search/dispatch engine.
+;; - Adds a native Modeling Dialog Generator entry point:
+;;       H871_QUICK_COMMAND
+;; - Uses the same SD-DEFDIALOG / :ok-action / SD-RETURN-FROM-OK-ACTION
+;;   pattern found in user-confirmed H871 Part Filter and Central DB tools.
+;; - Uses SD-DISPLAY-MESSAGE / SD-DISPLAY-ERROR for visible UI feedback.
+;;
+;; Invocation workflow:
+;; 1. LOAD this file by the established Modeling drag-and-drop method.
+;; 2. Enter H871_QUICK_COMMAND in the Modeling User Input Line.
+;; 3. Enter an exact command name/alias to execute it.
+;; 4. A prefix-only query shows suggestions and does NOT execute.
+;;
+;; Compatibility boundary:
+;; The command-wrapper APIs are present in other H871 tools user-confirmed
+;; in Modeling 18.1. This combined Quick Command source still requires its
+;; own load/runtime test. No Quick Command runtime PASS is implied by source
+;; inspection or static checks.
+;;
+;; Preserve V0.1 as baseline. Do not EVAL user-entered strings.
+
 (in-package :oli)
 
 (defvar *h871-qc-command-registry* nil
@@ -52,6 +76,9 @@
     (dolist (item *h871-qc-command-registry*)
       (unless (equal normalized-name (getf item :name))
         (push item candidate-entries)))
+    ;; PUSH above reverses the surviving entries. Restore their original order
+    ;; before adding the replacement at the front of the registry.
+    (setf candidate-entries (nreverse candidate-entries))
     (dolist (key (cons normalized-name normalized-aliases))
       (setf existing (h871-qc-key-conflict-p key candidate-entries))
       (when existing
@@ -66,6 +93,7 @@
                 :category (if (stringp category) category "H871")
                 :dependency (if (stringp dependency) dependency "")
                 :status :ready))
+    ;; Registry mutation occurs only after all validation has passed.
     (setf *h871-qc-command-registry*
           (cons entry candidate-entries))
     entry))
@@ -93,52 +121,99 @@
       (if (h871-qc-entry-owns-key-p entry query)
           (return entry)))))
 
+(defun h871-qc-format-matches (matches)
+  (let ((output ""))
+    (dolist (entry matches output)
+      (setf output
+        (concatenate 'string output
+          (format nil "~%  ~A  |  ~A  |  ~A"
+            (getf entry :name)
+            (getf entry :category)
+            (getf entry :description)))))))
+
+(defun h871-qc-list (text)
+  (let ((matches (h871-qc-search text)))
+    (if matches
+        (sd-display-message
+          (format nil "H871 Quick Command - Suggestions for '~A':~A"
+            (h871-qc-normalize text)
+            (h871-qc-format-matches matches)))
+      (sd-display-message
+        (format nil "H871 Quick Command: no matches for '~A'."
+          (h871-qc-normalize text))))
+    matches))
+
 (defun h871-qc-run (text)
   (let ((entry (h871-qc-find-exact text)))
     (cond
       ((null entry)
-       (format t "~%[H871 QC] No exact command registered for: ~A~%"
-               (h871-qc-normalize text))
+       (sd-display-error
+         (format nil "H871 Quick Command: no exact command registered for '~A'."
+           (h871-qc-normalize text)))
        nil)
       ((not (eq (getf entry :status) :ready))
-       (format t "~%[H871 QC] Command is not ready: ~A~%"
-               (getf entry :name))
+       (sd-display-error
+         (format nil "H871 Quick Command: command is not ready: ~A"
+           (getf entry :name)))
        nil)
       ((not (eq (getf entry :action-type) :lisp-function))
-       (format t "~%[H871 QC] Unsupported action type for this core: ~A~%"
-               (getf entry :action-type))
+       (sd-display-error
+         (format nil "H871 Quick Command: unsupported action type: ~A"
+           (getf entry :action-type)))
+       nil)
+      ((not (and (symbolp (getf entry :action))
+                 (fboundp (getf entry :action))))
+       (sd-display-error
+         (format nil "H871 Quick Command: registered action is no longer available: ~A"
+           (getf entry :name)))
        nil)
       (t
-       ;; HANDLER-CASE is intentionally not used: availability in
-       ;; Modeling 18.1 has not been verified. Host Lisp errors propagate.
+       ;; Do not use HANDLER-CASE until verified in Modeling 18.1.
+       ;; Native host Lisp errors intentionally propagate.
        (funcall (getf entry :action))))))
 
-(defun h871-qc-list (text)
-  (let ((matches (h871-qc-search text)))
-    (format t "~%[H871 QC] Matches for '~A':~%"
-            (h871-qc-normalize text))
-    (if matches
-        (dolist (entry matches)
-          (format t "  ~A | ~A | ~A~%"
-                  (getf entry :name)
-                  (getf entry :category)
-                  (getf entry :description)))
-        (format t "  (no matches)~%"))
-    matches))
+(defun h871-qc-submit (text)
+  (let ((normalized (h871-qc-normalize text))
+        (entry nil))
+    (setf entry (h871-qc-find-exact normalized))
+    (if entry
+        ;; Exact name/alias is required for execution.
+        (h871-qc-run normalized)
+      ;; Prefix matches are suggestions only; they never auto-execute.
+      (h871-qc-list normalized))))
 
 (defun h871-qc-self-test-action ()
-  (format t "~%[H871 QC] Self-test action executed.~%")
+  (sd-display-message
+    "H871 Quick Command V0.2 self-test PASS: native command wrapper reached the registered Lisp action.")
   t)
 
+;; Built-in harmless diagnostic entry.
 (h871-qc-register
  "H871-QC-SELFTEST"
- "Internal test command; writes a confirmation to the Lisp output."
+ "Internal test command; displays a visible confirmation message."
  'h871-qc-self-test-action
  '("HQC" "QC-TEST")
  "DIAGNOSTIC"
  "")
 
+;; Public Modeling command entry point.
+;; SD-DEFDIALOG is used by the accepted Part Filter / Central DB tools.
+;; The string field collects a query; :OK-ACTION delegates to the engine.
+(sd-defdialog 'h871_quick_command
+  :dialog-title "H871 - QUICK COMMAND V0.2"
+  :variables
+  '((QUERY
+      :value-type :string
+      :title "Command / Alias"
+      :initial-value ""))
+  :start-variable 'QUERY
+  :ok-action
+  '(progn
+     (h871-qc-submit QUERY)
+     (sd-return-from-ok-action)))
+
+;; LOAD this file by the established Modeling drag-and-drop method.
+;; Then invoke the public Modeling command: H871_QUICK_COMMAND.
 (format t "~%[H871 QC] Core V0.2 loaded. Registry entries: ~A~%"
         (length *h871-qc-command-registry*))
-(format t "[H871 QC] Try: (h871-qc-list \"H\")~%")
-(format t "[H871 QC] Try: (h871-qc-run \"HQC\")~%")
+(format t "[H871 QC] Public command: H871_QUICK_COMMAND~%")
