@@ -588,3 +588,12 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - This is evidence for the safe diagnostic and its underlying validation checks, not blanket acceptance of all registration error paths or the full Quick Command UI.
 - Remaining: explicit Cancel, close/reopen stability, unknown-query/no-match and explicit model selection/geometry non-interference.
 - PTC-native Action Routine / UDC dispatch remains disabled. Do not add production H871 catalog entries until remaining acceptance checks pass.
+
+
+## 2026-12-21 – Quick Command V0.3.2 Cancel runtime check
+
+- User-tested in Creo Elements/Direct Modeling 18.1.
+- Result: pressing Cancel closes the dialog normally; no additional message or error appears.
+- Assessment: E5 user-confirmed PASS for Cancel closure and absence of visible action output/error.
+- The result does not claim model selection/geometry non-interference.
+- Next isolated check: close and reopen `H871_QUICK_COMMAND_V032` and verify normal dialog creation.
