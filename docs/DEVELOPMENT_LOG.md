@@ -605,3 +605,13 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Assessment: E5 PASS for the tested close/reopen path.
 - Remaining checks: unknown-query/no-match behavior and explicit model selection/geometry non-interference.
 - Next: test an unknown query and confirm no-match feedback without dispatch.
+
+
+## 2026-12-21 – Quick Command V0.3.2 unknown-query PASS
+
+- User supplied screenshot from Creo Elements/Direct Modeling 18.1.
+- Search query: `NOT_EXIST_987` (unknown token).
+- Matching commands: `No match`.
+- Exact message: `H871 QC V0.3.2: no command selected.`
+- Assessment: E5 PASS for unknown-query/no-selection guard behavior; no command result was selected.
+- Remaining check: explicit model selection/geometry non-interference.
