@@ -94,3 +94,35 @@ The user's Modeling 18.1 setup uses one H871-TOOL root path in `sd_customize`. L
 **Compatibility rule:** Do not rely on generic Common Lisp error handlers or undocumented UI/keyboard APIs without target-runtime proof. In particular, do not add HANDLER-CASE as an error wrapper unless verified in the embedded Modeling 18.1 Lisp. Preserve native host error propagation rather than hiding errors.
 
 **Evidence boundary:** V0.2 source and plan are committed; Modeling 18.1 load and functional acceptance remain pending.
+
+
+## LL-037 – A DEFUN is not a public Modeling command (2026-12-21)
+
+**Observed during Quick Command V0.2 review:** The core defined `DEFUN` functions but had no `SD-DEFDIALOG`, verified User Defined Command registration, or other public Modeling command wrapper. Loading the file could define functions without creating a command that the user can invoke by its name in the Modeling User Input Line.
+
+**Reusable rule:** Separate three layers:
+1. Lisp function definition (`DEFUN`).
+2. Public Modeling command registration (for example, a target-version-tested `SD-DEFDIALOG`).
+3. Customize / Ribbon command registration and placement.
+
+Do not assume one layer automatically creates the next. The accepted Part Filter, Central Database and Export sources provide working command/dialog patterns. The user's Ribbon workflow also confirms that Customize command registration is a separate step and does not automatically LOAD the Lisp source.
+
+**Invocation rule:** The user's established User Input Line workflow invokes public Modeling command names. Do not instruct the user to enter arbitrary Lisp forms there unless a Lisp REPL is explicitly established in that environment.
+
+**Implementation:** Quick Command V0.2 now includes `SD-DEFDIALOG 'h871_quick_command`, invoked as `H871_QUICK_COMMAND`, with a string query field and OK action. Its own Modeling 18.1 runtime test is still pending.
+
+## LL-038 – Use native Modeling UI feedback for user-facing results (2026-12-21)
+
+**Observed across H871 tools:** Part Filter, Central Database, Mass Calculator and Export use `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR` to present results and failures. `FORMAT T` is used in some source diagnostics, but it is not a dependable replacement for a visible Modeling message/dialog.
+
+**Rule:** User-facing command feedback must use a verified Modeling UI API. Keep console/trace output for diagnostics, not as the only indication that a command ran. Do not treat a non-NIL return, trace line, or load banner as proof that the user-facing workflow succeeded.
+
+**Evidence boundary:** These UI APIs are present in multiple H871 sources and have been used in user-confirmed Modeling 18.1 workflows. A newly added dialog still needs its own runtime test.
+
+## LL-039 – Keep public command, dialog, engine and Ribbon registration separate (2026-12-21)
+
+**Cross-tool evidence:** H871 tools define public commands with `SD-DEFDIALOG`; the Ribbon package then registers the command name through Modeling Customize / Commands and separately places it on the Ribbon. The source LOAD step is still required in the current confirmed deployment workflow.
+
+**Rule:** Keep business logic in callable Lisp functions, expose a narrow public Modeling command/dialog wrapper, then register that command in Customize / Ribbon if required. Do not duplicate tool logic inside Ribbon definitions and do not assume Ribbon registration loads the source automatically.
+
+**Evidence boundary:** The Part Filter Ribbon workflow is user-confirmed in Modeling 18.1. Quick Command's new wrapper remains pending its own runtime test.
