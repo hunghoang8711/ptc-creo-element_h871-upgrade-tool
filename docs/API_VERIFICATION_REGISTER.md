@@ -322,3 +322,14 @@ Still pending: explicit Cancel, V0.3.2 close/reopen stability, unknown-query/no-
 The user pressed Cancel in the V0.3.2 query dialog and confirmed that the dialog closed normally with no additional message or error. This is a PASS for the tested Cancel closure/no-visible-action-output path. It does not independently establish model selection/geometry non-interference or all possible callback/error paths.
 
 **Next verification:** close and reopen the public command; verify normal dialog creation without a Lisp/Creo error.
+
+
+## AI. Quick Command V0.3.2 – close/reopen stability (2026-12-21)
+
+**Target:** PTC Creo Elements/Direct Modeling 18.1  
+**Command:** `H871_QUICK_COMMAND_V032`  
+**Evidence:** E5 user-confirmed runtime result.
+
+The user confirmed that closing the V0.3.2 dialog and invoking the public command again reopened the dialog successfully. This is a PASS for the tested repeat dialog invocation path. It does not establish unknown-query behavior or model selection/geometry non-interference.
+
+**Next verification:** enter a clearly unknown search token and confirm no-match feedback without action dispatch.
