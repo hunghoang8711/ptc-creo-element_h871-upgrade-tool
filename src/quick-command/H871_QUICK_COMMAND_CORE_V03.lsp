@@ -1,0 +1,212 @@
+;; H871 QUICK COMMAND CORE V0.3 – SEARCH / SELECT CANDIDATE
+;; Target: PTC Creo Elements/Direct Modeling 18.1 (not Creo Parametric)
+;;
+;; V0.3 objectives:
+;; - Preserve V0.2 unchanged.
+;; - Match the documented Command Finder search model: substring match
+;;   against the full command name, case-insensitive; do not search descriptions.
+;; - Show selectable results in a Dialog Generator range.
+;; - Keep H871 Lisp actions separate from PTC-native Action Routines.
+;; - Never dispatch a PTC Action Routine until its 18.1 launch path is verified.
+;;
+;; Evidence boundary:
+;; - Search behavior is documented in the Creo Elements/Direct Modeling 18.1
+;;   Quick Reference Card: wildcard at both ends; full command name only.
+;; - Dynamic range / SD-SET-RANGE / :AFTER-INPUT are documented in later
+;;   PTC Integration Kit manuals. Modeling 18.1 runtime compatibility MUST
+;;   be tested before treating this UI as accepted.
+;; - This file is a candidate. Static validation is not runtime acceptance.
+;;
+;; Load by the established drag-and-drop method, then invoke:
+;;     H871_QUICK_COMMAND_V03
+;;
+;; Safe test:
+;;     H871-QC-V03-SELFTEST
+;;
+;; Do not EVAL user-entered text. Do not modify V0.2.
+
+(in-package :oli)
+
+(defvar *h871-qc-v03-registry* nil
+  "V0.3 command catalog. Each entry is a property list.")
+
+(defun h871-qc-v03-normalize (value)
+  (if (stringp value) (string-upcase value) ""))
+
+(defun h871-qc-v03-substring-p (query candidate)
+  (let ((q (h871-qc-v03-normalize query))
+        (c (h871-qc-v03-normalize candidate)))
+    (or (equal q "")
+        (and (stringp c) (search q c)))))
+
+(defun h871-qc-v03-entry-matches-p (query entry)
+  ;; Command Finder parity: match command name, not description.
+  ;; H871 aliases are also searchable as explicit shortcuts.
+  (or (h871-qc-v03-substring-p query (getf entry :name))
+      (some #'(lambda (alias)
+                (h871-qc-v03-substring-p query alias))
+            (getf entry :aliases))))
+
+(defun h871-qc-v03-search (query)
+  (let ((matches nil))
+    (dolist (entry *h871-qc-v03-registry*)
+      (when (h871-qc-v03-entry-matches-p query entry)
+        (push entry matches)))
+    (nreverse matches)))
+
+(defun h871-qc-v03-find-exact (name)
+  (let ((key (h871-qc-v03-normalize name))
+        (found nil))
+    (dolist (entry *h871-qc-v03-registry* found)
+      (when (or (equal key (getf entry :name))
+                (member key (getf entry :aliases) :test #'equal))
+        (return entry)))))
+
+(defun h871-qc-v03-result-range (query)
+  (let ((entries (h871-qc-v03-search query))
+        (items nil))
+    (dolist (entry entries)
+      (push
+        (list (getf entry :name)
+              :label
+              (format nil "~A  |  ~A  |  ~A"
+                      (getf entry :name)
+                      (getf entry :category)
+                      (getf entry :description)))
+        items))
+    (if items
+        (nreverse items)
+      (list (list " " :label "No matching commands")))))
+
+(defun h871-qc-v03-selftest-action ()
+  (sd-display-message
+    "H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched.")
+  t)
+
+(defun h871-qc-v03-register
+       (name description action aliases category source status)
+  (let ((key (h871-qc-v03-normalize name)))
+    (when (equal key "")
+      (error "H871 QC V0.3: command name cannot be empty."))
+    (unless (and (symbolp action) (fboundp action))
+      (error "H871 QC V0.3: H871 Lisp action must be a defined function."))
+    (when (h871-qc-v03-find-exact key)
+      (error "H871 QC V0.3: duplicate command key ~A." key))
+    (dolist (alias aliases)
+      (let ((alias-key (h871-qc-v03-normalize alias)))
+        (when (or (equal alias-key "")
+                  (equal alias-key key)
+                  (h871-qc-v03-find-exact alias-key))
+          (error "H871 QC V0.3: invalid or duplicate alias ~A." alias-key))))
+    (let ((entry
+            (list :name key
+                  :description (if (stringp description) description "")
+                  :action action
+                  :action-type :h871-lisp-function
+                  :aliases (mapcar #'h871-qc-v03-normalize aliases)
+                  :category (if (stringp category) category "H871")
+                  :source (if (stringp source) source "H871")
+                  :status status)))
+      (setf *h871-qc-v03-registry*
+            (append *h871-qc-v03-registry* (list entry)))
+      entry)))
+
+(defun h871-qc-v03-register-catalog-only
+       (name description aliases category source action-type)
+  ;; Register a discoverable command without enabling dispatch.
+  ;; Intended for PTC-native Action Routines / UDCs until their
+  ;; invocation is verified in Modeling 18.1.
+  (let ((key (h871-qc-v03-normalize name)))
+    (when (equal key "")
+      (error "H871 QC V0.3: catalog command name cannot be empty."))
+    (when (h871-qc-v03-find-exact key)
+      (error "H871 QC V0.3: duplicate catalog key ~A." key))
+    (dolist (alias aliases)
+      (let ((alias-key (h871-qc-v03-normalize alias)))
+        (when (or (equal alias-key "")
+                  (equal alias-key key)
+                  (h871-qc-v03-find-exact alias-key))
+          (error "H871 QC V0.3: invalid or duplicate catalog alias ~A."
+                 alias-key))))
+    (let ((entry
+            (list :name key
+                  :description (if (stringp description) description "")
+                  :action nil
+                  :action-type action-type
+                  :aliases (mapcar #'h871-qc-v03-normalize aliases)
+                  :category (if (stringp category) category "PTC")
+                  :source (if (stringp source) source "PTC")
+                  :status :catalog-only)))
+      (setf *h871-qc-v03-registry*
+            (append *h871-qc-v03-registry* (list entry)))
+      entry)))
+
+(defun h871-qc-v03-dispatch (selected-name)
+  (let ((entry (h871-qc-v03-find-exact selected-name)))
+    (cond
+      ((null entry)
+       (sd-display-error "H871 QC V0.3: select a valid command result.")
+       nil)
+      ((not (eq (getf entry :status) :ready))
+       (sd-display-error
+         (format nil "H871 QC V0.3: command is catalog-only / not verified: ~A"
+                 (getf entry :name)))
+       nil)
+      ((eq (getf entry :action-type) :h871-lisp-function)
+       (if (and (symbolp (getf entry :action))
+                (fboundp (getf entry :action)))
+           (funcall (getf entry :action))
+         (sd-display-error
+           (format nil "H871 QC V0.3: action is no longer available: ~A"
+                   (getf entry :name)))))
+      ;; PTC Action Routines and UDCs are deliberately blocked until
+      ;; their exact Modeling 18.1 dispatch mechanism is verified.
+      (t
+       (sd-display-error
+         (format nil "H871 QC V0.3: unsupported dispatch type for ~A"
+                 (getf entry :name)))
+       nil))))
+
+;; Initial safe entry only. Add production H871 tools after their public
+;; commands and dependencies have been independently verified.
+(h871-qc-v03-register
+ "H871-QC-V03-SELFTEST"
+ "Safe diagnostic; displays a message and does not modify model data."
+ 'h871-qc-v03-selftest-action
+ '("HQC3" "QC-V03")
+ "DIAGNOSTIC"
+ "H871"
+ :ready)
+
+;; PTC-native entries can be indexed without enabling execution:
+;; (h871-qc-v03-register-catalog-only
+;;   "VERIFIED-COMMAND-NAME" "Description" nil "PTC" "PTC 18.1 catalog"
+;;   :ptc-action-routine)
+;; Catalog-only entries are searchable/selectable but dispatch is blocked.
+
+(sd-defdialog 'h871_quick_command_v03
+  :dialog-title "H871 - COMMAND FINDER V0.3"
+  :variables
+  '((QUERY
+      :value-type :string
+      :title "Search command"
+      :initial-value ""
+      :after-input
+        (let ((new-range (h871-qc-v03-result-range query)))
+          (sd-set-range 'RESULT new-range)
+          (setq RESULT (first (first new-range)))))
+    (RESULT
+      :range ((" " :label "Enter a search term or choose a command"))
+      :title "Matching commands"))
+  :start-variable 'QUERY
+  :ok-action
+  '(progn
+     (if (and (stringp RESULT)
+              (not (equal RESULT " ")))
+         (h871-qc-v03-dispatch RESULT)
+       (sd-display-message "H871 QC V0.3: no command selected."))
+     (sd-return-from-ok-action)))
+
+(format t "~%[H871 QC] V0.3 candidate loaded. Registry entries: ~A~%"
+        (length *h871-qc-v03-registry*))
+(format t "[H871 QC] Public command: H871_QUICK_COMMAND_V03~%")
