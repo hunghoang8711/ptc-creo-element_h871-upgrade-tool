@@ -197,3 +197,43 @@ Correct test:
 ### Section Y superseded by Section Z
 
 The separate-wrapper proposal in Section Y has now been implemented inside the existing V0.2 source rather than as a separate file. Section Z is the current source and test record. The E1 diagnosis remains valid; the corrected combined source is E2 static-checked only.
+
+
+## AA. H871 Quick Command V0.3 – Command Finder candidate (2026-12-21)
+
+### PTC UI / search research
+- The user's screenshot corresponds to the File Tab's Search for Command field, distinct from Settings and Recent Files.
+- PTC's current Modeling UI help describes the workflow: type a command name, select a matching result, and the command starts. Source: https://support.ptc.com/help/creo/ced_modeling/r20.8.0.0/en/ced_modeling/OSDM_Main/UI_Overview.html
+- Secondary Quick Reference Guide material describes wildcard matching against full command names, but other text in that guide is inconsistent about whether descriptions are also searched. Exact search behavior remains to be confirmed in the user's Modeling 18.1 installation.
+- Do not infer that the complete internal command catalog is exposed through a public 18.1 Lisp API. No such API has been verified.
+
+### PTC Integration Kit boundaries
+- Later PTC Integration Kit documentation states that sd-call-cmds is for calling Action Routines from within a User Action; nested calls cannot become interactive. This is architecture guidance only until 18.1 compatibility is confirmed.
+- Later Dialog Generator documentation describes :after-input, :range, and sd-set-range for dynamic selectable values. V0.3 uses this pattern provisionally; runtime support in Modeling 18.1 is unverified.
+- Sources: https://support.ptc.com/help/creo_elements_direct/r20.8.0.0/advanced_documentation/integration_kit/reference/dg_manual.html and https://support.ptc.com/help/creo_elements_direct/r20.4.0.0/advanced_documentation/integration_kit/reference/sd-call-cmds.html
+
+### V0.3 candidate source
+- Added src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp.
+- Public command: H871_QUICK_COMMAND_V03.
+- Independent V0.3 registry; V0.2 source remains unchanged.
+- Provisional case-insensitive substring search over command names and H871 aliases.
+- Dynamic selectable result range with canonical command name as the selected value.
+- H871 Lisp functions may dispatch only when status is :ready.
+- PTC Action Routine / UDC catalog entries can be indexed as :catalog-only; execution is blocked.
+- Only the harmless H871-QC-V03-SELFTEST is currently registered. No production commands or complete PTC catalog have been imported.
+
+Static scan of local candidate:
+- 215 lines; 10 DEFUNs; one SD-DEFDIALOG.
+- Parentheses balanced; minimum depth 0.
+- No unterminated strings; no duplicate DEFUN names.
+- Evidence: E2 static check only. Modeling 18.1 LOAD, dynamic range, selection and dispatch remain pending.
+
+### GitHub commits
+- V0.3 source initial: 112b9fa71d99a68151b39eec19f5df3345e84013
+- V0.3 test plan: 160ead95aa0d68c5344441cd1b187e6e2a153fd9
+- Test-plan search-evidence clarification: 8102ae2c375120558eff72451fba342e159ff2bd
+- README initial V0.3 update: ab70e2c4ab71326570c925245fb83c793562dbbb
+- README search-evidence clarification: 9a27c95101e3ba99a8d913310218e8fd87d867db
+- V0.3 source evidence-comment clarification: 68752124b266b2555a0937160cccd783d864227e
+
+Next verification: load V0.3 in Modeling 18.1 and test dynamic range update, selection, safe self-test dispatch, lowercase substring search, unknown query, and cancel/reopen stability. Do not enable PTC-native dispatch or claim full command coverage yet.
