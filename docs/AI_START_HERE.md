@@ -381,3 +381,13 @@ Only after these checks should we proceed to production H871 command catalog int
 - Remaining V0.3.2 checks: explicit Cancel, close/reopen, unknown-query/no-match and explicit model selection/geometry non-interference.
 - Do not treat the remaining UI checks as passed; follow `src/quick-command/V032_TEST_PLAN.md`.
 - V0.2 and V0.3 remain unchanged. Do not add production H871 commands or enable PTC-native Action Routine / UDC dispatch yet.
+
+
+## Quick Command V0.3.2 latest runtime handover – 2026-12-21
+
+- Source: `src/quick-command/H871_QUICK_COMMAND_CORE_V032.lsp`; public command `H871_QUICK_COMMAND_V032`.
+- User-confirmed E5 PASS: safe registry self-test displayed the exact expected PASS message (duplicate-alias validation in normal/catalog-only paths, alias collision, invalid-action predicate and registry preservation).
+- User-confirmed E5 PASS: pressing Cancel closes the dialog normally and no additional message or error appears; this confirms the tested Cancel/no-visible-dispatch behavior.
+- Still pending: close/reopen stability, unknown-query/no-match behavior and explicit model selection/geometry non-interference.
+- Preserve V0.2/V0.3 baselines. Do not promote V0.3.2 or register production commands until its remaining acceptance tests are complete.
+- User's workflow instruction: when a reported test result matches the stated expected behavior, record it and proceed directly to the next isolated test without asking for redundant approval.
