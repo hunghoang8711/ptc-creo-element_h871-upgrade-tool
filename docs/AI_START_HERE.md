@@ -353,3 +353,15 @@ Remaining focused checks in Modeling 18.1:
 4. After the isolated validation correction and static check, test duplicate alias/name rejection, invalid/unbound action rejection, and confirm rejected registration leaves the registry unchanged.
 
 Only after these checks should we proceed to production H871 command catalog integration. Keep PTC-native Action Routine / UDC dispatch blocked until its exact 18.1 invocation mechanism is independently verified. V0.2 remains unchanged.
+
+
+## H871 Quick Command – latest V0.3.1 candidate handover (2026-12-21)
+
+- Preserve user-tested V0.3: `src/quick-command/H871_QUICK_COMMAND_CORE_V03.lsp`.
+- Isolated registry-validation candidate: `src/quick-command/H871_QUICK_COMMAND_CORE_V031.lsp`.
+- Public command: `H871_QUICK_COMMAND_V031`.
+- Test plan: `src/quick-command/V031_TEST_PLAN.md`.
+- V0.3.1 fixes the source-reviewed KI-021 gap by detecting duplicate aliases within one incoming registration list in both registration functions.
+- Static E2 PASS: balanced parentheses/strings; 10 DEFUNs; one dialog; no duplicate DEFUN names; both guards present; no stale V0.3 function namespace references.
+- V0.3.1 has **not** been loaded or runtime-tested in Modeling 18.1. Do not treat it as accepted or overwrite V0.3.
+- Next: test the V0.3.1 safe self-test and registry rejection/preservation cases in a disposable Modeling 18.1 session, following the dedicated test plan.
