@@ -188,3 +188,13 @@ All Part Filter multi-page captions use PROCESS-MATERIAL order, e.g. CNC-SUS304 
 - Ctrl + Space remains a proposed shortcut, not a confirmed free accelerator.
 - Fixed-position compact dialog is the first UI target; cursor-following positioning is deferred until a supported 18.1 API is proven.
 - Runtime acceptance is pending. Static checks and later-release documentation do not establish Modeling 18.1 compatibility.
+
+
+## TD-018 – Quick Command public Modeling command wrapper (2026-12-21)
+
+- A Lisp `DEFUN` does not by itself register a public command in the Modeling User Input Line.
+- Use a narrow `SD-DEFDIALOG` wrapper around the internal engine, following the source patterns already present in accepted H871 tools.
+- Keep the command engine, public dialog wrapper, and Customize/Ribbon registration as separate layers.
+- Use `SD-DISPLAY-MESSAGE` / `SD-DISPLAY-ERROR` for visible feedback.
+- Do not treat the User Input Line as a Lisp REPL; invoke the public command name.
+- Quick Command V0.2 now exposes `H871_QUICK_COMMAND`; this is source-level implementation only until Modeling 18.1 runtime testing passes.
