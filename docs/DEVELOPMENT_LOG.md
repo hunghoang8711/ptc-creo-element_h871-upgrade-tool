@@ -547,3 +547,12 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Remaining acceptance checks: explicit Cancel, model selection/geometry non-interference, and registry integrity (duplicate name/alias rejection, invalid/unbound action rejection, same-name replacement ordering).
 - PTC-native Action Routine / UDC dispatch remains blocked. Do not integrate production H871 commands until the remaining checks pass.
 - Documentation-only update; V0.2 and V0.3 LISP sources are unchanged.
+
+
+## 2026-12-21 – V0.3 registry source review
+
+- Inspected the current V0.3 registration and catalog-only registration functions after recording the user-confirmed search tests.
+- E1 finding: proposed aliases are checked against the existing registry, but not against earlier aliases in the same incoming list after normalization. This permits duplicate aliases within a single new entry.
+- Confirmed that V0.3 does not implement same-name replacement; duplicate keys are rejected. Replacement-order testing is therefore not applicable to this version.
+- No LISP source was changed. Record the issue as KI-021 and prepare an isolated follow-up source candidate to validate alias uniqueness within each registration list in both registration functions.
+- Preserve the currently user-tested V0.3 source. Do not add production commands until the validation gap is corrected and tested.
