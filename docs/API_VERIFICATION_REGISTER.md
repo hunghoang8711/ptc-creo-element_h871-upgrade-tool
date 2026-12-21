@@ -237,3 +237,21 @@ Static scan of local candidate:
 - V0.3 source evidence-comment clarification: 68752124b266b2555a0937160cccd783d864227e
 
 Next verification: load V0.3 in Modeling 18.1 and test dynamic range update, selection, safe self-test dispatch, lowercase substring search, unknown query, and cancel/reopen stability. Do not enable PTC-native dispatch or claim full command coverage yet.
+
+
+## AB. H871 Quick Command V0.3 – first Modeling 18.1 runtime confirmation (2026-12-21)
+
+User report from the target application:
+- Exact message "H871 Quick Command V0.3 self-test PASS: selected H871 Lisp action dispatched." appeared twice.
+- No-selection case displayed "H871 QC V0.3: no command selected."
+- Closing and reopening did not produce an error.
+
+Evidence: **E5 user-confirmed runtime PASS** for safe selected-result dispatch (two runs), no-selection guard and reopen stability. This establishes that the V0.3 public command, selectable result path and H871 Lisp action dispatch work in the tested Modeling 18.1 installation.
+
+Not explicitly verified:
+- Lowercase substring query.
+- Visible empty-result range for an unknown query.
+- Explicit Cancel path.
+- Model selection / geometry non-interference.
+
+Do not enable PTC-native Action Routine / UDC dispatch or declare full product acceptance. Continue with lowercase search, unknown-result rendering, explicit Cancel and model non-interference checks.
