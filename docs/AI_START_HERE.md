@@ -399,3 +399,10 @@ Only after these checks should we proceed to production H871 command catalog int
 - Already E5 PASS: registry diagnostic and Cancel closure without additional message/error.
 - Still pending: unknown-query/no-match behavior and explicit model selection/geometry non-interference.
 - Next isolated test: search a clearly unknown token and verify no-match feedback with no action dispatch.
+
+
+## Quick Command V0.3.2 latest runtime handover – unknown query PASS – 2026-12-21
+
+- User-confirmed E5 PASS: an unknown query (`NOT_EXIST_987`) produced `Matching commands: No match` and the message `H871 QC V0.3.2: no command selected.`
+- This confirms the tested no-match/no-selection guard path; no result was selected in this test.
+- Remaining V0.3.2 UI check: explicitly confirm current model selection and geometry are unchanged.
