@@ -65,6 +65,8 @@ See `V03_TEST_PLAN.md` for the staged acceptance plan.
 
 User-confirmed in Modeling 18.1:
 - Safe selected-result dispatch: exact PASS message reported twice.
+- Lowercase query `selftest` returns the matching command.
+- Unknown query produces the reported Not Found / no-match result.
 - No-selection guard: "H871 QC V0.3: no command selected."
 - Close/reopen: no error reported.
 
