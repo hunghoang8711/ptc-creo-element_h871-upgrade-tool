@@ -567,3 +567,15 @@ Correct next direction: preserve Stage 0 native Browser and Apply, integrate ver
 - Added `src/quick-command/V031_TEST_PLAN.md`.
 - Evidence: E2 static check PASS only. No Modeling 18.1 LOAD or runtime test has been performed.
 - Do not replace V0.3 or integrate production commands until the isolated candidate passes the V031 test plan.
+
+
+## 2026-12-21 – Quick Command V0.3.2 registry-validation candidate
+
+- Reviewed the V0.3.1 source before proceeding. Found its command names contained an inconsistent `V0311` suffix while the test plan documented `V031`; V0.3.1 was not user-tested. Kept that source unchanged for audit and created a new isolated V0.3.2 candidate.
+- Added `src/quick-command/H871_QUICK_COMMAND_CORE_V032.lsp`, with independent V0.3.2 registry/function namespace and public command `H871_QUICK_COMMAND_V032`.
+- Extracted a non-mutating alias validator used by both normal H871 registration and catalog-only registration. It rejects empty aliases, alias/name equality, duplicates within one request after uppercase normalization, and collisions against the existing registry.
+- Added a safe selectable diagnostic `H871-QC-V032-SELFTEST` (aliases `HQC32`, `QC-V032`). It checks duplicate-alias validation for both registration categories, existing-alias collision, undefined action rejection, and registry snapshot preservation. It does not mutate the registry or model.
+- Static scan: 253 lines, 13 DEFUNs, one SD-DEFDIALOG; balanced parentheses (depth 0, minimum 0), no unterminated strings, no duplicate DEFUN names, correct command identifiers, shared validator used in both registration paths, no EVAL or HANDLER-CASE.
+- Added `src/quick-command/V032_TEST_PLAN.md`.
+- Evidence: E2 static check PASS only. Modeling 18.1 LOAD/runtime tests remain pending.
+- Preserve V0.2 and user-tested V0.3 unchanged. Do not enable PTC-native dispatch or add production H871 commands until V0.3.2 runtime checks are user-confirmed.
