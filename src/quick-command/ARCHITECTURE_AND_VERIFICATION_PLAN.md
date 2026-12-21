@@ -76,7 +76,9 @@ Runtime evidence update (2026-12-21, user-confirmed E5):
 - Drag-and-drop source LOAD, `H871_QUICK_COMMAND` invocation, dialog query and OK action reached the registered Lisp action.
 - `HQC` displayed the exact expected self-test PASS message.
 - `H` displayed the expected `H871-QC-SELFTEST` suggestion with category and description.
-- The empty and unknown query cases remain expectations only; they have not yet been run by the user.
+- Empty query displayed the registered command list (`H871-QC-SELFTEST`).
+- Unknown query `ZZZ_NOT_A_COMMAND` displayed the expected no-match feedback.
+- Therefore the basic query-routing matrix (exact alias, prefix, empty, unknown) is E5 user-confirmed.
 
 ## 5. Registry contract
 
@@ -120,8 +122,8 @@ Do not infer Modeling 18.1 compatibility from later PTC documentation.
 | 03 | Public command | **E5 PASS** – `H871_QUICK_COMMAND` opens the query dialog |
 | 04 | Safe dispatch | **E5 PASS** – `HQC` displays exact self-test confirmation |
 | 05a | Prefix behavior | **E5 PASS** – `H` displays the registered diagnostic suggestion |
-| 05b | Empty query | Pending user test |
-| 05c | Unknown query | Pending user test |
+| 05b | Empty query | **E5 PASS** – registered command list displayed |
+| 05c | Unknown query | **E5 PASS** – no-match feedback displayed |
 | 06 | Registry integrity | Duplicate keys rejected; failed registration leaves registry unchanged |
 | 07 | Replacement/action | Same-name replacement preserves other entries; invalid/unbound action rejected |
 | 08 | Native UI robustness | Reopen, cancel, focus, repeat invocation; no model selection/geometry changes |
@@ -142,8 +144,10 @@ Evidence: E2 static check only. The new dialog and UI feedback APIs are grounded
 ## 9. Immediate next step
 
 In the already loaded V0.2 session:
-1. Invoke `H871_QUICK_COMMAND`, leave the query empty and confirm. Expected: the registered command list is displayed; no action executes.
-2. Invoke it again, enter an unknown string such as `ZZZ_NOT_A_COMMAND` and confirm. Expected: no-match feedback; no action executes.
-3. Report the exact visible result for each case.
+The basic query-routing matrix is now user-confirmed. Proceed to registry integrity:
+1. Attempt to register an alias that already belongs to `H871-QC-SELFTEST`; expect rejection and no registry mutation.
+2. Attempt a duplicate command name; expect rejection and no registry mutation.
+3. Test same-name replacement and verify the other entries retain their order.
+4. Attempt an invalid/unbound action; expect rejection and no registry mutation.
 
-After these pass, proceed to registry integrity (duplicate aliases, failed-registration rollback, same-name replacement, invalid/unbound action) and UI robustness (cancel/reopen/repeat, focus and no model selection/geometry changes). Do not add production H871 commands until these acceptance tests are complete.
+Then test UI robustness (cancel/reopen/repeat, focus and no model selection/geometry changes). Use only a dedicated test entry/action; do not modify the working self-test registration or add production H871 commands until these tests pass. Do not add production H871 commands until these acceptance tests are complete.
