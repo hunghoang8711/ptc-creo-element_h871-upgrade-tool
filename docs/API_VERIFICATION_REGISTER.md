@@ -271,3 +271,16 @@ Still open: explicit Cancel behavior, explicit model selection/geometry non-inte
 Inspection of `h871-qc-v03-register` and `h871-qc-v03-register-catalog-only` found that each proposed alias is checked against the existing registry, but the candidate alias list is not checked for duplicates within itself after case normalization. This is an **E1 source-inspection finding**, not a runtime test. V0.3 does not implement same-name replacement; duplicate keys are rejected.
 
 Follow-up required: add intra-list alias uniqueness validation to both registration functions in a separate candidate, static-check the source, then test duplicate alias rejection and registry preservation in Modeling 18.1. Keep the current user-tested V0.3 source unchanged until the follow-up candidate is verified.
+
+
+## AE. H871 Quick Command V0.3.1 – intra-request duplicate-alias validation
+
+Source: `src/quick-command/H871_QUICK_COMMAND_CORE_V031.lsp`  
+Test plan: `src/quick-command/V031_TEST_PLAN.md`  
+Source commit: `c354afb98aa30a11bf4e15868fc01814ea6a8e2f`
+
+V0.3.1 is an isolated candidate. It retains a separate registry/function namespace and public command so the user-tested V0.3 source is not overwritten. Both registration paths now track normalized aliases proposed in the current request and reject duplicates within that list.
+
+Static verification (E2): 222 lines; 10 DEFUNs; one SD-DEFDIALOG; balanced parentheses; no unterminated strings; no duplicate DEFUN names; duplicate-alias guards present in both registration paths; no stale V0.3 function namespace references.
+
+Modeling 18.1 LOAD/runtime status: **PENDING**. This is not runtime acceptance. Follow `src/quick-command/V031_TEST_PLAN.md` in a disposable session.
