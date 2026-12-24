@@ -15,6 +15,7 @@ This is the mandatory handover entry point for any new ChatGPT conversation or d
 4. Before Part Filter changes, read `docs/PART_FILTER_EXPERIMENT_HISTORY.md`, `docs/VER03_IMPLEMENTATION_NOTES.md`, and the exact current source.
 5. Before Mass Calculator changes, read `src/part-mass-calculator/README.md`, the relevant Stage plan/source, `docs/API_VERIFICATION_REGISTER.md`, and the density reference review.
 6. For general platform/API work, consult `docs/ENGINEERING_KNOWLEDGE_BASE.md`, `docs/API_VERIFICATION_REGISTER.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/LESSONS_LEARNED.md`, and the relevant skill references.
+6A. For anything about Modeling 18.1 system/customization files (commands, toolbars, Annotation/drawing config, browser filters, module hooks), start at `docs/ptc-personality/TASK_INDEX.md` and the CSV indexes there instead of asking the user to resend the install files.
 7. Fetch the exact current source from GitHub `main` before editing. Do not assume an old chat path, commit, or code snippet is current.
 
 ## 2. Non-negotiable engineering rules

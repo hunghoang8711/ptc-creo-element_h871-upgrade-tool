@@ -12,3 +12,6 @@ Trạng thái: **PHASE 0/1 — E2 (chưa chạy trong Modeling).** Chưa có tí
 
 ## Quy tắc
 E0–E6 như repo; thử trên bản sao model; không EVAL tùy ý; không HANDLER-CASE/SEL_ITEM-P.
+
+## Tài liệu hệ thống PTC liên quan
+Xem `docs/ptc-personality/TASK_INDEX.md` (mục A: Bản vẽ 2D / Annotation) và `docs/ptc-personality/CUSTOMIZATION_MECHANISMS.md`.
