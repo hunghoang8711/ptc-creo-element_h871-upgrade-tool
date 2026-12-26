@@ -688,7 +688,7 @@
                      (setq bad "Row IDs must be positive integers.")
                      (return-from finish-token nil))
                    (unless (member id ids)
-                     (push id ids)))))
+                     (push id ids))))))
       (loop for ch across text do
         (if (char= ch #\;)
             (progn (finish-token) (setq token ""))
