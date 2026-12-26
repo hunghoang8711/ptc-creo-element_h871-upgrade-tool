@@ -641,12 +641,12 @@
   (let ((ids nil) (number 0) (has-digit nil) (invalid nil))
     (loop for ch across text-value do
       (cond
-        ((and (char>= ch #\\0) (char<= ch #\\9))
-         (setq number (+ (* number 10) (- (char-code ch) (char-code #\\0))))
+        ((and (char>= ch #\0) (char<= ch #\9))
+         (setq number (+ (* number 10) (- (char-code ch) (char-code #\0))))
          (setq has-digit t))
-        ((member ch '(#\\Space #\\Tab #\\Return #\\Newline))
+        ((member ch '(#\Space #\Tab #\Return #\Newline))
          nil)
-        ((char= ch #\\;)
+        ((char= ch #\;)
          (if has-digit
              (progn (push number ids) (setq number 0 has-digit nil))
            (setq invalid t)))
