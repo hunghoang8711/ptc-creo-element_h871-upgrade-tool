@@ -171,12 +171,11 @@
         (format nil "Density database not found.~%Run H871_PMC_DENSITY_DB_SETUP first.~%Expected: ~A"
           (namestring path)))
       (return-from h871-pmc-s03-check nil))
-    (handler-case
-      (progn
-        (load path)
-        (setf loaded t))
-      (error (condition)
-        (setf load-error (princ-to-string condition))))
+    ;; Modeling 18.1 compatibility: avoid HANDLER-CASE.
+    ;; A native LOAD error is allowed to surface instead of calling an
+    ;; unsupported condition handler.
+    (load path)
+    (setf loaded t)
     (when loaded
       (multiple-value-bind (ok valid pending validation-errors)
           (h871-pmc-s03-validate-records *h871-pmc-material-density-db*)
