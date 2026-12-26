@@ -1070,11 +1070,15 @@
 
 (sd-defdialog 'h871_part_mass_calculator
   :dialog-title "H871 - PART MASS CALCULATOR"
+  ;; Clear any retained dialog value before every invocation. This prevents
+  ;; Modeling's current Active Part/previous Assembly from being preselected;
+  ;; the user must explicitly select the target Assembly each time.
+  :after-initialization '(setq ASSEMBLY nil)
   :variables
   '((ASSEMBLY
       :value-type :assembly
       :title "Select Assembly"
-      :prompt-text "Calculates mapped CAD mass plus saved Other/manual mass and opens the Results Browser." ))
+      :prompt-text "Select the Assembly to calculate. A new Assembly must be selected each time." ))
   :start-variable 'ASSEMBLY
   :ok-action
   '(progn
