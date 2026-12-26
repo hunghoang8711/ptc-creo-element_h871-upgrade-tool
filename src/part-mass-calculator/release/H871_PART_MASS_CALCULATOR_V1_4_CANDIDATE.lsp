@@ -255,13 +255,15 @@
 ;;; MACHINE-SPECIFIC DENSITY API SCALE
 ;;; Edit ONLY the numeric value on the next line when the Modeling unit/API
 ;;; scale differs between workstations:
-;;;   1000.0 = software/API returns Density values scaled for kg units.
-;;;   1.0    = software/API returns Density values directly for mg units.
+;;;   1000.0 = use when this Modeling configuration returns Density values
+;;;            scaled by 1000 (previous kg-unit configuration).
+;;;   1.0    = use when this Modeling configuration returns Density values
+;;;            directly (current gram-unit configuration).
 ;;; This factor normalizes BOTH Density Instance (Process) and Density Base
 ;;; (Material) codes. It does NOT scale Geometry Volume or physical density.
 ;;; Keep the value greater than zero.
 ;;; ============================================================================
-(defparameter *h871-pmc-s04-density-api-multiplier* 1000.0)
+(defparameter *h871-pmc-s04-density-api-multiplier* 1.0)
 
 (defparameter *h871-pmc-s04-max-visited* 100000)
 (defparameter *h871-pmc-s04-db-filename*
@@ -716,16 +718,19 @@
       (setq backup (h871-pmc-s05-clear-backup-path))
       (h871-pmc-s05-copy-text-file path backup)
       (h871-pmc-s05-write-db remaining)
-      ;; Verify persisted result by reloading the written database.
-      (multiple-value-bind (check-rows check-path check-error)
-          (h871-pmc-s05-read-db)
-        (declare (ignore check-path))
-        (when (or check-error
+      ;; Verify the saved rows using the primary return value only.
+      ;; Modeling 18.1 raised CHECK-ERROR as a variable in the former
+      ;; multiple-value-bind verification path, after the file was written.
+      (let ((check-rows (h871-pmc-s05-read-db)))
+        (when (or (not (listp check-rows))
                   (/= (length check-rows) (length remaining))
-                  (some (lambda (id) (h871-pmc-s05-find-row id check-rows)) ids))
+                  (some (lambda (id)
+                          (h871-pmc-s05-find-row id check-rows))
+                        ids))
           (sd-display-error
-            (format nil "Delete verification failed. Backup retained: ~A"
-                    (namestring backup)))
+            (format nil
+              "Delete verification failed. Backup retained: ~A"
+              (namestring backup)))
           (return-from h871-pmc-s05-delete-many nil)))
       (sd-display-message
         (format nil "Other deletion successful.~%Deleted rows: ~D~%Remaining rows: ~D~%Backup: ~A~%Database: ~A"
