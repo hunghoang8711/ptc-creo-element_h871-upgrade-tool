@@ -506,3 +506,31 @@ The multiplier normalizes both CAD Density Instance (Process code) and Density B
 **Exact source location:** `H871_PART_MASS_CALCULATOR_V1_3_AUTO_RESULTS_BROWSER.lsp`, approximately lines 254–263, under the comment `MACHINE-SPECIFIC DENSITY API SCALE`. After changing the value, reload the updated PMC LISP in Creo Modeling before running the calculator. The current committed default remains `1000.0`.
 
 **2026-12-19 source update:** configurable multiplier and positive-value guard committed to `main`; source blob `f43f884513281977d09c9bd7d9e849f9e8e16687`. The Part Filter source was inspected and its corresponding setting is `*h871-pf-db-v03-density-api-multiplier*` in `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`. No Part Filter source was changed.
+
+
+## 11. V1.1 candidate – bulk deletion and reusable Other IDs
+
+Development candidate: `release/H871_PART_MASS_CALCULATOR_V1_1_CANDIDATE.lsp` on branch `feature/pmc-other-bulk-delete`. V1.0 remains the official production release until V1.1 passes Modeling 18.1 runtime tests.
+
+### Requested behavior implemented in the candidate
+
+- Other Delete dialog accepts multiple IDs separated by semicolons, e.g. `1;2;5;6`.
+- A separate `Delete ALL Other Items` checkbox clears all rows.
+- The complete ID list is validated before writing. If any requested ID does not exist or the input is malformed, the operation is cancelled without partially deleting rows.
+- A backup of the current Other database is created before deletion.
+- The saved database is read back and checked to verify that the requested IDs are absent.
+- New ID allocation starts at 1 and selects the lowest currently unused positive ID. Existing IDs are skipped. Example: IDs 1, 3, 4 exist → next new ID is 2; after 2 is filled, next is 5. Deleted IDs may be reused.
+
+### Runtime test plan (pending)
+
+1. Use a disposable copy of the Other database or add test rows with IDs 1 through 6.
+2. Run `H871_PMC_OTHER_DELETE`, enter `1;2;5;6`, leave Delete ALL unchecked, and verify only those four IDs are removed.
+3. Run `H871_PMC_OTHER_LIST` and confirm IDs 3 and 4 remain.
+4. Add a new row and verify the lowest free ID is assigned (expected 1 after the above deletion).
+5. Test a mixed valid/missing list, e.g. `1;999`; confirm no rows are deleted.
+6. Test malformed input and an empty ID field; confirm safe cancellation.
+7. Test Delete ALL on disposable rows; verify the database is empty and a pre-delete backup exists.
+8. Test an empty database with Delete ALL; expect a safe no-op message.
+9. Reload the LISP and verify existing rows and ID allocation remain correct.
+
+**Evidence boundary:** source implementation is committed to the feature branch. Modeling 18.1 runtime validation is pending; do not replace V1.0 or claim V1.1 PASS until the user confirms the test results.
