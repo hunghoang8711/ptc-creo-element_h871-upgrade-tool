@@ -506,3 +506,27 @@ The multiplier normalizes both CAD Density Instance (Process code) and Density B
 **Exact source location:** `H871_PART_MASS_CALCULATOR_V1_3_AUTO_RESULTS_BROWSER.lsp`, approximately lines 254–263, under the comment `MACHINE-SPECIFIC DENSITY API SCALE`. After changing the value, reload the updated PMC LISP in Creo Modeling before running the calculator. The current committed default remains `1000.0`.
 
 **2026-12-19 source update:** configurable multiplier and positive-value guard committed to `main`; source blob `f43f884513281977d09c9bd7d9e849f9e8e16687`. The Part Filter source was inspected and its corresponding setting is `*h871-pf-db-v03-density-api-multiplier*` in `src/part-filter/release/H871_PART_FILTER_VER_03_CENTRAL_DATABASE.lsp`. No Part Filter source was changed.
+
+
+## 16. Official release V1.4 Final – user accepted (2026-12-26)
+
+**Canonical accepted source on the V1.4 development branch:**
+`release/H871_PART_MASS_CALCULATOR_V1_4_FINAL.lsp`
+
+**Direct file:** [H871_PART_MASS_CALCULATOR_V1_4_FINAL.lsp](release/H871_PART_MASS_CALCULATOR_V1_4_FINAL.lsp)
+
+User-confirmed runtime acceptance in Creo Elements/Direct Modeling 18.1. The user explicitly accepted this version as the next Final baseline.
+
+V1.4 retains the accepted V1.3 calculation and Results Browser behavior and includes:
+- Other database bulk deletion by semicolon-separated IDs.
+- Delete ALL option.
+- Reuse the lowest available positive ID after deletion.
+- Validate all requested IDs before changing the database; an invalid ID cancels the entire delete.
+- Backup before deletion and readback verification.
+- Density API multiplier set to `1.0` for the user's current gram-unit Modeling configuration. This applies only to CAD Density Instance/Base codes, never Volume.
+- Reset the main Assembly selector on every `H871_PART_MASS_CALCULATOR` launch. The tool no longer reuses the Active Part or previously selected Assembly; the user selects the target Assembly again each run.
+
+**Release commit:** `e2786c23692f679834e037298ed2c0e8d1b2d934`  
+**Accepted source revision:** `aebd272de80a3dd9524f5d98ad1c768d7e577477`
+
+V1.3 Final remains preserved as the historical rollback baseline. The V1.4 Final source is the new accepted baseline for subsequent PMC development. Do not modify either accepted release in place; create future changes on a separate feature branch.
