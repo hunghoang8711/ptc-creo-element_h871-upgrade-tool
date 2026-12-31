@@ -1242,6 +1242,12 @@
 
 (sd-defdialog 'h871_part_filter_ver_03
   :dialog-title "H871 - PART FILTER VER-03-PARTNOTE"
+  ;; A new command invocation must not inherit the previously selected object.
+  ;; Start with an empty Assembly field and clear the cached Assembly reference.
+  :after-initialization
+    '(progn
+       (setq ASSEMBLY nil)
+       (setq *h871-pf-v03-assembly* nil))
   :variables
   '(
     ("ASSEMBLY")
